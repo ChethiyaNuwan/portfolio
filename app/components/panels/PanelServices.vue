@@ -1,34 +1,128 @@
 <script setup lang="ts">
+// Services as a big list of names beside a stage showing the chosen one: what it is, its figures and the projects that
+// show it. Up and down scrolling or swiping changes the choice; it also moves on by itself while the section is in view
+// and nobody is pointing at it, and never while a project is being viewed. Every service is in the page; only the chosen one is visible.
 const label = useSectionLabel("services", "Services");
 const content = await useContent();
+const services = computed(() => content.value.services);
 const mask = (src: string) => ({ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})`, maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat", maskPosition: "center", WebkitMaskPosition: "center" });
+const projectsOf = (ids: string[]) => ids.map((id) => content.value.projects.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p);
 
-// The loop opens the cards one after another; hovering or focusing a card stops it so only that card opens.
-const list = ref<{ $el: HTMLElement } | HTMLElement>();
-const listEl = computed(() => (list.value as { $el?: HTMLElement })?.$el ?? (list.value as HTMLElement | undefined));
-const { active, bind } = useCycle(listEl, () => content.value.services.length, { interval: 2600 });
+const chosen = ref(0);
+const openId = ref<string | null>(null);
+const current = computed(() => content.value.projects.find((p) => p.id === openId.value) ?? null);
+
+const TURN_MS = 4000;
+const root = ref<HTMLElement>();
+const held = ref(false);
+let visible = false;
+let timer: ReturnType<typeof setInterval> | undefined;
+let io: IntersectionObserver | undefined;
+function restart() {
+  clearInterval(timer);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  timer = setInterval(() => {
+    if (visible && !held.value && !openId.value && services.value.length) chosen.value = (chosen.value + 1) % services.value.length;
+  }, (TURN_MS * 100) / content.value.theme.loopSpeed); // speed set in the admin (Appearance)
+}
+function choose(i: number) {
+  chosen.value = i;
+  restart();
+}
+// scrolling or swiping up and down anywhere in the section moves through the services
+useScrollSteps("services", (by) => services.value.length && choose((chosen.value + by + services.value.length) % services.value.length));
+function onEnter(e: PointerEvent, i: number) {
+  if (e.pointerType === "mouse") choose(i);
+}
+function onArrow(e: KeyboardEvent, by: 1 | -1) {
+  e.preventDefault();
+  e.stopPropagation();
+  choose((chosen.value + by + services.value.length) % services.value.length);
+  nextTick(() => root.value?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
+}
+const hold = {
+  onPointerenter: (e: PointerEvent) => e.pointerType === "mouse" && (held.value = true),
+  onPointerleave: () => (held.value = false),
+  onFocusin: (e: FocusEvent) => (held.value = (e.target as HTMLElement).matches(":focus-visible")),
+  onFocusout: () => (held.value = false),
+};
+
+onMounted(() => {
+  io = new IntersectionObserver(([entry]) => (visible = !!entry?.isIntersecting), { threshold: 0.3 });
+  if (root.value) io.observe(root.value);
+  restart();
+});
+onBeforeUnmount(() => {
+  clearInterval(timer);
+  io?.disconnect();
+});
 </script>
 
 <template>
   <StagePanel id="services" :label="label">
     <div class="flex min-h-full flex-col gap-8">
       <PanelHead id="services" :title="label">
-        <p class="max-w-sm text-lg text-muted"><span class="hidden [@media(hover:hover)_and_(min-width:1024px)]:inline">Hover a card to read more.</span><span class="[@media(hover:hover)_and_(min-width:1024px)]:hidden">What I can build for you.</span></p>
+        <p class="max-w-sm text-lg text-muted">What I can build for you. Scroll up or down, or pick one, to see the work behind it.</p>
       </PanelHead>
-      <DropGroup ref="list" as="ul" class="svc-list" :class="{ 'has-on': active >= 0 }" role="list" v-bind="bind">
-        <li v-for="(s, i) in content.services" :key="s.id" class="svc" :class="{ 'is-on': active === i }">
-          <article class="drop relative flex h-full flex-col gap-3 overflow-hidden border border-default bg-muted/40 p-5 outline-offset-2 max-lg:before:absolute max-lg:before:inset-y-0 max-lg:before:left-0 max-lg:before:w-0.5 max-lg:before:bg-primary md:gap-4 md:p-6 lg:p-5 xl:p-6" tabindex="0" :style="{ '--i': i }">
-            <div class="flex items-center justify-between">
-              <span class="grid size-12 shrink-0 place-items-center border border-default bg-default max-md:border-primary/40" aria-hidden="true"><span class="block size-6 bg-primary" :style="mask(s.icon)" /></span>
-              <span class="svc-number font-mono text-sm tracking-widest text-muted md:hidden" aria-hidden="true">{{ String(i + 1).padStart(2, "0") }}</span>
-            </div>
-            <h3 class="font-display text-2xl font-semibold leading-tight text-highlighted md:text-xl md:[overflow-wrap:normal] lg:text-2xl lg:[overflow-wrap:anywhere] xl:text-4xl">{{ s.title }}</h3>
-            <div class="svc-more">
-              <p class="max-w-md overflow-hidden text-lg leading-relaxed text-muted">{{ s.description }}</p>
+      <div ref="root" class="svc" v-bind="hold">
+        <div class="svc-names" role="tablist" aria-label="Services" aria-orientation="vertical" @keydown.up="onArrow($event, -1)" @keydown.down="onArrow($event, 1)">
+          <button
+            v-for="(s, i) in services"
+            :id="`svc-tab-${s.id}`"
+            :key="s.id"
+            type="button"
+            role="tab"
+            class="svc-name"
+            :class="{ 'is-on': chosen === i }"
+            :aria-selected="chosen === i"
+            :aria-controls="`svc-${s.id}`"
+            :tabindex="chosen === i ? 0 : -1"
+            @click="choose(i)"
+            @pointerenter="onEnter($event, i)"
+          >
+            {{ s.title }}
+          </button>
+        </div>
+
+        <div class="svc-stage">
+          <article v-for="(s, i) in services" :id="`svc-${s.id}`" :key="s.id" role="tabpanel" class="svc-detail" :class="{ 'is-on': chosen === i }" :style="{ zIndex: chosen === i ? services.length + 1 : i + 1 }" :aria-labelledby="`svc-tab-${s.id}`">
+            <header class="svc-head" @click="choose(i)">
+              <span class="svc-icon" aria-hidden="true"><span :style="mask(s.icon)" /></span>
+              <!-- phones: the header is the way to open a card; wider screens have the highlighted name in the list, so
+                   the name is only read out there -->
+              <h3 class="svc-head-name">
+                <span class="svc-head-text">{{ s.title }}</span>
+                <button type="button" class="svc-head-button" :aria-expanded="chosen === i">{{ s.title }}</button>
+              </h3>
+              <UIcon name="i-lucide-chevron-down" class="svc-head-chevron" aria-hidden="true" />
+            </header>
+            <div class="svc-body">
+              <div>
+                <p class="svc-about">{{ s.description }}</p>
+                <dl v-if="s.completedWorks || s.experience" class="svc-figures">
+                  <div v-if="s.completedWorks">
+                    <dd>{{ s.completedWorks }}</dd>
+                    <dt>Completed works</dt>
+                  </div>
+                  <div v-if="s.experience">
+                    <dd>{{ s.experience }}</dd>
+                    <dt>Years of experience</dt>
+                  </div>
+                </dl>
+                <ul v-if="projectsOf(s.projects).length" class="svc-projects" aria-label="Projects">
+                  <li v-for="p in projectsOf(s.projects)" :key="p.id">
+                    <button type="button" class="svc-project" @click="openId = p.id">
+                      <img :src="p.image" alt="" loading="lazy" />
+                      <span>{{ p.title }}</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
             </div>
           </article>
-        </li>
-      </DropGroup>
+        </div>
+      </div>
+      <ProjectDetails :project="current" @close="openId = null" />
     </div>
   </StagePanel>
 </template>

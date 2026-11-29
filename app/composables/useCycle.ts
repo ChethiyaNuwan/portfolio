@@ -9,9 +9,11 @@
 export function useCycle(
   el: Ref<HTMLElement | null | undefined>,
   count: () => number,
-  opts: { interval?: number; resumeAfter?: number; eligible?: (i: number) => boolean; sequence?: () => number[]; startDelay?: number } = {},
+  opts: { interval?: number; resumeAfter?: number; eligible?: (i: number) => boolean; sequence?: () => number[]; startDelay?: number; /** true while the loop must not move on, whatever the pointer does */ frozen?: () => boolean } = {},
 ) {
-  const interval = opts.interval ?? 2600;
+  // the admin sets how fast the automatic highlights move (Appearance), in percent of normal
+  const { data: site } = useNuxtData<{ theme?: { loopSpeed?: number } }>("content");
+  const interval = ((opts.interval ?? 2600) * 100) / (site.value?.theme?.loopSpeed || 100);
   const resumeAfter = opts.resumeAfter ?? 1400;
   // wait a moment after the section arrives: it is usually still sliding into place and should not start mid-scroll
   const startDelay = opts.startDelay ?? 900;
@@ -30,7 +32,7 @@ export function useCycle(
   let pos = -1;
   function advance() {
     const n = count();
-    if (n < 1) return;
+    if (n < 1 || opts.frozen?.()) return;
     // `sequence` lets the caller choose the visiting order (e.g. left to right across the screen)
     const order = opts.sequence?.() ?? Array.from({ length: n }, (_, i) => i);
     for (let step = 1; step <= order.length; step++) {

@@ -1,0 +1,101 @@
+<script setup lang="ts">
+// The desktop Projects section: a big picture with the project's story beside it. The previous project shows above it
+// and the next below, tilted away in depth. Scrolling (or swiping) up or down anywhere in the section, or the up and
+// down keys, changes project. It also moves on by itself, through a project's pictures and then to the next; it waits
+// while the words are pointed at or focused, and while the details are open.
+import { reelCards, reelSlides } from "~/utils/showcase";
+
+const content = await useContent();
+const projects = computed(() => content.value.projects);
+const slides = computed(() => reelSlides(projects.value));
+const externalUrl = (link: string) => (/^https?:\/\//.test(link) ? link : `https://${link}`);
+
+const at = ref(0); // position on the reel
+const cards = computed(() => reelCards(slides.value, at.value));
+const project = computed(() => projects.value[cards.value.find((c) => c.place === "current")?.slide.project ?? -1]);
+// the pictures of the project in the middle, shown one after another
+const pictures = computed(() => (project.value ? [project.value.image, ...project.value.gallery].filter(Boolean) : []));
+const picture = ref(0);
+watch(at, () => (picture.value = 0));
+const shownPicture = computed(() => pictures.value[picture.value] ?? "");
+
+const openId = ref<string | null>(null);
+const opened = computed(() => projects.value.find((p) => p.id === openId.value) ?? null);
+
+const TURN_MS = 3500;
+const root = ref<HTMLElement>();
+const held = ref(false);
+let visible = false;
+let timer: ReturnType<typeof setInterval> | undefined;
+let io: IntersectionObserver | undefined;
+function restart() {
+  clearInterval(timer);
+  const speed = content.value.theme.gallerySpeed; // 0: only by hand
+  if (speed) timer = setInterval(() => {
+    if (!visible || held.value || openId.value) return;
+    if (picture.value + 1 < pictures.value.length) picture.value++;
+    else at.value++;
+  }, (TURN_MS * 100) / speed);
+}
+// a move made by hand gets its full time too
+function move(by: number) {
+  at.value += by;
+  restart();
+}
+function onCard(place: "prev" | "current" | "next") {
+  if (place === "current") openId.value = project.value?.id ?? null;
+  else move(place === "next" ? 1 : -1);
+}
+
+// up and down anywhere on the screen, while this section is the one in view
+useScrollSteps("work", move);
+const hold = { onPointerenter: () => (held.value = true), onPointerleave: () => (held.value = false), onFocusin: () => (held.value = true), onFocusout: () => (held.value = false) };
+
+onMounted(() => {
+  io = new IntersectionObserver(([entry]) => (visible = !!entry?.isIntersecting), { threshold: 0.3 });
+  if (root.value) io.observe(root.value);
+  restart();
+});
+onBeforeUnmount(() => {
+  clearInterval(timer);
+  io?.disconnect();
+});
+</script>
+
+<template>
+  <div ref="root" class="show" :style="{ '--size': content.theme.gallerySize / 100 }">
+    <div v-if="project" class="show-row">
+      <div class="show-stage">
+        <TransitionGroup name="show-reel" tag="div" class="show-reel">
+          <button
+            v-for="c in cards"
+            :key="c.key"
+            type="button"
+            class="show-card"
+            :class="`is-${c.place}`"
+            :tabindex="c.place === 'current' ? 0 : -1"
+            :aria-label="c.place === 'current' ? `Open ${projects[c.slide.project]?.title}` : `Show ${c.place === 'next' ? 'next' : 'previous'}: ${projects[c.slide.project]?.title}`"
+            @click="onCard(c.place)"
+          >
+            <img :src="c.place === 'current' ? shownPicture || c.slide.src : c.slide.src" alt="" />
+          </button>
+        </TransitionGroup>
+      </div>
+
+      <div class="show-side" v-bind="hold">
+        <Transition name="show-words" mode="out-in">
+          <div :key="project.id" class="show-words">
+            <h3 class="show-title">{{ project.title }}</h3>
+            <p class="show-about">{{ project.description }}</p>
+            <StackChips v-if="project.stack?.length" :ids="project.stack" size="md" />
+            <div class="flex flex-wrap gap-2">
+              <UButton :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" label="Visit" />
+              <UButton color="neutral" variant="outline" label="Details" @click="openId = project.id" />
+            </div>
+          </div>
+        </Transition>
+      </div>
+    </div>
+    <ProjectDetails :project="opened" :image="shownPicture" @close="openId = null" />
+  </div>
+</template>

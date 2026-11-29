@@ -41,6 +41,15 @@ describe("content store", () => {
     expect(store.version()).toBe(before);
   });
 
+  test("updatedAt is the time of the latest content write", async () => {
+    store = openStore(dir);
+    const seeded = store.updatedAt();
+    expect(seeded).toBeGreaterThan(0);
+    await Bun.sleep(5);
+    store.saveSection("faq", []);
+    expect(store.updatedAt()).toBeGreaterThan(seeded);
+  });
+
   test("version increments by one per successful save", () => {
     store = openStore(dir);
     const v = store.version();

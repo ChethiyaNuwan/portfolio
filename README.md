@@ -46,6 +46,17 @@ docker compose -f deploy/docker-compose.yml up -d --build
 | `COOKIE_SECURE` | no | `false` only for plain-HTTP testing. |
 | `DATA_DIR` | no | Data directory (default `./.data`, `/data` in Docker). |
 
+## Search engines
+
+The server generates `/sitemap.xml` (the four public pages, dated by the last content edit), `/robots.txt`, `/llms.txt` and `/llms-full.txt`. Public pages carry a canonical link, Open Graph / Twitter cards and JSON-LD; `/admin`, `/api/` and the 404 page are `noindex`. Set `NUXT_PUBLIC_SITE_URL` to the public address so all of these use it.
+
+To add the site to [Google Search Console](https://search.google.com/search-console):
+
+1. Set `NUXT_PUBLIC_GA_ID` and restart the app, so the Google Analytics tag is on the home page.
+2. Add a **URL prefix** property for your public address and verify it with the **Google Analytics** method, signed in with a Google account that has edit access to that Analytics property.
+3. Under **Sitemaps**, submit `sitemap.xml`.
+4. Use **URL inspection** on the home page and **Request indexing**.
+
 ## Installable app (PWA)
 
 The site can be installed from the browser (Chrome and Edge show an install button, iOS Safari: Share, Add to Home Screen, and the command palette has an *Install app* action where the browser offers one). It has a web app manifest (`/manifest.webmanifest`, served from the profile so the name follows the admin), icons in `public/icons/` (regenerate with `bun scripts/make-icons.mjs CN`, using your initials) and a small service worker (`public/sw.js`): pages are fetched from the network first and the last copy is used offline, built assets and images are cached, and `/api/`, `/admin` and `/cv` are never cached. If you change `sw.js`, bump its `VERSION`. The worker only registers in production builds, and needs HTTPS (or localhost).

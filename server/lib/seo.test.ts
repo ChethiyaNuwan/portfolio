@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
-  absoluteUrl, faqJsonLd, jsonLdScript, llmsFullTxt, llmsTxt, normalizeSiteUrl,
+  absoluteUrl, faqJsonLd, jsonLdScript, llmsFullTxt, llmsTxt, metaDescription, normalizeSiteUrl,
   personJsonLd, projectsJsonLd, robotsTxt, sitemapXml,
 } from "./seo";
 import { seedContent } from "./seed";
@@ -61,9 +61,16 @@ describe("sitemap and robots", () => {
   test("sitemap lists the public pages, never admin or api", () => {
     const x = sitemapXml(SITE);
     expect(x).toContain('<?xml version="1.0" encoding="UTF-8"?>');
-    for (const p of ["", "/work", "/services", "/contact"]) expect(x).toContain(`<loc>https://example.com${p}</loc>`);
+    // the home entry matches its canonical URL, trailing slash included
+    for (const p of ["/", "/work", "/services", "/contact"]) expect(x).toContain(`<loc>https://example.com${p}</loc>`);
     expect(x).not.toContain("/admin");
     expect(x).not.toContain("/api");
+  });
+  test("sitemap dates the pages with the last content edit, and omits the date when unknown", () => {
+    const x = sitemapXml(SITE, Date.UTC(2026, 10, 24, 18, 30));
+    expect(x.match(/<lastmod>2026-11-24T18:30:00\.000Z<\/lastmod>/g)).toHaveLength(4);
+    expect(sitemapXml(SITE)).not.toContain("<lastmod>");
+    expect(sitemapXml(SITE, 0)).not.toContain("<lastmod>");
   });
   test("robots allows the site, blocks admin and api, and points at the sitemap", () => {
     const r = robotsTxt(SITE);
@@ -72,6 +79,17 @@ describe("sitemap and robots", () => {
     expect(r).toContain("Disallow: /api/");
     expect(r).toContain("Sitemap: https://example.com/sitemap.xml");
     expect(r).toContain("Allow: /llms.txt");
+  });
+});
+
+describe("metaDescription", () => {
+  test("keeps short text, collapsing whitespace", () => {
+    expect(metaDescription("  Builds\n  web apps. ")).toBe("Builds web apps.");
+  });
+  test("cuts long text at a word boundary, with an ellipsis, within the limit", () => {
+    const d = metaDescription("alpha, ".repeat(60));
+    expect(d.length).toBeLessThanOrEqual(160);
+    expect(d.endsWith("alpha…")).toBe(true);
   });
 });
 

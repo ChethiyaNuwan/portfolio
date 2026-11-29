@@ -1,4 +1,4 @@
-import { jsonLdScript } from "../../server/lib/seo";
+import { absoluteUrl, jsonLdScript, metaDescription } from "../../server/lib/seo";
 
 interface PageMeta {
   title: string;
@@ -7,8 +7,8 @@ interface PageMeta {
   path: string;
   /** Extra JSON-LD objects for this page */
   jsonLd?: object[];
-  /** Absolute or site-relative image for social previews (defaults to the profile photo) */
-  image?: string;
+  /** Absolute or site-relative image for social previews, e.g. the profile photo */
+  image: string;
   noindex?: boolean;
 }
 
@@ -18,21 +18,24 @@ export function usePageMeta(meta: PageMeta) {
   const origin = (config.public.siteUrl as string) || useRequestURL().origin;
   const site = origin.replace(/\/+$/, "");
   const url = `${site}${meta.path === "/" ? "/" : meta.path}`;
-  const image = (meta.image ?? "").startsWith("http") ? meta.image! : `${site}${meta.image || "/profile.jpg"}`;
+  const image = absoluteUrl(site, meta.image);
+  const description = metaDescription(meta.description);
 
   useSeoMeta({
     title: meta.title,
-    description: meta.description,
+    description,
     robots: meta.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
     ogType: "website",
     ogSiteName: "Chethiya Nuwan",
     ogTitle: meta.title,
-    ogDescription: meta.description,
+    ogDescription: description,
     ogUrl: url,
     ogImage: image,
+    ogImageAlt: meta.title,
+    ogLocale: "en_US",
     twitterCard: "summary_large_image",
     twitterTitle: meta.title,
-    twitterDescription: meta.description,
+    twitterDescription: description,
     twitterImage: image,
   });
 

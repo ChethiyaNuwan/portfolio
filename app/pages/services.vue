@@ -3,8 +3,9 @@ const content = await useContent();
 
 usePageMeta({
   title: `Services • ${content.value.profile.name}`,
-  description: "Professional web development, design and software engineering services.",
+  description: `Web development, design and software engineering services by ${content.value.profile.name}.`,
   path: "/services",
+  image: content.value.profile.avatar,
 });
 
 const mask = (src: string) => ({
@@ -50,7 +51,7 @@ const mask = (src: string) => ({
 
     <section class="py-14 sm:py-20">
       <UContainer>
-        <SectionHeader title="Skills" description="Languages, frameworks and tools I use day to day." />
+        <SectionHeader level="h2" title="Skills" description="Languages, frameworks and tools I use day to day." />
         <SkillsGrid />
       </UContainer>
     </section>

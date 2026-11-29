@@ -28,6 +28,8 @@ export interface Store {
   /** Validates against the section schema; throws ZodError and changes nothing when invalid. */
   saveSection<K extends SectionKey>(key: K, value: unknown): Content[K];
   version(): number;
+  /** When content was last written, in ms since the epoch. */
+  updatedAt(): number;
   close(): void;
 }
 
@@ -69,6 +71,8 @@ export function openStore(dataDir: string): Store {
   const bump = db.prepare("UPDATE meta SET value = value + 1 WHERE key = 'version'");
   const selectVersion = db.prepare("SELECT value FROM meta WHERE key = 'version'");
 
+  const selectUpdatedAt = db.prepare("SELECT MAX(updated_at) AS at FROM sections");
+
   const getSection = <K extends SectionKey>(key: K): Content[K] => {
     const row = select.get(key) as { value: string };
     return JSON.parse(row.value) as Content[K];
@@ -101,6 +105,7 @@ export function openStore(dataDir: string): Store {
       return parsed as never;
     },
     version: () => (selectVersion.get() as { value: number }).value,
+    updatedAt: () => (selectUpdatedAt.get() as { at: number }).at,
     close: () => db.close(),
   };
 }

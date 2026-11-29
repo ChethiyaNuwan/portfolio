@@ -25,6 +25,14 @@ export function jsonLdScript(data: unknown): string {
 const firstSentence = (s: string) => s.trim().split(/(?<=[.!?])\s/)[0] ?? "";
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
+/** A search-result description: one line, cut at a word boundary within `max` characters. */
+export function metaDescription(text: string, max = 160): string {
+  const line = oneLine(text);
+  if (line.length <= max) return line;
+  const cut = line.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\s]+$/, "")}…`;
+}
+
 const PAGES = [
   { path: "", name: "Home", about: "Introduction, selected work, experience, skills and contact." },
   { path: "/work", name: "Work", about: "All projects with screenshots and details." },
@@ -103,8 +111,10 @@ export function llmsFullTxt(c: Content, site: string): string {
 
 const xmlEscape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function sitemapXml(site: string): string {
-  const urls = PAGES.map((pg) => `  <url><loc>${xmlEscape(site + pg.path)}</loc></url>`).join("\n");
+export function sitemapXml(site: string, updatedAt?: number): string {
+  // every public page is built from the same editable content, so they share one last-modified date
+  const lastmod = updatedAt ? `<lastmod>${new Date(updatedAt).toISOString()}</lastmod>` : "";
+  const urls = PAGES.map((pg) => `  <url><loc>${xmlEscape(site + (pg.path || "/"))}</loc>${lastmod}</url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 

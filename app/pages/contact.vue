@@ -8,8 +8,9 @@ const faq = computed(() => content.value.faq.map((f) => ({ label: f.question, co
 
 usePageMeta({
   title: `Contact • ${content.value.profile.name}`,
-  description: "Get in touch about a project, a role, or just to say hello.",
+  description: `Contact ${content.value.profile.name} about a project, a role, or just to say hello.`,
   path: "/contact",
+  image: content.value.profile.avatar,
   jsonLd: [faqJsonLd(content.value)],
 });
 </script>
@@ -44,7 +45,7 @@ usePageMeta({
       </div>
 
       <div v-if="faq.length" class="mt-16">
-        <SectionHeader title="Common questions" />
+        <SectionHeader level="h2" title="Common questions" />
         <UAccordion :items="faq" type="multiple" />
       </div>
     </UContainer>

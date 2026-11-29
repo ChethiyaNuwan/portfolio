@@ -17,8 +17,9 @@ const shown = computed(() => content.value.sections.filter((s) => s.visible && p
 
 const { site } = usePageMeta({
   title: `${content.value.profile.name} • ${content.value.profile.title}`,
-  description: content.value.profile.intro.slice(0, 160),
+  description: content.value.profile.intro,
   path: "/",
+  image: content.value.profile.avatar,
 });
 useHead({ script: [{ type: "application/ld+json", innerHTML: jsonLdScript(projectsJsonLd(content.value, site)) }] });
 </script>

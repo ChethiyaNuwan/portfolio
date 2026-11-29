@@ -7,13 +7,15 @@ const CELL_X = 14;
 const CELL_Y = 18;
 const TAIL = 7;
 const TICK = 45;
+const RAMP = 130; // ticks (about 6 seconds) in which the drops join one by one, then the rain holds steady
 const CODE = "const let await async return => {} () === && || import export function git push npm bun ts vue react node sql select from docker 200 404";
 const NOISE = "01<>{}[]()=;/+*#$&|!?";
 
 const canvas = ref<HTMLCanvasElement>();
 const colorMode = useColorMode();
+const content = await useContent(); // brightness and speed are set in the admin (Appearance)
 
-interface Drop { x: number; row: number; step: number; v: number; o: number; tail: string[] }
+interface Drop { x: number; row: number; step: number; v: number; o: number; tail: string[]; wait: number }
 let ctx: CanvasRenderingContext2D | null = null;
 let drops: Drop[] = [];
 let waves: { x: number; y: number; r: number }[] = [];
@@ -23,14 +25,17 @@ let H = 0;
 let ink = "235,240,255";
 let raf = 0;
 let last = 0;
+let age = 0; // ticks of rain seen so far
 let calm: MediaQueryList | undefined;
+// the rain starts building once the splash screen is out of the way
+const splashDone = useState("splash-done", () => false);
 let ro: ResizeObserver | undefined;
 
 const pick = (s: string) => s[Math.floor(Math.random() * s.length)]!;
 
 function advance(d: Drop) {
-  d.step += d.v;
-  if (d.step >= 1) {
+  d.step += (d.v * content.value.theme.rainSpeed) / 100;
+  while (d.step >= 1) {
     d.step -= 1;
     d.row++;
     d.tail.unshift(CODE[(((d.o + d.row) % CODE.length) + CODE.length) % CODE.length]!);
@@ -59,7 +64,8 @@ function draw() {
       const near = Math.hypot(d.x - mouse.x, y - mouse.y) < 150;
       const hit = waves.some((w) => Math.abs(Math.hypot(d.x - w.x, y - w.y) - w.r) < 45);
       const shade = 0.45 + ((i * 7 + row * 13 + 1000) % 10) / 18;
-      ctx!.fillStyle = `rgba(${ink},${(1 - k / TAIL) * (hit ? 0.75 : near ? 0.65 : 0.22) * shade})`;
+      const bright = content.value.theme.rainStrength / 100;
+      ctx!.fillStyle = `rgba(${ink},${Math.min(1, (1 - k / TAIL) * (hit ? 0.75 : near ? 0.65 : 0.22) * shade * bright)})`;
       ctx!.fillText(hit ? pick(NOISE) : ch, d.x, y);
     });
   });
@@ -69,7 +75,8 @@ function loop(t: number) {
   raf = requestAnimationFrame(loop);
   if (t - last < TICK) return;
   last = t;
-  drops.forEach(advance);
+  if (splashDone.value) age++;
+  for (const d of drops) if (d.wait <= age) advance(d);
   draw();
   waves = waves.map((w) => ({ ...w, r: w.r + 55 })).filter((w) => w.r < Math.max(W, H) * 1.2);
 }
@@ -92,10 +99,12 @@ function setup() {
     v: 0.2 + Math.random() * 0.3,
     o: Math.floor(Math.random() * CODE.length),
     tail: [],
+    wait: Math.ceil(Math.sqrt(Math.random()) * RAMP), // few at first, ever more of them towards the end
   }));
   cancelAnimationFrame(raf);
-  // run the rain ahead, so the first frame is already full
-  for (let i = 0; i < 40; i++) drops.forEach(advance);
+  if (calm?.matches) age = RAMP;
+  // drops that have already joined (after a resize or theme change) come back with full trails
+  for (const d of drops) if (d.wait <= age) for (let i = 0; i < 40; i++) advance(d);
   draw();
   if (!calm?.matches) raf = requestAnimationFrame(loop); // reduced motion keeps that one still frame
 }

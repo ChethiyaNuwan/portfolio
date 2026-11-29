@@ -24,6 +24,11 @@ if (/^G-[A-Z0-9]+$/i.test(GA_ID)) {
     ],
   });
 }
+
+// the page zooms into view as the splash screen leaves (once: not again when this layout is shown later)
+const splashDone = useState("splash-done", () => false);
+const arriving = ref(false);
+watch(splashDone, (done) => (arriving.value = done && content.value.theme.splash));
 </script>
 
 <template>
@@ -34,12 +39,18 @@ if (/^G-[A-Z0-9]+$/i.test(GA_ID)) {
     Skip to content
   </a>
 
-  <UMain id="main" tabindex="-1" class="min-h-0 pb-[var(--footer-space)] outline-none">
+  <UMain
+    id="main"
+    tabindex="-1"
+    class="min-h-0 pb-[var(--footer-space)] outline-none"
+    :class="{ 'page-arrive': arriving }"
+    @animationend.self="arriving = false"
+  >
     <slot />
   </UMain>
 
   <SiteFooter />
   <SectionPalette />
-  <ClickBurst />
+  <ClickBurst v-if="content.theme.clickBurst" />
   <SplashScreen />
 </template>

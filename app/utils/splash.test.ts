@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { bootLog, programName } from "./splash";
+import { seedContent } from "../../server/lib/seed";
+import { sectionSchemas } from "../../server/lib/schemas";
+import { bootLog, fillSplash, programName } from "./splash";
 
 describe("programName", () => {
   test("is the first name, in lower case", () => {
@@ -8,24 +10,42 @@ describe("programName", () => {
   });
 });
 
-describe("bootLog", () => {
-  const text = (projects: number, technologies: number) => bootLog("Chethiya Nuwan", projects, technologies).map((l) => l.text);
+describe("fillSplash", () => {
+  test("puts the program name in and leaves unknown braces alone", () => {
+    expect(fillSplash("./{name}.sh {x}", "Chethiya Nuwan")).toBe("./chethiya.sh {x}");
+  });
+});
 
-  test("starts and ends with the program, and counts the real content", () => {
-    const lines = text(3, 12);
-    expect(lines[0]).toBe("Starting chethiya");
-    expect(lines).toContain("Loading chethiya.config");
-    expect(lines).toContain("Resolved 3 projects");
-    expect(lines).toContain("Linked 12 technologies");
-    expect(lines.at(-1)).toMatch(/^Started chethiya in \d+\.\d{3} seconds$/);
+describe("bootLog", () => {
+  const log = (lines: string, projects = 3, technologies = 12) => bootLog(lines, "Chethiya Nuwan", projects, technologies);
+
+  test("splits each line into source and message, skipping blank lines", () => {
+    expect(log("Config | Loading {name}.config\n\n  Just a message  ").map((l) => [l.source, l.text])).toEqual([
+      ["Config", "Loading chethiya.config"],
+      ["", "Just a message"],
+    ]);
   });
-  test("uses the singular for one and leaves out empty lists", () => {
-    expect(text(1, 0)).toContain("Resolved 1 project");
-    expect(text(1, 0).join()).not.toContain("technolog");
+  test("keeps colons and later bars in the message", () => {
+    expect(log("Net | at 10:00 | ok")[0]!.text).toBe("at 10:00 | ok");
   });
-  test("times rise from line to line", () => {
-    const times = bootLog("Ann", 1, 1).map((l) => Number(l.time));
-    expect(times).toEqual([...times].sort((a, b) => a - b));
-    expect(new Set(times).size).toBe(times.length);
+  test("counts the real content, singular for one, and drops a line whose count is zero", () => {
+    expect(log("Resolved {projects}\nLinked {technologies}").map((l) => l.text)).toEqual(["Resolved 3 projects", "Linked 12 technologies"]);
+    expect(log("Resolved {projects}\nLinked {technologies}", 1, 0).map((l) => l.text)).toEqual(["Resolved 1 project"]);
+  });
+  test("times rise, and {time} is the time of its own line", () => {
+    const lines = log("one\ntwo\nStarted in {time} seconds");
+    expect(Number(lines[1]!.time)).toBeGreaterThan(Number(lines[0]!.time));
+    expect(lines[2]!.text).toBe(`Started in ${lines[2]!.time} seconds`);
+  });
+});
+
+describe("splash section", () => {
+  test("the starting text is valid and ends with the program started", () => {
+    const splash = sectionSchemas.splash.parse(seedContent.splash);
+    expect(bootLog(splash.lines, "Chethiya Nuwan", 3, 12).at(-1)!.text).toMatch(/^Started chethiya in \d+\.\d{3} seconds$/);
+  });
+  test("refuses more lines than the window holds", () => {
+    const lines = Array.from({ length: 17 }, (_, i) => `line ${i}`).join("\n");
+    expect(sectionSchemas.splash.safeParse({ ...seedContent.splash, lines }).success).toBe(false);
   });
 });

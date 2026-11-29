@@ -30,11 +30,13 @@ function iosSwitchTap(nav: Navigator | undefined): boolean {
   return true;
 }
 
-/** "tick" = a short pulse for each detent; "bump" = a double pulse when you hit the first or last section. */
-export function tickHaptic(kind: "tick" | "bump" = "tick", nav: Navigator | undefined = typeof navigator !== "undefined" ? navigator : undefined): HapticResult {
+/** "tick" = a short pulse for each detent; "bump" = a double pulse when you hit the first or last section; "done" = the splash screen opening onto the page. */
+const PATTERNS = { tick: 8, bump: [14, 40, 14], done: [20, 50, 35] };
+
+export function tickHaptic(kind: keyof typeof PATTERNS = "tick", nav: Navigator | undefined = typeof navigator !== "undefined" ? navigator : undefined): HapticResult {
   try {
     if (nav && typeof nav.vibrate === "function") {
-      nav.vibrate(kind === "tick" ? 8 : [14, 40, 14]);
+      nav.vibrate(PATTERNS[kind]);
       return "vibrate";
     }
     return iosSwitchTap(nav) ? "ios" : "none";

@@ -2,7 +2,7 @@
 import { decodeFrame } from "~/utils/decode";
 
 // A label that "decodes" from symbols when its button or link is pointed at. Screen readers always get the real text.
-const props = withDefaults(defineProps<{ text: string; duration?: number }>(), { duration: 340 });
+const props = withDefaults(defineProps<{ text: string; duration?: number; /** decode once when this turns true */ run?: boolean }>(), { duration: 340 });
 
 const el = ref<HTMLElement>();
 const frame = ref<string | null>(null);
@@ -24,6 +24,8 @@ function play() {
   }, 28);
 }
 
+watch(() => props.run, (run) => run && play());
+
 let host: Element | null = null;
 onMounted(() => {
   host = el.value?.closest("a,button,[data-decode]") ?? el.value ?? null;
@@ -33,7 +35,6 @@ onBeforeUnmount(() => {
   stop();
   host?.removeEventListener("pointerenter", play);
 });
-defineExpose({ play });
 </script>
 
 <template>

@@ -21,3 +21,12 @@ describe("tickHaptic", () => {
     expect(tickHaptic("tick", nav)).toBe("none");
   });
 });
+
+describe("the splash screen's pulse", () => {
+  test("is a longer double pulse", () => {
+    const calls: unknown[] = [];
+    const nav = { vibrate: (p: unknown) => (calls.push(p), true) } as unknown as Navigator;
+    expect(tickHaptic("done", nav)).toBe("vibrate");
+    expect(calls).toEqual([[20, 50, 35]]);
+  });
+});

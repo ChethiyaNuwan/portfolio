@@ -1,4 +1,7 @@
-/** The pretend start-up log on the splash screen, named after the site's owner and counting the real content. */
+/**
+ * The start-up log on the splash screen. Its text is edited in the admin (Splash screen) and may use
+ * {name} (the owner's first name), {projects}, {technologies} (counted from the content) and {time}.
+ */
 export interface LogLine {
   time: string; // seconds since the start
   source: string;
@@ -7,22 +10,24 @@ export interface LogLine {
 
 export const programName = (name: string) => name.trim().split(/\s+/)[0]!.toLowerCase() || "portfolio";
 
-export function bootLog(name: string, projects: number, technologies: number): LogLine[] {
-  const app = programName(name);
+export const fillSplash = (text: string, name: string) => text.replaceAll("{name}", programName(name));
+
+/** One log line per written line, as "Source | message" or just "message". */
+export function bootLog(lines: string, name: string, projects: number, technologies: number): LogLine[] {
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-  const lines: [source: string, text: string][] = [
-    ["Bootstrap", `Starting ${app}`],
-    ["Bootstrap", "No active profile set, using default"],
-    ["Config", `Loading ${app}.config`],
-    ["Context", "Initialising application context"],
-    ...(projects ? [["Registry", `Resolved ${count(projects, "project", "projects")}`] as [string, string]] : []),
-    ...(technologies ? [["Registry", `Linked ${count(technologies, "technology", "technologies")}`] as [string, string]] : []),
-    ["Compiler", "Compiling sources"],
-    ["TestRunner", "All checks passed"],
-    ["Packager", `Packaged ${app}.app`],
-    ["Server", "Listening for visitors on port 443"],
+  const counts: [token: string, n: number, words: string][] = [
+    ["{projects}", projects, count(projects, "project", "projects")],
+    ["{technologies}", technologies, count(technologies, "technology", "technologies")],
   ];
-  const at = (i: number) => (0.012 + i * 0.187).toFixed(3);
-  lines.push(["Bootstrap", `Started ${app} in ${at(lines.length)} seconds`]);
-  return lines.map(([source, text], i) => ({ time: at(i), source, text }));
+  return lines
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !counts.some(([token, n]) => !n && l.includes(token))) // nothing to count: leave the line out
+    .map((line, i) => {
+      const time = (0.012 + i * 0.187).toFixed(3);
+      const bar = line.indexOf("|");
+      let text = fillSplash(line.slice(bar + 1).trim(), name).replaceAll("{time}", time);
+      for (const [token, , words] of counts) text = text.replaceAll(token, words);
+      return { time, source: bar < 0 ? "" : line.slice(0, bar).trim(), text };
+    });
 }

@@ -27,7 +27,7 @@ useHead({ script: [{ type: "application/ld+json", innerHTML: jsonLdScript(projec
 
 <template>
   <div>
-    <CodeRain :dim="!!activeId && activeId !== 'intro'" />
+    <CodeRain v-if="content.theme.rain" :dim="!!activeId && activeId !== 'intro'" />
     <HorizontalStage>
       <component :is="panelComponents[s.id]" v-for="s in shown" :key="s.id" />
     </HorizontalStage>

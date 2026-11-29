@@ -26,12 +26,13 @@ function fitArt() {
   const name = box?.querySelector<HTMLElement>(".intro-name");
   if (!box || !name || !box.clientHeight) return;
   const narrow = window.matchMedia("(max-width: 1023px)").matches;
+  // phones have their own image and size (same width limit as the mobile image)
+  const size = window.matchMedia("(max-width: 767px)").matches ? content.value.theme.avatarSizeMobile : content.value.theme.avatarSize;
   name.style.fontSize = "100px";
-  const words = [...name.querySelectorAll<HTMLElement>("span")];
-  const nameWidthAt100 = narrow ? Math.max(...words.map((w) => w.offsetWidth)) : name.offsetWidth;
-  const capHeight = name.offsetHeight / 100 / (narrow ? Math.max(1, words.length) : 1);
+  const nameWidthAt100 = name.offsetWidth;
+  const capHeight = name.offsetHeight / 100;
   name.style.fontSize = "";
-  const l = layoutIntro({ width: box.clientWidth, height: box.clientHeight, narrow, nameWidthAt100, capHeight, anchor: portrait.value.anchor, imageAspect: portrait.value.aspect });
+  const l = layoutIntro({ width: box.clientWidth, height: box.clientHeight, narrow, nameWidthAt100, capHeight, anchor: portrait.value.anchor, imageAspect: portrait.value.aspect, size: size / 100, overlap: narrow ? (roleEl.value?.offsetHeight ?? 0) + 16 : 0 });
   vars.value = {
     "--ph": `${l.photoHeight}px`,
     "--pl": `${l.photoLeft}px`,
@@ -72,6 +73,35 @@ function onMeasured(m: { anchor: Anchor; aspect: number }) {
   fitArt();
 }
 
+// The opening sequence: the greeting types (1), then the job title comes in (2), then the counters (3).
+// null = everything shown at once (server, reduced motion).
+const step = ref<number | null>(null);
+const STATS_AFTER_MS = 600; // from the job title to the counters
+const STAT_MS = 350; // each counter's turn
+const arrived = ref(0); // counters that have come in
+const lit = ref<number | null>(null); // the one showing its hover look as it comes in
+let stepTimer: ReturnType<typeof setTimeout> | undefined;
+function nextStat() {
+  if (arrived.value >= counters.value.length) return void (lit.value = null);
+  lit.value = arrived.value++;
+  stepTimer = setTimeout(nextStat, STAT_MS);
+}
+function onTyped() {
+  step.value = 2;
+  stepTimer = setTimeout(() => {
+    step.value = 3;
+    nextStat();
+  }, STATS_AFTER_MS);
+}
+const before = (n: number) => step.value !== null && step.value < n;
+const waiting = (i: number) => step.value !== null && i >= arrived.value;
+onMounted(() => {
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) step.value = 1;
+});
+onBeforeUnmount(() => clearTimeout(stepTimer));
+
+watch(() => [content.value.theme.avatarSize, content.value.theme.avatarSizeMobile, content.value.theme.greeting], () => nextTick(fitArt));
+
 let ro: ResizeObserver | undefined;
 onMounted(() => {
   ro = new ResizeObserver(() => {
@@ -92,14 +122,14 @@ onBeforeUnmount(() => ro?.disconnect());
     <div class="intro">
       <div ref="body" class="intro-body">
         <div ref="art" class="intro-art" :style="vars">
-          <IntroName :name="profile.name" />
-          <IntroPortrait :cutout="profile.avatarCutout" :avatar="profile.avatar" :avatar-mobile="profile.avatarMobile" :name="profile.name" @measured="onMeasured" />
+          <IntroName :name="profile.name" :greeting="content.theme.greeting" :speed="content.theme.typingSpeed" @typed="onTyped" />
+          <IntroPortrait :desktop="profile.avatarCutout" :mobile="profile.avatarMobile" :avatar="profile.avatar" :name="profile.name" @measured="onMeasured" />
         </div>
 
         <div ref="side" class="intro-side">
-          <p v-if="role.pill" ref="roleEl" class="intro-role" data-decode>
-            <span v-if="role.lead" class="intro-role-lead"><DecodeText :text="role.lead" :duration="500" /></span>
-            <span class="intro-role-pill"><DecodeText :text="role.pill" :duration="500" /></span>
+          <p v-if="role.pill" ref="roleEl" class="intro-role" :class="{ 'intro-wait': before(2) }" data-decode>
+            <span v-if="role.lead" class="intro-role-lead"><DecodeText :text="role.lead" :duration="500" :run="step === 2" /></span>
+            <span class="intro-role-pill"><DecodeText :text="role.pill" :duration="500" :run="step === 2" /></span>
           </p>
           <p class="intro-bio">
             <template v-for="(w, i) in bioWords" :key="i"><span>{{ w }}</span>{{ i < bioWords.length - 1 ? " " : "" }}</template>
@@ -108,9 +138,9 @@ onBeforeUnmount(() => ro?.disconnect());
 
         <div ref="right" class="intro-right">
           <dl v-if="counters.length" class="intro-stats">
-            <div v-for="c in counters" :key="c.id" class="intro-stat" data-decode @click="replay[c.id] = (replay[c.id] ?? 0) + 1">
-              <dd><CountUp :key="replay[c.id] ?? 0" :end="c.value" />+</dd>
-              <dt><DecodeText :text="c.title" /></dt>
+            <div v-for="(c, i) in counters" :key="c.id" class="intro-stat" :class="{ 'intro-wait': waiting(i), 'is-lit': lit === i }" data-decode @click="replay[c.id] = (replay[c.id] ?? 0) + 1">
+              <dd><CountUp :key="replay[c.id] ?? 0" :end="c.value" :hold="waiting(i)" />+</dd>
+              <dt><DecodeText :text="c.title" :run="lit === i" /></dt>
             </div>
           </dl>
           <p class="intro-status">Available for work</p>
@@ -121,7 +151,7 @@ onBeforeUnmount(() => ro?.disconnect());
         </div>
       </div>
 
-      <BigMarquee class="intro-marquee" :words="marqueeWords" />
+      <BigMarquee class="intro-marquee" :words="marqueeWords" :speed="content.theme.marqueeSpeed" />
     </div>
   </StagePanel>
 </template>

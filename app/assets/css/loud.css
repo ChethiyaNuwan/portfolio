@@ -62,6 +62,11 @@
   display: inline-block;
   white-space: nowrap;
 }
+/* The letters change while the pointer is on them. Safari drops a click when the thing pressed is swapped out before
+   the button comes up, so the press must land on this wrapper, which stays. */
+.decode > * {
+  pointer-events: none;
+}
 .decode-held {
   opacity: 0; /* not visibility: hidden, which would also hide it from screen readers */
 }

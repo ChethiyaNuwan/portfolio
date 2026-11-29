@@ -6,6 +6,12 @@ const colorMode = useColorMode();
 const isDark = computed(() => colorMode.value === "dark");
 const btn = ref<{ $el: HTMLElement } | HTMLElement>();
 
+// While pointed at (or focused by keyboard) the button previews what it will change to: that mode's icon and colour.
+const preview = ref(false);
+const icon = computed(() => (isDark.value !== preview.value ? "i-lucide-moon" : "i-lucide-sun"));
+const onEnter = (e: PointerEvent) => (preview.value = e.pointerType !== "touch"); // a tap has no hover to preview
+const onFocus = (e: FocusEvent) => (preview.value = (e.target as HTMLElement).matches(":focus-visible"));
+
 async function toggle() {
   const next = isDark.value ? "light" : "dark";
   const el = (btn.value as { $el?: HTMLElement })?.$el ?? (btn.value as HTMLElement | undefined);
@@ -34,7 +40,7 @@ defineExpose({ toggle });
 
 <template>
   <ClientOnly>
-    <UButton ref="btn" v-bind="$attrs" color="neutral" variant="outline" size="sm" :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'" :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'" @click="toggle" />
+    <UButton ref="btn" v-bind="$attrs" class="theme-toggle" :class="preview && (isDark ? 'to-light' : 'to-dark')" color="neutral" variant="outline" size="sm" :icon="icon" :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'" @click="toggle" @pointerenter="onEnter" @pointerleave="preview = false" @focus="onFocus" @blur="preview = false" />
     <template #fallback>
       <UButton v-bind="$attrs" color="neutral" variant="outline" size="sm" icon="i-lucide-sun-moon" aria-label="Switch colour mode" disabled />
     </template>

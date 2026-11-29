@@ -10,7 +10,7 @@ defineEmits<{ go: [dir: 1 | -1] }>();
   <div class="pointer-events-none absolute inset-0 z-20">
     <button v-if="prev" type="button" class="stage-edge stage-edge-left" :aria-label="`Previous section: ${prev.label}`" aria-keyshortcuts="ArrowLeft h [" @click="$emit('go', -1)">
       <UIcon name="i-lucide-chevron-left" class="stage-chevron size-9" />
-      <span class="stage-tip" aria-hidden="true">{{ prev.label }}</span>
+      <span class="stage-tip" aria-hidden="true"><DecodeText :text="prev.label" /></span>
     </button>
 
     <button
@@ -24,7 +24,7 @@ defineEmits<{ go: [dir: 1 | -1] }>();
       @click="$emit('go', 1)"
     >
       <UIcon name="i-lucide-chevron-right" class="stage-chevron size-9" />
-      <span class="stage-tip" aria-hidden="true">{{ next.label }}</span>
+      <span class="stage-tip" aria-hidden="true"><DecodeText :text="next.label" /></span>
     </button>
 
     <span id="stage-hint-text" class="sr-only">

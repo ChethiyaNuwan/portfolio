@@ -12,8 +12,8 @@ const { panels } = useStageState();
 
 const PAGES = [
   { label: "Home", to: "/", icon: "i-lucide-house" },
-  { label: "Work", to: "/work", icon: "i-lucide-briefcase" },
-  { label: "Services", to: "/services", icon: "i-lucide-layers" },
+  { label: "Projects", to: "/#work", icon: "i-lucide-briefcase" },
+  { label: "Services", to: "/#services", icon: "i-lucide-layers" },
   { label: "Contact", to: "/contact", icon: "i-lucide-mail" },
 ];
 

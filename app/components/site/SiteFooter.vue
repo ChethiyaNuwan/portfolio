@@ -152,8 +152,8 @@ function goSection(e: MouseEvent, id: string) {
       <!-- right: contact and theme -->
       <div class="flex items-center justify-end gap-1">
         <div class="mr-3"><KeybindingTicker /></div>
-        <UButton data-track="contact_click" data-track-from="footer" :href="touchHref" icon="i-lucide-mail" label="Get in touch" @click="goTouch" size="sm" class="tap hidden sm:inline-flex" />
-        <UButton data-track="contact_click" data-track-from="footer" :href="touchHref" icon="i-lucide-mail" aria-label="Get in touch" @click="goTouch" size="sm" class="tap sm:hidden" />
+        <UButton data-track="contact_click" data-track-from="footer" :href="touchHref" @click="goTouch" size="sm" class="tap hidden sm:inline-flex"><DecodeText text="Get in touch" /></UButton>
+        <UButton data-track="contact_click" data-track-from="footer" :href="touchHref" icon="i-lucide-send" aria-label="Get in touch" @click="goTouch" size="sm" class="tap sm:hidden" />
         <ThemeToggle class="tap max-md:hidden" />
       </div>
     </div>

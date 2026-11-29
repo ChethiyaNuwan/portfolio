@@ -32,7 +32,9 @@ describe("llms.txt", () => {
     const t = llmsTxt(c, SITE);
     expect(t.startsWith("# Jane Doe\n")).toBe(true);
     expect(t).toMatch(/\n> .+/);
-    expect(t).toContain("[Work](https://example.com/work)");
+    expect(t).toContain("[Contact](https://example.com/contact)");
+    expect(t).not.toContain("example.com/services");
+    expect(t).not.toContain("example.com/work");
     expect(t).toContain("[Full content](https://example.com/llms-full.txt)");
   });
   test("lists every project title", () => {
@@ -62,13 +64,13 @@ describe("sitemap and robots", () => {
     const x = sitemapXml(SITE);
     expect(x).toContain('<?xml version="1.0" encoding="UTF-8"?>');
     // the home entry matches its canonical URL, trailing slash included
-    for (const p of ["/", "/work", "/services", "/contact"]) expect(x).toContain(`<loc>https://example.com${p}</loc>`);
+    for (const p of ["/", "/contact"]) expect(x).toContain(`<loc>https://example.com${p}</loc>`);
     expect(x).not.toContain("/admin");
     expect(x).not.toContain("/api");
   });
   test("sitemap dates the pages with the last content edit, and omits the date when unknown", () => {
     const x = sitemapXml(SITE, Date.UTC(2026, 10, 24, 18, 30));
-    expect(x.match(/<lastmod>2026-11-24T18:30:00\.000Z<\/lastmod>/g)).toHaveLength(4);
+    expect(x.match(/<lastmod>2026-11-24T18:30:00\.000Z<\/lastmod>/g)).toHaveLength(2);
     expect(sitemapXml(SITE)).not.toContain("<lastmod>");
     expect(sitemapXml(SITE, 0)).not.toContain("<lastmod>");
   });

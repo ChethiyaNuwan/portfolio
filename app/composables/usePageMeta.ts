@@ -45,7 +45,7 @@ export function usePageMeta(meta: PageMeta) {
       { rel: "alternate", type: "text/plain", href: `${site}/llms.txt`, title: "llms.txt (portfolio summary for AI agents)" },
     ],
     meta: [
-      { name: "theme-color", content: "#ffffff", media: "(prefers-color-scheme: light)" },
+      { name: "theme-color", content: "#e9eaec", media: "(prefers-color-scheme: light)" },
       { name: "theme-color", content: "#000000", media: "(prefers-color-scheme: dark)" },
     ],
     script: (meta.jsonLd ?? []).map((obj) => ({ type: "application/ld+json", innerHTML: jsonLdScript(obj) })),

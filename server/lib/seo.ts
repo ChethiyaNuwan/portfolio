@@ -35,8 +35,6 @@ export function metaDescription(text: string, max = 160): string {
 
 const PAGES = [
   { path: "", name: "Home", about: "Introduction, selected work, experience, skills and contact." },
-  { path: "/work", name: "Work", about: "All projects with screenshots and details." },
-  { path: "/services", name: "Services", about: "Services offered and tools used." },
   { path: "/contact", name: "Contact", about: "Email address, social links and frequently asked questions." },
 ];
 
@@ -98,7 +96,10 @@ export function llmsFullTxt(c: Content, site: string): string {
   }
   if (c.services.length) {
     out.push("## Services");
-    for (const s of c.services) out.push(`- ${s.title}: ${oneLine(s.description)}`);
+    for (const s of c.services) {
+      const figures = [s.completedWorks && `completed works ${s.completedWorks}`, s.experience && `experience ${s.experience} years`].filter(Boolean);
+      out.push(`- ${s.title}: ${oneLine(s.description)}${figures.length ? ` (${figures.join(", ")})` : ""}`);
+    }
     out.push("");
   }
   if (c.faq.length) {

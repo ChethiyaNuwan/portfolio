@@ -72,6 +72,65 @@
   word-break: break-all;
 }
 
+/* ---------- Splash screen ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 1rem;
+  background: var(--ui-bg);
+  cursor: pointer;
+  animation: splash-gone 0s 6s forwards; /* lifts by itself if scripts never run */
+}
+.splash .code-rain {
+  inset: 0;
+  height: 100%;
+}
+.splash-name {
+  font-family: var(--font-giant);
+  font-size: clamp(3.5rem, 13vw, 10rem);
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ui-text-highlighted);
+  text-shadow:
+    0.04em 0.04em 0 var(--ui-primary),
+    0.08em 0.08em 0 color-mix(in srgb, var(--ui-primary) 40%, transparent);
+}
+.splash-bar {
+  width: min(16rem, 60vw);
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ui-primary);
+  transform-origin: left;
+  animation: splash-fill 1.8s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+@keyframes splash-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes splash-gone {
+  to {
+    visibility: hidden;
+  }
+}
+.splash-leave-active {
+  transition: opacity 0.4s ease;
+}
+.splash-leave-to {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}
+
 /* ---------- Home intro ---------- */
 .stage-panel .stage-panel-scroll.stage-fit {
   padding: 0;

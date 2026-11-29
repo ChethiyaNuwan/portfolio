@@ -49,6 +49,14 @@ export const sectionConfigs: Record<string, SectionConfig> = {
 
 export const sectionOrder = Object.keys(sectionConfigs);
 
+/** admin menu entries that edit the content of a home page section: entry -> section id */
+const panelOf: Record<string, string> = { projects: "work", experience: "experience", stack: "stack", services: "services" };
+
+/** the name of a menu entry: the section's name as set under Sections, else the entry's own */
+export function adminLabel(key: string, sections: { id: string; label: string }[]): string {
+  return sections.find((s) => s.id === panelOf[key])?.label || sectionConfigs[key]!.label;
+}
+
 export function blankItem(section: string): Record<string, unknown> {
   const item: Record<string, unknown> = { id: crypto.randomUUID() };
   if (section === "experience") {

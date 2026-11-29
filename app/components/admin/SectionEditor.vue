@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { blankItem, sectionConfigs } from "../../utils/adminFields";
+import { adminLabel, blankItem, sectionConfigs } from "../../utils/adminFields";
 
 const props = defineProps<{ section: string }>();
 const { api } = useAdminApi();
@@ -10,6 +10,7 @@ const loading = ref(true);
 const saving = ref(false);
 const error = ref("");
 const saved = ref(false);
+const sections = useState<{ id: string; label: string }[]>("admin-sections", () => []);
 
 async function load() {
   loading.value = true;
@@ -18,6 +19,7 @@ async function load() {
   try {
     const all = await api<Record<string, unknown>>("/api/admin/content");
     data.value = JSON.parse(JSON.stringify(all[props.section]));
+    sections.value = JSON.parse(JSON.stringify(all.sections));
   } catch (err) {
     error.value = errorMessage(err);
   } finally {
@@ -32,6 +34,7 @@ async function save() {
   saved.value = false;
   try {
     data.value = await api(`/api/admin/content/${props.section}`, { method: "PUT", body: data.value });
+    if (props.section === "sections") sections.value = JSON.parse(JSON.stringify(data.value));
     saved.value = true;
   } catch (err) {
     error.value = errorMessage(err);
@@ -55,7 +58,7 @@ const heading = (item: Record<string, unknown>, i: number) => String(item[config
 <template>
   <section class="flex flex-col gap-6">
     <div class="flex items-center justify-between">
-      <h2 class="text-2xl font-bold">{{ config.label }}</h2>
+      <h2 class="text-2xl font-bold">{{ adminLabel(section, sections) }}</h2>
       <button class="admin-btn-primary" :disabled="saving || loading" @click="save">{{ saving ? "Saving…" : "Save changes" }}</button>
     </div>
 

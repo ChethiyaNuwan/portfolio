@@ -94,11 +94,10 @@ function setup() {
     tail: [],
   }));
   cancelAnimationFrame(raf);
-  if (calm?.matches) {
-    // one still frame
-    for (let i = 0; i < 40; i++) drops.forEach(advance);
-    draw();
-  } else raf = requestAnimationFrame(loop);
+  // run the rain ahead, so the first frame is already full
+  for (let i = 0; i < 40; i++) drops.forEach(advance);
+  draw();
+  if (!calm?.matches) raf = requestAnimationFrame(loop); // reduced motion keeps that one still frame
 }
 
 const local = (e: PointerEvent) => {

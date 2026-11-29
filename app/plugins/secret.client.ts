@@ -13,7 +13,8 @@ const CLICK_WINDOW_MS = 2000;
 export default defineNuxtPlugin(() => {
   const go = () => {
     tickHaptic("bump");
-    navigateTo("/admin");
+    // a full page load, so nothing of the public site (analytics, session recording) carries on into the admin
+    navigateTo("/admin", { external: true });
   };
 
   // three-finger hold

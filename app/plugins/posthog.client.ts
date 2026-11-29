@@ -4,15 +4,17 @@
 //  - clicks on the CV, mail links, social/outbound links and anything marked data-track are sent as named events;
 //  - section_view / section_dwell record which sections hold attention and for how long (time only counts while the
 //    tab is visible).
-// Every event carries environment (dev or production) so local testing can be filtered out. Nothing loads without NUXT_PUBLIC_POSTHOG_KEY, on /admin, or for browsers that ask not to be tracked. Open the site
+// Production builds only: nothing loads on the dev server, without NUXT_PUBLIC_POSTHOG_KEY, on /admin, or for browsers
+// that ask not to be tracked. Events carry environment: production, which tells them from older dev recordings. Open the site
 // once with ?notrack to exclude your own browser (?track turns it back on).
+import { createDwell } from "~/utils/dwell";
 import { setTrackSink, track } from "~/utils/track";
 
 const OPT_OUT = "ph-opt-out";
 
 export default defineNuxtPlugin(() => {
   const { posthogKey, posthogHost } = useRuntimeConfig().public;
-  if (!posthogKey) return;
+  if (import.meta.dev || !posthogKey) return; // never from the dev server
 
   const url = new URL(location.href);
   if (url.searchParams.has("notrack")) localStorage.setItem(OPT_OUT, "1");
@@ -33,41 +35,17 @@ export default defineNuxtPlugin(() => {
       session_recording: { maskAllInputs: true, maskTextSelector: undefined },
       loaded: (ph) => {
         // extra location hints next to PostHog's IP lookup: the visitor's own time zone and languages
-        ph.register({ environment: import.meta.dev ? "dev" : "production", tz: Intl.DateTimeFormat().resolvedOptions().timeZone, langs: navigator.languages?.join(",") });
+        ph.register({ environment: "production", tz: Intl.DateTimeFormat().resolvedOptions().timeZone, langs: navigator.languages?.join(",") });
       },
     });
     setTrackSink((event, props) => posthog.capture(event, props, { transport: "sendBeacon" }));
 
+    // section_view / section_dwell (see utils/dwell.ts); no section is in view away from the home page
     const { activeId } = useStageState();
-    let current = "";
-    let since = 0; // ms of visible time on the current section
-    let resumed = performance.now();
-    const visible = () => document.visibilityState === "visible";
-    const flush = () => {
-      if (visible()) since += performance.now() - resumed;
-      resumed = performance.now();
-      const seconds = Math.round(since / 100) / 10;
-      if (current && seconds >= 1) track("section_dwell", { section: current, seconds });
-      since = 0;
-    };
-    watch(
-      activeId,
-      (id) => {
-        if (!id || id === current) return;
-        flush();
-        current = id;
-        track("section_view", { section: id });
-      },
-      { immediate: true },
-    );
-    document.addEventListener("visibilitychange", () => {
-      if (visible()) resumed = performance.now();
-      else {
-        since += performance.now() - resumed;
-        flush();
-      }
-    });
-    window.addEventListener("pagehide", flush);
+    const dwell = createDwell({ now: () => performance.now(), visible: () => document.visibilityState === "visible", send: track });
+    watch(activeId, (id) => dwell.enter(id), { immediate: true });
+    document.addEventListener("visibilitychange", dwell.visibility);
+    window.addEventListener("pagehide", dwell.flush);
 
     // Clicks that matter. data-track="name" on an element names the event (data-track-xyz="…" adds a property xyz);
     // otherwise CV downloads, mail links and links to other sites are recognised from the link itself.
@@ -76,7 +54,7 @@ export default defineNuxtPlugin(() => {
       (e) => {
         const el = (e.target as Element | null)?.closest<HTMLElement>("a, button, [data-track]");
         if (!el) return;
-        const props: Record<string, string> = { section: current };
+        const props: Record<string, string> = { section: dwell.current() };
         const tagged = el.closest<HTMLElement>("[data-track]");
         for (const [k, v] of Object.entries((tagged ?? el).dataset)) if (k.startsWith("track") && k !== "track" && v) props[k.slice(5).toLowerCase()] = v;
         if (tagged?.dataset.track) return track(tagged.dataset.track, props);

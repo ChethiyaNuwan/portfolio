@@ -31,7 +31,8 @@ onMounted(() => {
 });
 const toggle = (id: string) => {
   openId.value = openId.value === id ? null : id;
-  if (openId.value) track("experience_open", { role: id });
+  const role = openId.value ? byId.value[openId.value] : undefined;
+  if (role) track("experience_open", { role: `${role.title}, ${role.company}` });
 };
 
 // Phone tree: a real git graph beside the list. Cards are rows, newest first. The trunk runs down the left; each role

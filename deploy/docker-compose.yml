@@ -3,6 +3,12 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+      # the public settings, from deploy/.env or the host's variables, are also built into the image
+      args:
+        NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-}
+        NUXT_PUBLIC_GA_ID: ${NUXT_PUBLIC_GA_ID:-}
+        NUXT_PUBLIC_POSTHOG_KEY: ${NUXT_PUBLIC_POSTHOG_KEY:-}
+        NUXT_PUBLIC_POSTHOG_HOST: ${NUXT_PUBLIC_POSTHOG_HOST:-https://us.i.posthog.com}
     env_file: .env
     volumes:
       - portfolio-data:/data # database + uploaded images/CV survive rebuilds

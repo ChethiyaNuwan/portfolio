@@ -83,7 +83,7 @@ The site can be installed from the browser (Chrome and Edge show an install butt
 
 ## Analytics (PostHog)
 
-Optional. Set `NUXT_PUBLIC_POSTHOG_KEY` (and `NUXT_PUBLIC_POSTHOG_HOST`, `https://us.i.posthog.com` or `https://eu.i.posthog.com`) in the server's environment (`deploy/.env` with Docker) and restart; with no key nothing loads. It runs in production builds only (never on the dev server), and is skipped on `/admin` and for browsers with Do Not Track. Events are marked `environment: production`; filter on that to hide older dev recordings. Open the site once with `?notrack` to exclude your own browser (`?track` undoes it).
+Optional. Set `NUXT_PUBLIC_POSTHOG_KEY` (and `NUXT_PUBLIC_POSTHOG_HOST`, `https://us.i.posthog.com` or `https://eu.i.posthog.com`) in the server's environment (`deploy/.env` with Docker) and restart; with no key nothing loads. The `NUXT_PUBLIC_*` settings can also be given as Docker build arguments (the compose file passes them), then rebuild. It runs in production builds only (never on the dev server), and is skipped on `/admin` and for browsers with Do Not Track. Events are marked `environment: production`; filter on that to hide older dev recordings. Open the site once with `?notrack` to exclude your own browser (`?track` undoes it).
 
 - **Session replay** with all inputs masked, page views, autocapture, and PostHog's GeoIP location (country, region, city) on every event, plus the visitor's time zone and languages.
 - **Events:** `cv_download`, `contact_click` (hero button, footer, command palette), `email_click` (any mail link), `phone_click`, `outbound_click`, `project_open`, `experience_open`, `faq_skip`.

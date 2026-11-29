@@ -14,7 +14,7 @@ Every section is always in the page in reading order, with a skip link and nativ
 
 ```bash
 bun install
-ADMIN_USERNAME=admin ADMIN_PASSWORD='a-long-passphrase' bun run dev   # http://localhost:3000, admin at /admin
+ADMIN_USERNAME=admin ADMIN_PASSWORD='a-long-passphrase' bun run dev   # http://localhost:3000 (or http://<this-computer-IP>:3000 from your network), admin at /admin
 bun test server                                                         # unit tests
 ```
 

@@ -2,6 +2,9 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: false },
 
+  // The dev server listens on every network interface, so phones and tablets on the same network can open it
+  devServer: { host: "0.0.0.0", port: 3000 },
+
   modules: ["@nuxt/ui"],
 
   css: ["~/assets/css/main.css"],

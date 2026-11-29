@@ -21,8 +21,8 @@ const layout = computed(() =>
   ),
 );
 
-// On phones the cards collapse to their title; one is open at a time, the top one at load
-const openId = ref<string | null>(layout.value.items[0]?.id ?? null);
+// On phones the cards are collapsed to their title; tapping one opens it (one at a time)
+const openId = ref<string | null>(null);
 const compact = ref(false);
 onMounted(() => {
   const mq = window.matchMedia("(max-width: 767px)");
@@ -38,7 +38,7 @@ const toggle = (id: string) => {
 // is a branch that merges into the trunk above its card (or stays open if it is current) and forks off again below the
 // last row that is still inside its period, so roles that overlapped in time run side by side in separate lanes.
 const rootEl = ref<HTMLElement>();
-const rows = ref<{ top: number; bottom: number; left: number }[]>([]);
+const rows = ref<{ top: number; bottom: number; left: number; mid: number }[]>([]);
 const TX = 12; // trunk x
 const LANE0 = 28;
 const LANE_STEP = 11;
@@ -47,17 +47,40 @@ function listItems(): HTMLElement[] {
   return [...(rootEl.value?.querySelectorAll<HTMLElement>("ol > li") ?? [])];
 }
 function measure() {
-  rows.value = listItems().map((li) => ({ top: li.offsetTop, bottom: li.offsetTop + li.offsetHeight, left: li.offsetLeft }));
+  rows.value = listItems().map((li) => {
+    // the branch joins its card level with the logo, wherever the card's height puts it
+    const logo = li.querySelector("img");
+    return { top: li.offsetTop, bottom: li.offsetTop + li.offsetHeight, left: li.offsetLeft, mid: logo ? logo.offsetTop + logo.offsetHeight / 2 : 54 };
+  });
+}
+const settling = ref(false);
+let settle: ReturnType<typeof setTimeout> | undefined;
+function onResize() {
+  const before = JSON.stringify(rows.value);
+  measure();
+  if (JSON.stringify(rows.value) === before) return;
+  settling.value = true;
+  clearTimeout(settle);
+  settle = setTimeout(async () => {
+    settling.value = false;
+    await nextTick();
+    mobSvg.value?.setCurrentTime?.(0);
+  }, 200);
 }
 let ro: ResizeObserver | undefined;
 onMounted(() => {
   measure();
-  ro = new ResizeObserver(measure); // the cards animate open and closed: follow them frame by frame
+  ro = new ResizeObserver(onResize); // the cards animate open and closed: follow them frame by frame
   const ol = rootEl.value?.querySelector("ol");
   if (ol) ro.observe(ol);
   listItems().forEach((li) => ro!.observe(li));
 });
-onBeforeUnmount(() => ro?.disconnect());
+onBeforeUnmount(() => {
+  ro?.disconnect();
+  clearTimeout(settle);
+});
+// the lines draw themselves from the bottom up when the tree first comes into view
+const seen = useInView(rootEl, { threshold: 0.12 });
 
 const branches = computed(() => {
   const its = layout.value.items;
@@ -88,7 +111,7 @@ const paths = computed(() =>
     const y1 = bottom.bottom + 9;
     const start = b.present ? `M ${x} 6` : `M ${TX} ${y0} C ${TX} ${y0 + 9}, ${x} ${y0 + 5}, ${x} ${y0 + 15}`;
     const d = `${start} L ${x} ${y1 - 15} C ${x} ${y1 - 5}, ${TX} ${y1 - 9}, ${TX} ${y1}`;
-    return [{ id: b.id, n, color: b.color, d, x, cy: top.top + 54, left: top.left, present: b.present, y0, y1 }];
+    return [{ id: b.id, n, color: b.color, d, x, cy: top.top + top.mid, left: top.left, present: b.present, y0, y1 }];
   }),
 );
 
@@ -142,7 +165,7 @@ onMounted(() => {
   poll = setInterval(() => {
     const desktop = window.matchMedia("(min-width: 1024px)").matches;
     const svg = desktop ? deskSvg.value : window.matchMedia("(max-width: 767px)").matches ? mobSvg.value : undefined;
-    if (!svg || !svg.getCurrentTime) return void (active.value = []);
+    if (!svg || !svg.getCurrentTime || (!desktop && settling.value)) return void (active.value = []);
     const h = desktop ? layout.value.height : trunkHeight.value;
     const dur = desktop ? T.value : TM.value;
     const top = desktop ? TOP_D : TOP_M;
@@ -183,8 +206,8 @@ function connector(it: (typeof layout.value.items)[number]) {
 </script>
 
 <template>
-  <div ref="rootEl" class="relative lg:h-[var(--h)]" :style="{ '--h': `${layout.height}px` }">
-    <svg ref="deskSvg" class="pointer-events-none absolute left-1/2 top-0 hidden -translate-x-1/2 overflow-visible lg:block" :width="W" :height="layout.height" :viewBox="`0 0 ${W} ${layout.height}`" aria-hidden="true">
+  <div ref="rootEl" class="exp-tree relative lg:h-[var(--h)]" :style="{ '--h': `${layout.height}px` }">
+    <svg ref="deskSvg" :class="{ 'is-drawn': seen }" class="tree-desk pointer-events-none absolute left-1/2 top-0 hidden -translate-x-1/2 overflow-visible lg:block" :width="W" :height="layout.height" :viewBox="`0 0 ${W} ${layout.height}`" aria-hidden="true">
       <line :x1="C" y1="0" :x2="C" :y2="layout.height" stroke="var(--ui-border-accented)" stroke-width="2" />
       <g v-if="motionOk" class="tree-ball">
         <animateMotion :dur="`${T}s`" repeatCount="indefinite" :path="`M 0 ${layout.height} L 0 ${TOP_D}`" keyPoints="0;1;1" :keyTimes="`0;${travelFrac(layout.height)};1`" calcMode="linear" />
@@ -196,7 +219,7 @@ function connector(it: (typeof layout.value.items)[number]) {
           </circle>
           <clipPath id="tree-avatar-clip"><circle r="15" /></clipPath>
           <circle r="17" fill="var(--ui-bg)" stroke="var(--ui-primary)" stroke-width="2.5" />
-          <image :href="avatar" x="-36" y="-33" width="66" height="82" preserveAspectRatio="none" clip-path="url(#tree-avatar-clip)" />
+          <image :href="avatar" x="-15" y="-15" width="30" height="30" preserveAspectRatio="xMidYMin slice" clip-path="url(#tree-avatar-clip)" />
         </g>
       </g>
 
@@ -233,8 +256,8 @@ function connector(it: (typeof layout.value.items)[number]) {
 
     <DropGroup as="ol" class="relative grid gap-5 max-md:pl-[3.75rem] md:max-lg:pl-8 md:max-lg:before:absolute md:max-lg:before:bottom-0 md:max-lg:before:left-2.5 md:max-lg:before:top-0 md:max-lg:before:w-0.5 md:max-lg:before:bg-[var(--ui-border-accented)] lg:block">
       <svg v-if="rows.length" ref="mobSvg" class="exp-graph pointer-events-none absolute left-0 top-0 overflow-visible md:hidden" width="60" :height="trunkHeight" aria-hidden="true">
-        <line class="exp-trunk" :x1="TX" y1="0" :x2="TX" :y2="trunkHeight" stroke="var(--ui-border-accented)" stroke-width="2" />
-        <g v-if="motionOk" class="tree-ball">
+        <line class="exp-trunk" pathLength="1" :x1="TX" y1="0" :x2="TX" :y2="trunkHeight" stroke="var(--ui-border-accented)" stroke-width="2" />
+        <g v-if="motionOk && !settling" class="tree-ball">
           <animateMotion :dur="`${TM}s`" repeatCount="indefinite" :path="`M 0 ${trunkHeight} L 0 ${TOP_M}`" keyPoints="0;1;1" :keyTimes="`0;${travelFrac(trunkHeight)};1`" calcMode="linear" />
           <g :transform="`translate(${TX} 0)`">
             <animateTransform attributeName="transform" type="scale" additive="sum" :dur="`${TM}s`" repeatCount="indefinite" :values="POP" :keyTimes="popTimes(trunkHeight)" />
@@ -244,15 +267,15 @@ function connector(it: (typeof layout.value.items)[number]) {
             </circle>
             <clipPath id="tree-avatar-clip-m"><circle r="10" /></clipPath>
             <circle r="12" fill="var(--ui-bg)" stroke="var(--ui-primary)" stroke-width="2" />
-            <image :href="avatar" x="-24" y="-22" width="44" height="55" preserveAspectRatio="none" clip-path="url(#tree-avatar-clip-m)" />
+            <image :href="avatar" x="-10" y="-10" width="20" height="20" preserveAspectRatio="xMidYMin slice" clip-path="url(#tree-avatar-clip-m)" />
           </g>
         </g>
-        <g v-for="p in paths" :key="p.id" :class="{ 'is-on': active.includes(p.n) }" :style="{ '--i': p.n, '--glow': p.color }">
+        <g v-for="p in paths" :key="p.id" :class="{ 'is-on': active.includes(p.n) }" :style="{ '--i': paths.length - 1 - p.n, '--glow': p.color }">
           <path class="exp-path" pathLength="1" :d="p.d" fill="none" :stroke="p.color" stroke-width="2.5" stroke-linecap="round" />
           <circle v-if="!p.present" class="exp-dot" :cx="TX" :cy="p.y0" r="4.5" :fill="p.color" stroke="var(--ui-bg)" stroke-width="2" />
           <circle class="exp-dot" :cx="TX" :cy="p.y1" r="4.5" :fill="p.color" stroke="var(--ui-bg)" stroke-width="2" />
           <circle v-if="p.present" class="exp-dot exp-now" :cx="p.x" :cy="6" r="5" :fill="p.color" />
-          <circle v-if="motionOk" r="5" :fill="p.color" stroke="var(--ui-bg)" stroke-width="1.5" opacity="0" :cx="ball(p).cx[0]" :cy="ball(p).cy[0]">
+          <circle v-if="motionOk && !settling" r="5" :fill="p.color" stroke="var(--ui-bg)" stroke-width="1.5" opacity="0" :cx="ball(p).cx[0]" :cy="ball(p).cy[0]">
             <animate attributeName="cx" :dur="`${TM}s`" repeatCount="indefinite" :values="ball(p).cx.join(';')" :keyTimes="ball(p).kt" calcMode="linear" />
             <animate attributeName="cy" :dur="`${TM}s`" repeatCount="indefinite" :values="ball(p).cy.join(';')" :keyTimes="ball(p).kt" calcMode="linear" />
             <animate attributeName="opacity" :dur="`${TM}s`" repeatCount="indefinite" values="0;1;0" :keyTimes="ball(p).ot" calcMode="discrete" />

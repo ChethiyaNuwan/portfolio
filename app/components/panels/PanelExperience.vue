@@ -8,7 +8,7 @@ const label = useSectionLabel("experience", "Experience");
       <PanelHead id="experience" :title="label">
         <p class="max-w-sm text-lg text-muted">Each branch is a role. Its length shows how long it lasted.</p>
       </PanelHead>
-      <div class="mx-auto w-full max-w-6xl">
+      <div class="exp-fill mx-auto w-full max-w-6xl">
         <ExperienceTree />
         <EducationList />
       </div>

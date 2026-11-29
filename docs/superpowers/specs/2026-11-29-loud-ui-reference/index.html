@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro preview (throwaway)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@100;200;400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--acid:#ffffff;--blue:#8a8a8a;--ink:#040506;--foot:60px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:#fff;font-family:"Space Grotesk",sans-serif}
+.hero{position:fixed;inset:0 0 var(--foot) 0;overflow:hidden;--px:50%;--py:40%}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(360px circle at var(--px) var(--py),#ffffff0d,transparent 65%)}
+.name{position:absolute;top:var(--top,4%);left:50%;translate:-50% 0;width:max-content;display:flex;gap:.24em;
+ font:400 var(--fs,14vw)/1 Anton,sans-serif;text-transform:uppercase;white-space:nowrap;scale:1 var(--tall,1.4);transform-origin:top;animation:fade .8s both}
+.name.on{cursor:pointer}
+.name span{color:#fff;transition:color .2s,text-shadow .3s cubic-bezier(.2,1.8,.4,1);text-shadow:0 0 0 transparent,0 0 0 transparent}
+.name.on span{color:var(--acid);text-shadow:.045em .032em 0 var(--blue),.09em .064em 0 #6b6b6b88}
+@keyframes fade{from{opacity:0}}
+.me{position:absolute;bottom:0;height:var(--ph,90%);aspect-ratio:1;left:calc(50% - var(--ph-px,400px)*.553);pointer-events:none;
+ -webkit-mask:linear-gradient(90deg,#000 80%,transparent 99%),linear-gradient(#000 76%,transparent 99%);-webkit-mask-composite:source-in;mask-composite:intersect;animation:fade 1s .25s both}
+.role{position:absolute;left:4vw;bottom:25%;cursor:pointer;font:400 clamp(28px,3.8vw,58px)/1.05 Anton,sans-serif;text-transform:uppercase}
+.role span,.role b{display:block;font-weight:400;border-radius:999px;padding:.04em .34em;width:max-content;color:#fff;white-space:nowrap;background:linear-gradient(var(--acid),var(--acid)) 0 0/0 100% no-repeat;transition:background-size .3s cubic-bezier(.7,0,.2,1),color .2s}
+.role b{color:var(--ink);background-size:100% 100%}
+.role:hover span{color:var(--ink);background-size:100% 100%}
+.role:hover b{color:var(--acid);background-size:0 100%}
+
+
+.cta{position:absolute;right:4vw;bottom:25%;display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.badge{font:700 13px "JetBrains Mono",monospace;color:var(--acid);cursor:pointer}
+.badge::before{content:"● ";animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{position:relative;overflow:hidden;cursor:pointer;border:2px solid #fff;background:#000a;color:#fff;font:700 18px "Space Grotesk";padding:16px 30px;min-width:220px;transition:color .25s,border-color .25s,box-shadow .25s,transform .15s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--acid);transform:translateX(-130%) skewX(-18deg);transition:transform .35s cubic-bezier(.7,0,.2,1)}
+.btn:hover,.btn:focus-visible{color:#000;border-color:var(--acid);box-shadow:8px 8px 0 #fff}
+.btn:hover::before,.btn:focus-visible::before{transform:none}
+.btn span{position:relative}
+.btn.main{background:var(--blue);border-color:var(--blue)}
+.stats{position:absolute;left:4vw;right:4vw;bottom:80px;display:flex;justify-content:space-between;pointer-events:none}
+.stats div{display:flex;gap:2vw}
+.stat{pointer-events:auto;cursor:pointer;background:#000b;border:1px solid #ffffff30;padding:8px 14px;transition:transform .25s cubic-bezier(.2,1.8,.4,1),background .2s,color .2s}
+.stat:hover{transform:translateY(-10px) rotate(-3deg);background:var(--acid);color:#000}
+.stat strong{font:400 28px Anton;margin-right:8px}
+.stat small{font:400 11px "JetBrains Mono",monospace;text-transform:uppercase}
+.band{position:absolute;left:0;right:0;bottom:0;background:var(--acid);color:#000;overflow:hidden;white-space:nowrap;font:400 34px/1.7 Anton;text-transform:uppercase}
+.band p{display:inline-block;animation:run 22s linear infinite}
+.band em{font-style:normal;cursor:pointer;padding:0 .35em;transition:background .15s,color .15s}
+.band em:hover{background:#000;color:var(--acid)}
+@keyframes run{to{transform:translateX(-50%)}}
+nav{position:fixed;inset:auto 0 0 0;height:var(--foot);display:flex;align-items:center;justify-content:center;gap:4px;background:#000;border-top:2px solid var(--acid)}
+nav button{cursor:pointer;background:none;border:0;color:#aaa;font:700 13px "JetBrains Mono",monospace;padding:10px 14px;text-transform:uppercase}
+nav button:hover,nav button.on{background:var(--acid);color:#000}
+.pop{position:fixed;pointer-events:none;font:700 15px "JetBrains Mono",monospace;color:var(--acid);animation:pop .8s ease-out forwards;z-index:9}
+@keyframes pop{to{translate:var(--dx) var(--dy);opacity:0;scale:.5}}
+.hint{position:absolute;top:10px;right:14px;font:400 11px "JetBrains Mono",monospace;color:#fff9;background:#000a;padding:4px 8px}
+@media (max-width:760px){
+ .role{left:0;right:0;bottom:262px;display:flex;justify-content:center;gap:8px;font-size:30px}
+ .cta{left:16px;right:16px;bottom:172px;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px}
+ .badge{width:100%;text-align:center}.btn{min-width:0;flex:1;padding:13px 8px;font-size:15px}
+ .stats{bottom:70px;flex-direction:column;gap:6px;left:16px;right:16px}.stats div{gap:6px}.stat{flex:1;padding:4px 8px}.stat strong{font-size:22px}.stat small{font-size:9px}
+ .band{font-size:30px}.name{flex-direction:column;align-items:center;gap:0}nav button:nth-child(n+4){display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* rounded everything */
+.btn{border-radius:999px}
+.stat{border-radius:20px}
+.band{border-radius:0}
+.band em{border-radius:999px}
+.stats{bottom:86px}
+nav{gap:6px}
+nav button{border-radius:999px}
+.hint{border-radius:999px;padding:4px 12px}
+@media (max-width:760px){.band{font-size:24px}.hint{display:none}.stats{bottom:76px}.stat{border-radius:14px}}
+/* role + intro paragraph; words light up under the cursor */
+.side{position:absolute;left:4vw;bottom:164px;width:min(360px,27vw);display:flex;flex-direction:column;gap:18px}
+.side .role{position:static}
+
+.role{width:max-content}
+.bio{font:500 16px/1.65 "Space Grotesk",sans-serif;color:#d4d8d0}
+.bio span{border-radius:6px;cursor:default;transition:background .6s,color .6s}
+.bio span:hover{background:var(--acid);color:#000;transition:none}
+.cta{bottom:164px}
+@media (min-width:761px) and (max-height:700px){.side{bottom:152px;gap:10px;width:min(380px,29vw)}.side .role{font-size:34px}.bio{font-size:13px;line-height:1.45}.cta{bottom:150px;gap:8px}.btn{padding:11px 24px}}
+@media (max-width:760px){
+ .side{left:14px;right:14px;width:auto;bottom:196px;align-items:center;gap:8px}
+ .side .role{display:flex;justify-content:center;gap:6px;font-size:26px}
+ .bio{text-align:center;font-size:12px;line-height:1.45;text-shadow:0 1px 6px #000,0 0 14px #000}
+ .cta{bottom:108px;gap:8px}.btn{padding:10px 8px}.badge{font-size:11px}
+ .stats{bottom:52px;left:10px;right:10px;flex-direction:row;gap:5px}.stats div{flex:1;gap:5px}
+ .stat{display:flex;flex-direction:column;align-items:center;padding:3px 2px}.stat strong{font-size:19px;margin:0}.stat small{font-size:7.5px}
+ .hero::after{content:"";position:absolute;inset:42% 0 0;background:linear-gradient(transparent,#040506f2 30%);pointer-events:none}
+ .side,.cta,.stats,.band{z-index:1}
+}
+/* the name sits back: faint, dissolving downwards into the code; it comes forward on hover */
+.name{padding:0 .12em .1em;-webkit-mask:linear-gradient(#000 15%,#0000 92%) top/100% 100% no-repeat;mask:linear-gradient(#000 15%,#0000 92%) top/100% 100% no-repeat;transition:-webkit-mask-size .5s,mask-size .5s}
+.name span{color:#ffffff6b}
+.name.on{-webkit-mask-size:100% 260%;mask-size:100% 260%}
+.name.on span{color:var(--acid)}
+/* blue accent: white text on blue, and a lighter blue for small text on black */
+.band,.role b,.stat:hover,nav button:hover,nav button.on,.bio span:hover{color:#fff}
+.band em:hover{background:#fff;color:var(--acid)}
+.role:hover span{color:#fff}
+.role:hover b{color:#ffffff}
+.badge{color:#ffffff}
+.pop{color:#fff}
+.btn::before{background:#fff}
+.btn:hover,.btn:focus-visible{border-color:#fff;box-shadow:8px 8px 0 var(--blue)}
+.name.on span{color:#fff}
+/* stats sit over the buttons, two by two */
+.right{position:absolute;right:4vw;bottom:92px;width:288px;display:flex;flex-direction:column;gap:22px}
+.right .stats,.right .cta{position:static}
+.right .stats{display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+.right .stats div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.right .stat{display:flex;flex-direction:column;align-items:center;padding:10px 4px}
+.right .stat strong{font-size:34px;margin:0;line-height:1.2}
+.right .stat small{font-size:10px}
+.right .cta{align-items:stretch;gap:12px}.right .badge{text-align:center}
+.side{bottom:92px}
+@media (min-width:761px) and (max-height:700px){
+ .right{bottom:72px;width:250px;gap:12px}.right .stats,.right .stats div{gap:7px}.right .stat{padding:4px}.right .stat strong{font-size:24px}.right .cta{gap:7px}.btn{padding:9px 20px;font-size:16px}
+ .side{bottom:72px}
+}
+@media (max-width:760px){
+ .right{left:10px;right:10px;width:auto;bottom:50px;gap:8px;z-index:1}
+ .right .stats div{gap:5px}.right .stats{flex-direction:row;gap:5px}.right .stats div{flex:1}
+ .right .stat{padding:3px 2px}.right .stat strong{font-size:19px}.right .stat small{font-size:7.5px}
+ .right .cta{flex-direction:row;gap:8px}
+ .side{bottom:176px}
+}
+/* one accent, driven by variables */
+:root{--acid:#ffb000;--blue:#ffb000;--on:#000}
+.band,.role b,.stat:hover,nav button:hover,nav button.on,.bio span:hover{color:var(--on)}
+.band em:hover{background:#000;color:var(--acid)}
+.role span{background-image:linear-gradient(var(--acid),var(--acid))}
+.role:hover span{color:var(--on)}.role:hover b{color:var(--acid)}
+.badge{color:var(--acid)}.pop{color:var(--acid)}
+.btn.main{background:var(--acid);border-color:var(--acid);color:var(--on)}
+.btn::before,.btn.main::before{background:#fff}
+.btn:hover,.btn:focus-visible{color:#000;border-color:#fff;box-shadow:8px 8px 0 var(--acid)}
+.name.on span{color:#fff;text-shadow:.045em .032em 0 var(--acid),.09em .064em 0 color-mix(in srgb,var(--acid) 35%,transparent)}
+.hint{top:10px;right:12px;display:flex!important;align-items:center;gap:8px;z-index:20;pointer-events:auto;background:#000d;padding:7px 10px}
+.hint button{width:22px;height:22px;border-radius:50%;border:2px solid #0000;cursor:pointer;background:var(--c)}
+.hint button.on{border-color:#fff}
+/* trim the name's box to the letters */
+.name{padding:0;line-height:1;gap:.24em;-webkit-mask-clip:no-clip;mask-clip:no-clip;-webkit-mask-size:130% 125%;mask-size:130% 125%;-webkit-mask-position:top center;mask-position:top center}
+.name span{display:block;text-box:trim-both cap alphabetic}
+.name.on{-webkit-mask-size:130% 320%;mask-size:130% 320%}
+@media (max-width:760px){.name{gap:.1em}}
+@media (max-width:760px){.hint{top:34%;right:6px;flex-direction:column;font-size:0;border-radius:999px}}
+.name{padding:.05em .1em .14em;-webkit-mask-clip:border-box;mask-clip:border-box;-webkit-mask-size:100% 112%;mask-size:100% 112%}
+.name.on{-webkit-mask-size:100% 400%;mask-size:100% 400%}
+.band{background:none;color:#fff}
+.band em{border-radius:0;background:none;color:#fff;transition:text-shadow .3s cubic-bezier(.2,1.8,.4,1),color .2s}
+.band em:hover{background:none;color:#fff;text-shadow:.06em .045em 0 var(--acid),.12em .09em 0 color-mix(in srgb,var(--acid) 35%,transparent)}
+/* left and right columns share one top and one bottom edge, both measured from the line above the navigation */
+@media (min-width:761px){
+ .side,.right{bottom:76px}
+ .side{justify-content:space-between;gap:12px}
+ .side .role{font-size:clamp(34px,4.6vw,70px);margin-top:-.08em}
+ .bio{margin-bottom:-.32em}
+}
+@media (min-width:761px) and (max-height:700px){.side,.right{bottom:66px}.side .role{font-size:40px}}
+nav{border-top:0}
+</style>
+</head>
+<body>
+<main class="hero">
+  <canvas aria-hidden="true"></canvas>
+  <div class="glow"></div>
+  <h1 class="name"><span>Chethiya</span> <span>Nuwan</span></h1>
+  <img class="me" src="cutout.png" alt="Portrait of Chethiya Nuwan">
+  <div class="side"><div class="role"><span>Fullstack</span><b>Engineer</b></div><p class="bio"><span>Passionate</span> <span>about</span> <span>creating</span> <span>efficient,</span> <span>user-focused</span> <span>solutions.</span> <span>I</span> <span>specialize</span> <span>in</span> <span>scalable</span> <span>applications,</span> <span>performance</span> <span>optimization,</span> <span>and</span> <span>seamless</span> <span>user</span> <span>experiences,</span> <span>leveraging</span> <span>technology</span> <span>to</span> <span>solve</span> <span>dynamic</span> <span>challenges.</span></p></div>
+  
+  <div class="right">
+  <div class="stats">
+    <div><p class="stat"><strong data-n="25">0</strong><small>Projects</small></p><p class="stat"><strong data-n="4">0</strong><small>Years</small></p></div>
+    <div><p class="stat"><strong data-n="40">0</strong><small>Technologies</small></p><p class="stat"><strong data-n="1900">0</strong><small>Contributions</small></p></div>
+  </div>
+  <div class="cta">
+    <p class="badge">AVAILABLE FOR WORK</p>
+    <button class="btn main"><span>Contact me</span></button>
+    <button class="btn"><span>Download CV</span></button>
+  </div>
+  </div>
+  <div class="band"><p></p></div>
+  <span class="hint">COLOUR</span>
+</main>
+<nav><button class="on">Intro</button><button>Projects</button><button>Experience</button><button>Stack</button><button>Services</button><button>Contact</button></nav>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const accents=[["Amber","#ffb000","#000"],["Orange","#ff6a00","#000"],["Pink","#ff2d87","#000"],["Violet","#8b5cf6","#fff"],["Cyan","#00d4d8","#000"],["Teal","#14b8a6","#000"]];
+accents.forEach(([n,c,on],i)=>{const b=document.createElement("button");b.title=b.ariaLabel=n;b.style.setProperty("--c",c);if(!i)b.className="on";
+  b.onclick=()=>{const r=document.documentElement.style;r.setProperty("--acid",c);r.setProperty("--blue",c);r.setProperty("--on",on);$(".hint .on").classList.remove("on");b.classList.add("on")};$(".hint").append(b)});
+const hero=$(".hero"), calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const glyphs="01<>{}[]()=;/+*#$&|!?";
+const pick=a=>a[Math.random()*a.length|0];
+
+const words=["Web Design","Web Development","Mobile Apps","Fullstack"];
+$(".band p").innerHTML=[...words,...words,...words,...words].map(w=>`<em>${w}</em>✦`).join("");
+
+// scramble any label into code, then settle
+// frames: how many 28ms steps a label takes to settle (default is the slower role speed)
+function scramble(el,frames){
+  const t=el.dataset.t??=el.textContent; let f=0; clearInterval(el._i);
+  if(calm)return;
+  el._i=setInterval(()=>{el.textContent=[...t].map((c,i)=>i<f||c===" "?c:pick(glyphs)).join("");f+=frames?t.length/frames:.5;if(f>t.length){clearInterval(el._i);el.textContent=t}},28);
+}
+$$(".btn span,nav button,.badge,.stat small").forEach(el=>{(el.closest(".btn,.stat")||el).addEventListener("pointerenter",()=>scramble(el,12))});
+const name=$(".name");
+// the role decodes itself; widths are held so nothing shifts
+const role=$(".role"),roleParts=[...role.children];
+role.addEventListener("pointerenter",()=>roleParts.forEach(el=>{el.style.width||(el.style.width=el.offsetWidth+"px");scramble(el)}));
+$$("nav button").forEach(b=>b.onclick=()=>{$(".on").classList.remove("on");b.classList.add("on")});
+
+// stats count up, and again on click
+function count(el){const n=+el.dataset.n,t0=performance.now();(function step(t){const k=Math.min(1,(t-t0)/1100);el.textContent=Math.round(n*(1-(1-k)**3))+"+";if(k<1)requestAnimationFrame(step)})(t0)}
+$$("[data-n]").forEach(el=>{count(el);el.parentElement.onclick=()=>count(el)});
+// the whole name area counts, including the part behind the photo
+function overName(x,y){const r=name.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
+addEventListener("pointermove",e=>name.classList.toggle("on",overName(e.clientX,e.clientY)));
+document.addEventListener("pointerleave",()=>name.classList.remove("on"));
+
+// code rain
+const cv=$("canvas"),g=cv.getContext("2d"),size=14,gap=14;
+const code="const let await async return => {} () === && || import export function git push npm bun ts vue react node sql select from docker 200 404".split(" ").join(" ");
+let W=0,H0=0,cols=[],mouse={x:-999,y:-999},waves=[];
+function fit(){
+  const dpr=devicePixelRatio||1;W=hero.clientWidth;H0=hero.clientHeight;cv.width=W*dpr;cv.height=H0*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  cols=Array.from({length:Math.ceil(W/gap)*2},(_,n)=>({x:(n>>1)*gap,row:Math.random()*H0/row|0,step:Math.random(),v:.2+Math.random()*.3,o:Math.random()*code.length|0}));
+  // photo and name sized to the screen
+  const narrow=innerWidth<760, ph=narrow?Math.min(hero.clientHeight*.62,innerWidth*1.35):Math.min(hero.clientHeight*.93,innerWidth*.8);
+  const me=$(".me");me.style.setProperty("--ph",ph+"px");me.style.setProperty("--ph-px",ph+"px");me.style.bottom=narrow?"28%":"0";
+  name.style.setProperty("--fs","100px");
+  const parts=[...name.children], w=narrow?Math.max(...parts.map(s=>s.offsetWidth)):name.offsetWidth, H=hero.clientHeight;
+  const fs=Math.min(100*innerWidth*(narrow?.9:.95)/w,H*(narrow?.095:.3));
+  const tall=narrow?1.1:Math.min(1.6,H*.34/fs);
+  name.style.setProperty("--fs",fs+"px");name.style.setProperty("--tall",tall);
+  // sit the name so the top of the head covers its lower part
+  name.style.setProperty("--fs",fs+"px");name.style.setProperty("--tall",tall);
+  const h=name.offsetHeight*tall;
+  if(narrow){const small=Math.min(H*.53,innerWidth*1.35);me.style.setProperty("--ph",small+"px");me.style.setProperty("--ph-px",small+"px");
+    me.style.bottom=H-(8+h*.8)-small*.855+"px";name.style.setProperty("--top","8px")}
+  else name.style.setProperty("--top",Math.max(22,H-ph*.855-h*.7)+"px");
+}
+let last=0;
+const row=18;
+// every frame is redrawn from scratch: each column keeps a short tail on a fixed grid, so nothing overlaps or smears
+const TAIL=7;
+function rain(t){
+  requestAnimationFrame(rain); if(t-last<45)return; last=t;
+  g.clearRect(0,0,W,H0);const used=new Set();
+  g.font=`100 ${size}px "JetBrains Mono",monospace`;g.textBaseline="top";
+  cols.forEach((c,i)=>{
+    const x=c.x, close=y=>Math.hypot(x-mouse.x,y-mouse.y)<150;
+    c.step+=c.v;
+    if(c.step>=1){c.step-=1;c.row++;c.tail??=[];c.tail.unshift(code[(c.o+c.row)%code.length]);c.tail.length=Math.min(c.tail.length,TAIL)}
+    (c.tail||[]).forEach((ch,k)=>{
+      const cell=x+":"+(c.row-k);if(used.has(cell))return;used.add(cell);
+      const y=(c.row-k)*row, near=close(y), hit=waves.some(w=>Math.abs(Math.hypot(x-w.x,y-w.y)-w.r)<45);
+      const a=(1-k/TAIL)*(hit?.75:near?.65:.2)*(.45+((i*7+(c.row-k)*13)%10)/18);
+      g.fillStyle=`rgba(255,255,255,${a})`;g.fillText(hit?pick(glyphs):ch,x,y);
+    });
+    if((c.row-TAIL)*row>H0+Math.random()*60){c.row=-(Math.random()*8|0);c.tail=[];c.o=Math.random()*code.length|0}
+  });
+  waves=waves.map(w=>({...w,r:w.r+55})).filter(w=>w.r<Math.max(W,H0)*1.2);
+}
+addEventListener("pointermove",e=>{
+  const r=hero.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top};
+  hero.style.setProperty("--px",mouse.x+"px");hero.style.setProperty("--py",mouse.y+"px");
+
+});
+// click anywhere: a shockwave through the code and a burst of symbols
+addEventListener("pointerdown",e=>{
+  if(calm)return; waves.push({x:e.clientX,y:e.clientY,r:0});
+  for(let i=0;i<14;i++){const s=document.createElement("span");s.className="pop";s.textContent=pick(["{ }","</>","=>","0","1",";","&&"]);
+    const a=i/14*6.283,d=60+Math.random()*80;s.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;
+    document.body.append(s);setTimeout(()=>s.remove(),850)}
+});
+addEventListener("resize",fit);
+// the left column takes the right column's height; the role grows to fill it, leaving one small gap
+function level(){
+  const side=$(".side"),role=$(".side .role"),wide=innerWidth>760,H=$(".right").offsetHeight;
+  side.style.height=wide?H+"px":"";[...role.children].forEach(el=>el.style.width="");role.style.fontSize="";
+  if(!wide)return;
+  const target=H-$(".bio").offsetHeight-16; let fs=parseFloat(getComputedStyle(role).fontSize);
+  for(let i=0;i<3;i++){fs*=Math.min(target/role.offsetHeight,side.clientWidth/role.offsetWidth);role.style.fontSize=fs+"px"}
+}
+document.fonts.ready.then(level);
+addEventListener("resize",level);new ResizeObserver(level).observe($(".right"));
+Promise.all([document.fonts.load('100 15px "JetBrains Mono"'),document.fonts.load("100px Anton")]).then(()=>document.fonts.ready).then(()=>{fit();if(calm){for(let i=0;i<30;i++){last=0;}}requestAnimationFrame(rain)});
+</script>
+</body>
+</html>

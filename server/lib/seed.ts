@@ -256,39 +256,30 @@ export const seedContent: Content = {
       "title": "Web Design",
       "description": "Crafting visually captivating and user-friendly websites for online success.",
       "icon": "/web-design.svg",
-      "link": "/services"
+      "link": "/services",
+      "projects": [],
+      "completedWorks": "",
+      "experience": ""
     },
     {
       "id": "2",
       "title": "Web Development",
       "description": "Bringing ideas to life with robust and scalable web solutions.",
       "icon": "/web-dev.svg",
-      "link": "/services"
+      "link": "/services",
+      "projects": [],
+      "completedWorks": "20+",
+      "experience": "4+"
     },
     {
       "id": "3",
       "title": "Mobile App Development",
       "description": "Creating engaging and user-friendly mobile applications for seamless user experience.",
       "icon": "/seo-opt.svg",
-      "link": "/services"
-    }
-  ],
-  "plans": [
-    {
-      "id": "1",
-      "service": "Mobile Dev",
-      "description": "Creating engaging and user-friendly mobile applications for seamless user experience.",
+      "link": "/services",
+      "projects": [],
       "completedWorks": "3+",
-      "experience": "2+",
-      "icon": "/web-design.svg"
-    },
-    {
-      "id": "2",
-      "service": "Web Dev",
-      "description": "Bringing ideas to life with robust and scalable web solutions.",
-      "completedWorks": "20+",
-      "experience": "4+",
-      "icon": "/web-dev.svg"
+      "experience": "2+"
     }
   ],
   "projects": [
@@ -340,9 +331,31 @@ export const seedContent: Content = {
     { "id": "services", "label": "Services", "visible": true },
     { "id": "contact", "label": "Contact", "visible": true }
   ],
+  "splash": {
+    "command": "./{name}.sh",
+    "banner": ":: {name} :: (v1.0.0)",
+    "lines": "Bootstrap | Starting {name}\nBootstrap | No active profile set, using default\nConfig | Loading {name}.config\nContext | Initialising application context\nRegistry | Resolved {projects}\nRegistry | Linked {technologies}\nCompiler | Compiling sources\nTestRunner | All checks passed\nPackager | Packaged {name}.app\nServer | Listening for visitors on port 443\nBootstrap | Started {name} in {time} seconds",
+    "success": "BUILD SUCCESS"
+  },
   "theme": {
     "accentDark": "#14b8a6",
-    "accentLight": "#0f766e"
+    "accentLight": "#0f766e",
+    "greeting": "Hi I’m",
+    "typingSpeed": 100,
+    "avatarSize": 100,
+    "avatarSizeMobile": 100,
+    "marqueeSpeed": 100,
+    "gallerySize": 100,
+    "gallerySizeMobile": 100,
+    "gallerySpeed": 100,
+    "gallerySpeedMobile": 100,
+    "rain": true,
+    "rainStrength": 100,
+    "rainSpeed": 100,
+    "splash": true,
+    "splashSpeed": 100,
+    "clickBurst": true,
+    "loopSpeed": 100
   },
   "education": [],
   "faq": [

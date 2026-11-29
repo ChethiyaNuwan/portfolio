@@ -2,6 +2,7 @@ import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { sectionKeys, sectionSchemas, type Content, type SectionKey } from "./schemas";
+import { mergePlans } from "./plans";
 import { seedContent } from "./seed";
 
 export interface PasskeyRecord {
@@ -66,6 +67,24 @@ export function openStore(dataDir: string): Store {
     const theme = read("theme");
     if (theme.accentDark === "#6f8bff" && theme.accentLight === "#2447ff") write.run(JSON.stringify(seedContent.theme), "theme");
     db.run("INSERT INTO meta (key, value) VALUES ('ui2', 1)");
+  }
+
+  // Sizes and speeds that used to be saved under Profile now live under Appearance: carry the owner's values over.
+  {
+    const read = (key: string) => JSON.parse((db.prepare("SELECT value FROM sections WHERE key = ?").get(key) as { value: string }).value) as Record<string, unknown>;
+    const profile = read("profile");
+    const theme = read("theme");
+    const moving = ["avatarSize", "avatarSizeMobile", "marqueeSpeed"].filter((k) => profile[k] !== undefined && theme[k] === undefined);
+    if (moving.length) db.prepare("UPDATE sections SET value = ? WHERE key = 'theme'").run(JSON.stringify({ ...theme, ...Object.fromEntries(moving.map((k) => [k, profile[k]])) }));
+  }
+
+  // Service plans became part of the services: carry their figures over, once. (The old row is left in the database.)
+  if (!db.prepare("SELECT 1 FROM meta WHERE key = 'plans'").get()) {
+    const read = (key: string) => (db.prepare("SELECT value FROM sections WHERE key = ?").get(key) as { value: string } | null)?.value;
+    const services = read("services");
+    const plans = read("plans");
+    if (services && plans) db.prepare("UPDATE sections SET value = ? WHERE key = 'services'").run(JSON.stringify(mergePlans(JSON.parse(services), JSON.parse(plans))));
+    db.run("INSERT INTO meta (key, value) VALUES ('plans', 1)");
   }
 
   // Bring rows written by an older version up to date (adds defaults for new fields).

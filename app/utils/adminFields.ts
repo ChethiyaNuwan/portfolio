@@ -1,9 +1,13 @@
-export type FieldType = "toggle" | "text" | "textarea" | "number" | "image" | "imagelist" | "select" | "tags" | "period" | "stackpick" | "color";
+export type FieldType = "toggle" | "text" | "textarea" | "number" | "image" | "imagelist" | "select" | "tags" | "period" | "stackpick" | "projectpick" | "color" | "range";
 export interface FieldDef {
   key: string;
   label: string;
   type: FieldType;
   options?: string[];
+  /** heading the field sits under */
+  group?: string;
+  min?: number;
+  max?: number;
 }
 export interface SectionConfig {
   label: string;
@@ -18,20 +22,42 @@ const area = (key: string, label: string): FieldDef => ({ key, label, type: "tex
 const img = (key: string, label: string): FieldDef => ({ key, label, type: "image" });
 
 export const sectionConfigs: Record<string, SectionConfig> = {
-  profile: { label: "Profile", kind: "object", fields: [t("name", "Name"), t("title", "Job title"), area("intro", "Intro"), t("email", "Email (used for mailto: links)"), t("phone", "Phone (shown on CV)"), t("location", "Location (shown on CV)"), img("avatar", "Avatar"), img("avatarMobile", "Avatar for phones (optional, used only without a cut-out)"), img("avatarCutout", "Cut-out photo for the home page (transparent PNG or WebP; empty = Avatar)"), { key: "marquee", label: "Scrolling words at the bottom of the home page (comma separated; empty = job title and service names)", type: "tags" }] },
+  profile: { label: "Profile", kind: "object", fields: [t("name", "Name"), t("title", "Job title"), area("intro", "Intro"), t("email", "Email (used for mailto: links)"), t("phone", "Phone (shown on CV)"), t("location", "Location (shown on CV)"), img("avatar", "Avatar"), img("avatarCutout", "Desktop image on the home page (best as a transparent cut-out; empty = Avatar)"), img("avatarMobile", "Mobile image on the home page, for phones (empty = Desktop image)"), { key: "marquee", label: "Scrolling words at the bottom of the home page (comma separated; empty = job title and service names)", type: "tags" }] },
   sections: { label: "Sections", kind: "list", fixed: true, itemLabel: "label", fields: [t("label", "Name in the navigation (and the section title)"), { key: "visible", label: "Show this section on the home page", type: "toggle" }] },
-  theme: { label: "Appearance", kind: "object", fields: [{ key: "accentDark", label: "Accent colour in dark mode", type: "color" }, { key: "accentLight", label: "Accent colour in light mode", type: "color" }] },
+  theme: {
+    label: "Appearance", kind: "object",
+    fields: [
+      { group: "Colours", key: "accentDark", label: "Accent colour in dark mode", type: "color" },
+      { group: "Colours", key: "accentLight", label: "Accent colour in light mode", type: "color" },
+      { group: "Home page", key: "greeting", label: "Big text before your first name (empty = the name alone)", type: "text" },
+      { group: "Home page", key: "typingSpeed", label: "Typing speed of the big text", type: "range", min: 25, max: 300 },
+      { group: "Home page", key: "avatarSize", label: "Image size on desktop", type: "range", min: 50, max: 160 },
+      { group: "Home page", key: "avatarSizeMobile", label: "Image size on phones (100 = the whole cropped picture)", type: "range", min: 50, max: 160 },
+      { group: "Home page", key: "marqueeSpeed", label: "Scrolling words speed (0 = still)", type: "range", min: 0, max: 500 },
+      { group: "Projects gallery", key: "gallerySize", label: "Picture size on desktop and tablet", type: "range", min: 50, max: 160 },
+      { group: "Projects gallery", key: "gallerySizeMobile", label: "Picture size on phones", type: "range", min: 50, max: 160 },
+      { group: "Projects gallery", key: "gallerySpeed", label: "Changing speed on desktop and tablet (0 = only by hand)", type: "range", min: 0, max: 300 },
+      { group: "Projects gallery", key: "gallerySpeedMobile", label: "Rotating speed on phones (0 = only by hand)", type: "range", min: 0, max: 300 },
+      { group: "Code rain", key: "rain", label: "Show the code rain on the home page", type: "toggle" },
+      { group: "Code rain", key: "rainStrength", label: "Brightness", type: "range", min: 10, max: 250 },
+      { group: "Code rain", key: "rainSpeed", label: "Falling speed", type: "range", min: 25, max: 300 },
+      { group: "Splash screen", key: "splash", label: "Show the splash screen (its text is under Splash screen)", type: "toggle" },
+      { group: "Splash screen", key: "splashSpeed", label: "Speed", type: "range", min: 50, max: 300 },
+      { group: "Effects", key: "clickBurst", label: "Burst of code symbols on every click", type: "toggle" },
+      { group: "Effects", key: "loopSpeed", label: "Speed of the automatic highlights (stack, services, project chips)", type: "range", min: 25, max: 300 },
+    ],
+  },
+  splash: {
+    label: "Splash screen", kind: "object",
+    fields: [t("command", "Command typed first (empty = none)"), t("banner", "Banner under the command (empty = none)"), area("lines", "Log lines, one per row as: Source | message (at most 16). Use {name}, {projects}, {technologies} and {time}"), t("success", "Success message at the end (empty = none)")],
+  },
   counters: { label: "Counters", kind: "list", itemLabel: "title", fields: [t("title", "Title"), { key: "value", label: "Value", type: "number" }] },
   experience: {
     label: "Experience", kind: "list", itemLabel: "company",
     fields: [t("company", "Company"), t("title", "Role"), { key: "startYear", label: "Dates", type: "period" }, { key: "labels", label: "Labels", type: "tags" }, area("description", "Description"), t("link", "Link"), img("logo", "Logo")],
   },
   stack: { label: "Stack", kind: "list", itemLabel: "title", fields: [t("title", "Title"), area("description", "Description"), img("logo", "Logo"), t("link", "Link")] },
-  services: { label: "Services", kind: "list", itemLabel: "title", fields: [t("title", "Title"), area("description", "Description"), img("icon", "Icon"), t("link", "Link")] },
-  plans: {
-    label: "Service plans", kind: "list", itemLabel: "service",
-    fields: [t("service", "Service"), area("description", "Description"), t("completedWorks", "Completed works"), t("experience", "Experience"), img("icon", "Icon")],
-  },
+  services: { label: "Services", kind: "list", itemLabel: "title", fields: [t("title", "Title"), area("description", "Description"), img("icon", "Icon"), t("link", "Link"), t("completedWorks", "Completed works (for example 20+; empty = not shown)"), t("experience", "Experience in years (for example 4+; empty = not shown)"), { key: "projects", label: "Projects for this service (pick from your projects)", type: "projectpick" }] },
   projects: {
     label: "Projects", kind: "list", itemLabel: "title",
     fields: [t("title", "Title"), area("description", "Description"), t("link", "Domain (without https://)"), t("type", "Type"), t("theme", "Theme"), { key: "pages", label: "Pages", type: "number" }, { key: "tags", label: "Tags", type: "tags" }, img("image", "Cover screenshot"), { key: "gallery", label: "More images (shown when the project is highlighted and opened)", type: "imagelist" }, { key: "stack", label: "Built with (pick from your stack)", type: "stackpick" }],
@@ -43,7 +69,7 @@ export const sectionConfigs: Record<string, SectionConfig> = {
   faq: { label: "FAQ", kind: "list", itemLabel: "question", fields: [t("question", "Question"), area("answer", "Answer")] },
   socials: {
     label: "Social links", kind: "list", itemLabel: "title",
-    fields: [t("title", "Title"), { key: "icon", label: "Icon", type: "select", options: ["github", "linkedin", "instagram", "newspaper", "mail"] }, t("link", "URL")],
+    fields: [t("title", "Title"), { key: "icon", label: "Icon", type: "select", options: ["github", "linkedin", "instagram", "newspaper", "mail", "whatsapp"] }, t("link", "URL (for WhatsApp: https://wa.me/ then your number with country code, digits only)")],
   },
 };
 
@@ -65,7 +91,7 @@ export function blankItem(section: string): Record<string, unknown> {
   }
   for (const f of sectionConfigs[section]!.fields) {
     if (f.type === "period") continue;
-    item[f.key] = f.type === "number" ? 0 : f.type === "tags" || f.type === "imagelist" || f.type === "stackpick" ? [] : f.type === "select" ? f.options![0] : "";
+    item[f.key] = f.type === "number" ? 0 : f.type === "tags" || f.type === "imagelist" || f.type === "stackpick" || f.type === "projectpick" ? [] : f.type === "select" ? f.options![0] : "";
   }
   return item;
 }

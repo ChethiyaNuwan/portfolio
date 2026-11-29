@@ -122,7 +122,7 @@ describe("one-time upgrade for the new design", () => {
     await legacy("/profile.jpg", OLD);
     store = openStore(dir);
     expect(store.getSection("profile").avatarCutout).toBe("/profile-cutout.webp");
-    expect(store.getSection("theme")).toEqual({ accentDark: "#14b8a6", accentLight: "#0f766e" });
+    expect(store.getSection("theme")).toMatchObject({ accentDark: "#14b8a6", accentLight: "#0f766e" });
   });
 
   test("an uploaded photo and custom colours are left alone", async () => {
@@ -130,7 +130,7 @@ describe("one-time upgrade for the new design", () => {
     await legacy("/uploads/me.webp", custom);
     store = openStore(dir);
     expect(store.getSection("profile").avatarCutout).toBe("");
-    expect(store.getSection("theme")).toEqual(custom);
+    expect(store.getSection("theme")).toMatchObject(custom);
   });
 
   test("runs once: choosing the old blue afterwards sticks", async () => {
@@ -140,7 +140,7 @@ describe("one-time upgrade for the new design", () => {
     store.saveSection("profile", { ...store.getSection("profile"), avatarCutout: "" });
     store.close();
     store = openStore(dir);
-    expect(store.getSection("theme")).toEqual(OLD);
+    expect(store.getSection("theme")).toMatchObject(OLD);
     expect(store.getSection("profile").avatarCutout).toBe("");
   });
 });

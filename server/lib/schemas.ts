@@ -4,9 +4,10 @@ import { formatPeriod, parsePeriodText } from "./period";
 const short = z.string().trim().max(200);
 const long = z.string().trim().max(4000);
 const url = z.string().trim().max(2000);
+const percent = (min: number, max: number) => z.number().int().min(min).max(max).default(100);
 const id = z.string().trim().min(1).max(64);
 
-export const socialIcons = ["github", "linkedin", "instagram", "newspaper", "mail"] as const;
+export const socialIcons = ["github", "linkedin", "instagram", "newspaper", "mail", "whatsapp"] as const;
 
 /** the sections of the home page, in their default order, with their default names in the navigation */
 export const panelDefaults = [
@@ -26,8 +27,9 @@ export const sectionSchemas = {
     intro: long,
     email: z.email().max(200),
     avatar: url,
+    /** shown instead of the desktop image on phones; empty = the desktop image */
     avatarMobile: url.default(""),
-    /** the same person with the background removed (transparent), shown centred on the home page */
+    /** the desktop image of the home page, best with the background removed (transparent); empty = avatar */
     avatarCutout: url.default(""),
     /** words in the big scrolling band on the home page; empty = job title and service names */
     marquee: z.array(short).max(20).default([]),
@@ -70,17 +72,18 @@ export const sectionSchemas = {
     .array(z.object({ id, title: short, description: long, logo: url, link: url }))
     .max(100),
   services: z
-    .array(z.object({ id, title: short, description: long, icon: url, link: url }))
-    .max(50),
-  plans: z
     .array(
       z.object({
         id,
-        service: short,
+        title: short,
         description: long,
-        completedWorks: short,
-        experience: short,
         icon: url,
+        link: url,
+        /** ids of the projects that show this service */
+        projects: z.array(id).max(40).default([]),
+        /** shown as figures beside the service; empty = not shown */
+        completedWorks: short.default(""),
+        experience: short.default(""),
       }),
     )
     .max(50),
@@ -127,10 +130,35 @@ export const sectionSchemas = {
       .array(z.object({ id: z.enum(panelIds), label: short.min(1), visible: z.boolean().default(true) }))
       .refine((a) => a.some((s) => s.visible), "Keep at least one section shown"),
   ),
-  /** the accent colour used across the site, set separately for dark and light mode */
+  /** how the site looks and moves (admin: Appearance). Speeds and sizes are percentages of normal; speed 0 = still */
   theme: z.object({
     accentDark: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #6f8bff"),
     accentLight: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #2447ff"),
+    /** the big text on the home page, before the first name */
+    greeting: short.default("Hi I’m"),
+    typingSpeed: percent(25, 300),
+    avatarSize: percent(50, 160),
+    avatarSizeMobile: percent(50, 160),
+    marqueeSpeed: percent(0, 500),
+    gallerySize: percent(50, 160),
+    gallerySizeMobile: percent(50, 160),
+    gallerySpeed: percent(0, 300),
+    gallerySpeedMobile: percent(0, 300),
+    rain: z.boolean().default(true),
+    rainStrength: percent(10, 250),
+    rainSpeed: percent(25, 300),
+    splash: z.boolean().default(true),
+    splashSpeed: percent(50, 300),
+    clickBurst: z.boolean().default(true),
+    loopSpeed: percent(25, 300),
+  }),
+  /** the start-up log of the splash screen; an empty field leaves that part out */
+  splash: z.object({
+    command: short,
+    banner: short,
+    /** one log line per row, "Source | message" */
+    lines: long.refine((v) => v.split("\n").filter((l) => l.trim()).length <= 16, "Use at most 16 lines"),
+    success: short,
   }),
   settings: z.object({
     cvMode: z.enum(["uploaded", "generated"]),

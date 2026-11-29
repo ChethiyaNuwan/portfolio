@@ -65,9 +65,13 @@ const asNumber = computed({
     </div>
   </div>
   <PeriodField v-else-if="props.def.type === 'period' && props.item" :item="props.item as never" />
+  <div v-else-if="props.def.type === 'projectpick'" class="flex flex-col gap-1">
+    <span class="text-sm text-muted">{{ props.def.label }}</span>
+    <ItemPicker section="projects" :model-value="(Array.isArray(model) ? model : []) as string[]" @update:model-value="model = $event" />
+  </div>
   <div v-else-if="props.def.type === 'stackpick'" class="flex flex-col gap-1">
     <span class="text-sm text-muted">{{ props.def.label }}</span>
-    <StackPicker :model-value="(Array.isArray(model) ? model : []) as string[]" @update:model-value="model = $event" />
+    <ItemPicker section="stack" :model-value="(Array.isArray(model) ? model : []) as string[]" @update:model-value="model = $event" />
   </div>
   <div v-else-if="props.def.type === 'imagelist'" class="flex flex-col gap-2">
     <span class="text-sm text-muted">{{ props.def.label }}</span>
@@ -83,6 +87,15 @@ const asNumber = computed({
       <button type="button" class="admin-btn w-max" @click="images = [...images, '']">+ Add by URL</button>
     </div>
     <p v-if="bulkError" class="text-sm text-red-500">{{ bulkError }}</p>
+  </div>
+  <div v-else-if="props.def.type === 'range'" class="flex flex-col gap-1">
+    <span class="text-sm text-muted">{{ props.def.label }}</span>
+    <div class="flex items-center gap-3">
+      <input v-model="asNumber" type="range" :min="props.def.min" :max="props.def.max" step="5" class="min-w-0 flex-1 cursor-pointer accent-[var(--ui-primary)]" :aria-label="props.def.label" />
+      <input v-model="asNumber" type="number" :min="props.def.min" :max="props.def.max" class="admin-input w-24" :aria-label="`${props.def.label}, percent`" />
+      <span class="text-sm text-muted">%</span>
+      <button type="button" class="admin-btn" :disabled="asNumber === 100" @click="asNumber = 100">Reset</button>
+    </div>
   </div>
   <label v-else-if="props.def.type === 'toggle'" class="flex items-center gap-3">
     <input v-model="asBool" type="checkbox" class="size-5 accent-[var(--ui-primary)]" />

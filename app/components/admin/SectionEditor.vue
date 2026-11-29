@@ -43,6 +43,18 @@ async function save() {
   }
 }
 
+// a long form (Appearance) is split into boxes by its fields' groups
+const groups = computed(() => {
+  const out: { name: string; fields: typeof config.value.fields }[] = [];
+  for (const f of config.value.fields) {
+    const name = f.group ?? "";
+    const group = out.find((g) => g.name === name);
+    if (group) group.fields.push(f);
+    else out.push({ name, fields: [f] });
+  }
+  return out;
+});
+
 const add = () => data.value.push(blankItem(props.section));
 const remove = (i: number) => {
   if (confirm("Delete this item?")) data.value.splice(i, 1);
@@ -67,8 +79,11 @@ const heading = (item: Record<string, unknown>, i: number) => String(item[config
     <p v-if="saved" class="rounded-lg border border-green-500/40 bg-green-500/10 p-3 text-sm text-green-400">Saved. The public site is updated.</p>
 
     <template v-if="data && !loading">
-      <div v-if="config.kind === 'object'" class="grid gap-4">
-        <FieldInput v-for="f in config.fields" :key="f.key" v-model="data[f.key]" :def="f" />
+      <div v-if="config.kind === 'object'" class="grid gap-6">
+        <div v-for="g in groups" :key="g.name" class="grid gap-4" :class="g.name && 'rounded-xl border border-default bg-muted p-5'">
+          <h3 v-if="g.name" class="text-lg font-semibold text-highlighted">{{ g.name }}</h3>
+          <FieldInput v-for="f in g.fields" :key="f.key" v-model="data[f.key]" :def="f" />
+        </div>
       </div>
 
       <template v-else>

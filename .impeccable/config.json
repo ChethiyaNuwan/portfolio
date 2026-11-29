@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "docs/superpowers/specs/2026-11-29-loud-ui-reference/index.html"
+        ],
+        "createdAt": "2026-11-29T10:41:42.623Z",
+        "reason": "agent: existing site body font, kept in the preview the user iterated on"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "docs/superpowers/specs/2026-11-29-loud-ui-reference/index.html"
+        ],
+        "createdAt": "2026-11-29T10:41:42.635Z",
+        "reason": "user confirmed: asked for the scrolling strip to keep running on hover"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.2, 1.8, .4, 1)",
+        "files": [
+          "docs/superpowers/specs/2026-11-29-loud-ui-reference/index.html"
+        ],
+        "createdAt": "2026-11-29T10:41:42.646Z",
+        "reason": "user confirmed: asked to keep the layered shadow hover effect that uses this easing"
+      }
+    ]
+  }
+}

@@ -95,6 +95,10 @@ Shared rules: giant Anton headings, faint by default and layered on hover; round
 
 `/work`, `/services` and `/contact` pick up the fonts, colours and shapes but keep their layouts. The 404 page does too.
 
+### Legibility
+
+No functional text under 11px, and at least 8px inside bordered cards. This applies to the phone counter labels, which were 7.5px in earlier previews.
+
 ## Order of work
 
 1. Tokens, fonts, rain, intro and footer. Owner reviews this in the running site.

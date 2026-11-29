@@ -84,7 +84,7 @@
   padding: 1rem;
   background: var(--ui-bg);
   cursor: pointer;
-  animation: splash-gone 0s 6s forwards; /* lifts by itself if scripts never run */
+  animation: splash-gone 0s 8s forwards; /* lifts by itself if scripts never run */
 }
 .splash .code-rain {
   inset: 0;
@@ -92,7 +92,7 @@
 }
 .splash-name {
   font-family: var(--font-giant);
-  font-size: clamp(3.5rem, 13vw, 10rem);
+  font-size: clamp(2.5rem, min(10vw, 12vh), 6.5rem);
   line-height: 1.05;
   text-align: center;
   text-transform: uppercase;
@@ -101,17 +101,70 @@
     0.04em 0.04em 0 var(--ui-primary),
     0.08em 0.08em 0 color-mix(in srgb, var(--ui-primary) 40%, transparent);
 }
-.splash-bar {
-  width: min(16rem, 60vw);
-  height: 6px;
+.splash-term {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 0 1.25rem 1.25rem;
+  border: 1px solid var(--ui-border-accented);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--ui-bg-muted) 92%, transparent);
+  font: 400 0.875rem/1.9 "JetBrains Mono", monospace;
+  color: var(--ui-text-toned);
+  text-align: left;
+}
+.splash-term-bar {
+  display: flex;
+  gap: 0.4rem;
+  padding-block: 0.9rem 0.6rem;
+}
+.splash-term-bar i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--ui-border-accented);
+}
+.splash-term-bar i:first-child {
+  background: var(--ui-primary);
+}
+.splash-command {
+  font-weight: 700;
+  color: var(--ui-text-highlighted);
+}
+.splash-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--ui-primary);
+  animation: blink 0.8s steps(2) infinite;
+}
+.splash-line {
+  visibility: hidden;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.splash-line.is-shown {
+  visibility: visible;
+}
+.splash-mark {
+  color: var(--ui-primary);
+}
+.splash-success {
+  width: fit-content;
+  margin-top: 0.5rem;
+  padding: 0.15rem 0.9rem;
   border-radius: 999px;
   background: var(--ui-primary);
-  transform-origin: left;
-  animation: splash-fill 1.8s cubic-bezier(0.6, 0, 0.3, 1) both;
+  font-weight: 700;
+  color: var(--on-accent);
 }
-@keyframes splash-fill {
+.splash-success.is-shown {
+  animation: splash-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes splash-pop {
   from {
-    transform: scaleX(0);
+    transform: scale(0.7);
   }
 }
 @keyframes splash-gone {

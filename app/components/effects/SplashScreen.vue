@@ -1,20 +1,21 @@
 <script setup lang="ts">
-import { buildSteps } from "~/utils/splash";
+import { bootLog, programName } from "~/utils/splash";
 
-// Opening screen of the public site: a terminal "builds" the site over the code rain, then the screen lifts.
-// It shows once per page load (not when moving between pages), and any click or key press skips it.
+// Opening screen of the public site: a terminal starts a program over the code rain, logging as it goes, then the
+// screen lifts. It shows once per page load (not when moving between pages), and any click or key press skips it.
 // Not shown with reduced motion.
-const COMMAND = "bun run build";
-const KEY_MS = 45; // per typed character
-const STEP_MS = 320; // per line of the build
-const HOLD_MS = 800; // "Build successful" stays this long
+const KEY_MS = 40; // per typed character
+const LINE_MS = 150; // per log line
+const HOLD_MS = 800; // "BUILD SUCCESS" stays this long
 
 const content = await useContent();
 const done = useState("splash-done", () => false);
-const steps = computed(() => buildSteps(content.value.profile.name, content.value.projects.length, content.value.stack.length));
+const program = computed(() => programName(content.value.profile.name));
+const command = computed(() => `./${program.value}.sh`);
+const log = computed(() => bootLog(content.value.profile.name, content.value.projects.length, content.value.stack.length));
 
 const typed = ref(0); // characters of the command shown
-const shown = ref(0); // build lines shown; one past the steps is the success line
+const shown = ref(0); // log lines shown; one past the log is the success line
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 function finish() {
@@ -24,12 +25,13 @@ function finish() {
 }
 
 function tick() {
-  if (typed.value < COMMAND.length) {
+  if (typed.value < command.value.length) {
     typed.value++;
-    timer = setTimeout(tick, typed.value < COMMAND.length ? KEY_MS : STEP_MS);
-  } else if (shown.value <= steps.value.length) {
+    timer = setTimeout(tick, typed.value < command.value.length ? KEY_MS : LINE_MS * 2);
+  } else if (shown.value <= log.value.length) {
     shown.value++;
-    timer = setTimeout(tick, shown.value <= steps.value.length ? STEP_MS : HOLD_MS);
+    // a little uneven, like real output
+    timer = setTimeout(tick, shown.value <= log.value.length ? LINE_MS * (0.5 + Math.random()) : HOLD_MS);
   } else finish();
 }
 
@@ -49,15 +51,18 @@ onBeforeUnmount(() => {
   <Transition name="splash">
     <div v-if="!done" class="splash" aria-hidden="true" @click="finish">
       <CodeRain />
-      <p class="splash-name">{{ content.profile.name }}</p>
       <div class="splash-term">
-        <div class="splash-term-bar"><i /><i /><i /></div>
-        <p class="splash-command">$ {{ COMMAND.slice(0, typed) }}<span v-if="!shown" class="splash-cursor" /></p>
+        <div class="splash-term-bar"><i /><i /><i /><span>{{ program }}.sh</span></div>
+        <p class="splash-command">$ {{ command.slice(0, typed) }}<span v-if="!shown" class="splash-cursor" /></p>
         <!-- every line is laid out from the start, so the window does not grow while it runs -->
-        <p v-for="(s, i) in steps" :key="s" class="splash-line" :class="{ 'is-shown': shown > i }">
-          <span class="splash-mark">{{ shown > i + 1 ? "✓" : "›" }}</span> {{ s }}
+        <p class="splash-banner" :class="{ 'is-shown': shown > 0 }">:: {{ program }} :: <span>(v1.0.0)</span></p>
+        <p v-for="(l, i) in log" :key="i" class="splash-line" :class="{ 'is-shown': shown > i }">
+          <span class="splash-time">{{ l.time }}</span>
+          <span class="splash-level">INFO</span>
+          <span class="splash-source">{{ l.source }}</span>
+          <span class="splash-text">{{ l.text }}</span>
         </p>
-        <p class="splash-line splash-success" :class="{ 'is-shown': shown > steps.length }">✓ Build successful</p>
+        <p class="splash-success" :class="{ 'is-shown': shown > log.length }">✓ BUILD SUCCESS</p>
       </div>
     </div>
   </Transition>

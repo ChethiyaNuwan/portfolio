@@ -90,29 +90,21 @@
   inset: 0;
   height: 100%;
 }
-.splash-name {
-  font-family: var(--font-giant);
-  font-size: clamp(2.5rem, min(10vw, 12vh), 6.5rem);
-  line-height: 1.05;
-  text-align: center;
-  text-transform: uppercase;
-  color: var(--ui-text-highlighted);
-  text-shadow:
-    0.04em 0.04em 0 var(--ui-primary),
-    0.08em 0.08em 0 color-mix(in srgb, var(--ui-primary) 40%, transparent);
-}
 .splash-term {
-  width: min(28rem, calc(100vw - 2rem));
+  width: min(46rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 2rem);
+  overflow: hidden;
   padding: 0 1.25rem 1.25rem;
   border: 1px solid var(--ui-border-accented);
   border-radius: 1.25rem;
   background: color-mix(in srgb, var(--ui-bg-muted) 92%, transparent);
-  font: 400 0.875rem/1.9 "JetBrains Mono", monospace;
+  font: 400 0.8125rem/1.75 "JetBrains Mono", monospace;
   color: var(--ui-text-toned);
   text-align: left;
 }
 .splash-term-bar {
   display: flex;
+  align-items: center;
   gap: 0.4rem;
   padding-block: 0.9rem 0.6rem;
 }
@@ -124,6 +116,10 @@
 }
 .splash-term-bar i:first-child {
   background: var(--ui-primary);
+}
+.splash-term-bar span {
+  margin-left: auto;
+  font-size: 0.75rem;
 }
 .splash-command {
   font-weight: 700;
@@ -138,28 +134,67 @@
   background: var(--ui-primary);
   animation: blink 0.8s steps(2) infinite;
 }
+.splash-banner,
 .splash-line {
   visibility: hidden;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
+.splash-banner.is-shown,
 .splash-line.is-shown {
   visibility: visible;
 }
-.splash-mark {
+.splash-banner {
+  margin-block: 0.4rem;
+  font-weight: 700;
   color: var(--ui-primary);
+}
+.splash-banner span {
+  font-weight: 400;
+  color: var(--ui-text-muted);
+}
+.splash-line {
+  display: flex;
+  gap: 1ch;
+  white-space: nowrap;
+}
+.splash-time,
+.splash-source {
+  color: var(--ui-text-muted);
+}
+.splash-level {
+  font-weight: 700;
+  color: var(--ui-primary);
+}
+.splash-source {
+  width: 11ch;
+  flex-shrink: 0;
+}
+.splash-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* phones: the level and the message are enough */
+@media (max-width: 639px) {
+  .splash-term {
+    font-size: 0.75rem;
+  }
+  .splash-time,
+  .splash-source {
+    display: none;
+  }
 }
 .splash-success {
   width: fit-content;
-  margin-top: 0.5rem;
+  margin-top: 0.6rem;
   padding: 0.15rem 0.9rem;
+  visibility: hidden;
   border-radius: 999px;
   background: var(--ui-primary);
   font-weight: 700;
   color: var(--on-accent);
 }
 .splash-success.is-shown {
+  visibility: visible;
   animation: splash-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 @keyframes splash-pop {

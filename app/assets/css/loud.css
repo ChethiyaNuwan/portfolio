@@ -58,8 +58,18 @@
   }
 }
 .decode {
+  position: relative;
   display: inline-block;
   white-space: nowrap;
+}
+.decode-held {
+  opacity: 0; /* not visibility: hidden, which would also hide it from screen readers */
+}
+.decode-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  word-break: break-all;
 }
 
 /* ---------- Home intro ---------- */

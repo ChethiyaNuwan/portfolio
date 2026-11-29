@@ -6,19 +6,16 @@ const props = withDefaults(defineProps<{ text: string; duration?: number }>(), {
 
 const el = ref<HTMLElement>();
 const frame = ref<string | null>(null);
-const width = ref<string>();
 let timer: ReturnType<typeof setInterval> | undefined;
 
 function stop() {
   clearInterval(timer);
   frame.value = null;
-  width.value = undefined;
 }
 
 function play() {
-  if (!el.value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   stop();
-  width.value = `${el.value.offsetWidth}px`; // symbols are not as wide as letters: hold the space
   const start = performance.now();
   timer = setInterval(() => {
     const k = (performance.now() - start) / props.duration;
@@ -40,8 +37,9 @@ defineExpose({ play });
 </script>
 
 <template>
-  <span ref="el" class="decode" :style="{ width }">
-    <span :class="frame !== null && 'sr-only'">{{ text }}</span>
-    <span v-if="frame !== null" aria-hidden="true">{{ frame }}</span>
+  <span ref="el" class="decode">
+    <!-- symbols are not as wide as letters: the real text stays in place to hold the size, the symbols lie on top -->
+    <span :class="frame !== null && 'decode-held'">{{ text }}</span>
+    <span v-if="frame !== null" class="decode-frame" aria-hidden="true">{{ frame }}</span>
   </span>
 </template>

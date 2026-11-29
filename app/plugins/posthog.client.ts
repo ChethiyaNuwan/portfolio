@@ -28,6 +28,12 @@ export default defineNuxtPlugin(() => {
       api_host: posthogHost || "https://us.i.posthog.com",
       defaults: "2025-05-24", // page views on client-side navigation, current recommended behaviour
       person_profiles: "identified_only", // anonymous visitors do not become paid person profiles
+      // Keep this site's visitor, session and consent to itself. Otherwise another app on a sibling subdomain using the
+      // same PostHog project shares them through a domain-wide cookie, and visits here appear in PostHog as that app's
+      // user, merged into its session recording.
+      persistence_name: "portfolio",
+      consent_persistence_name: "portfolio_ph_consent",
+      cross_subdomain_cookie: false,
       respect_dnt: true,
       capture_pageview: "history_change",
       capture_pageleave: true,

@@ -2,7 +2,7 @@
 //  - pages: network first, so visitors always get fresh content; the last good copy is the fallback offline
 //  - built assets, images, fonts: cache first (assets under /_nuxt/ have hashed names, so they never go stale)
 //  - never cached: /api/, /admin, /cv and anything that is not a plain GET
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const OFFLINE = "/offline.html";

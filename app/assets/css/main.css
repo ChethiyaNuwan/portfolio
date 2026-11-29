@@ -5,7 +5,7 @@
 @custom-variant stage (@media (min-height: 560px) and (prefers-reduced-motion: no-preference));
 
 @theme static {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -110,22 +110,6 @@ h3 {
   font-family: var(--font-display);
 }
 
-/* One orchestrated load-in for the hero (respects reduced motion) */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-in > * {
-    opacity: 0;
-    animation: hero-in 0.6s ease-out forwards;
-  }
-  .hero-in > *:nth-child(2) { animation-delay: 0.08s; }
-  .hero-in > *:nth-child(3) { animation-delay: 0.16s; }
-  .hero-in > *:nth-child(4) { animation-delay: 0.24s; }
-  .hero-in > *:nth-child(5) { animation-delay: 0.32s; }
-  @keyframes hero-in {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: none; }
-  }
-}
-
 /* Admin form controls (Nuxt UI tokens, so they follow light/dark) */
 .admin-input {
   width: 100%;
@@ -171,103 +155,6 @@ h3 {
   cursor: not-allowed;
 }
 
-/* ---------- Kinetic type ---------- */
-.display {
-  font-size: clamp(3.25rem, min(11vw, 17vh), 10rem);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  font-weight: calc(300 + 400 * var(--panel-p, 1));
-  color: var(--ui-text-highlighted);
-}
-.display-md {
-  font-size: clamp(2.5rem, min(7vw, 11vh), 6.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-  font-weight: calc(300 + 400 * var(--panel-p, 1));
-  color: var(--ui-text-highlighted);
-}
-.outline-text {
-  -webkit-text-stroke: 1.5px var(--ui-text-highlighted);
-  color: transparent;
-}
-
-.k-word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
-}
-.k-char {
-  display: inline-block;
-  transform: translateY(108%) rotate(5deg);
-  opacity: 0;
-  transition:
-    transform 0.9s cubic-bezier(0.2, 0.8, 0.1, 1),
-    opacity 0.5s ease;
-  transition-delay: calc(var(--delay, 0ms) + var(--i, 0) * 28ms);
-}
-.is-in .k-char {
-  transform: none;
-  opacity: 1;
-}
-
-/* words that drift up out of a blur (intro paragraph) */
-.w-word {
-  display: inline-block;
-  opacity: 0;
-  filter: blur(8px);
-  transform: translateY(0.7em);
-  transition:
-    opacity 0.7s ease,
-    filter 0.8s ease,
-    transform 0.9s cubic-bezier(0.2, 0.8, 0.1, 1);
-  transition-delay: calc(var(--delay, 0ms) + var(--i, 0) * 26ms);
-}
-.is-in .w-word {
-  opacity: 1;
-  filter: none;
-  transform: none;
-}
-
-/* ---------- Giant marquee ---------- */
-.big-marquee {
-  overflow: hidden;
-  width: 100%;
-  padding-block: 0.15em 0.25em;
-  user-select: none;
-}
-.big-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: big-marquee linear infinite;
-}
-.big-marquee-group {
-  display: flex;
-  flex: none;
-  gap: 3rem;
-  padding-right: 3rem;
-}
-.big-marquee-word {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, min(6vw, 9vh), 5.5rem);
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.big-marquee-word.is-outline {
-  -webkit-text-stroke: 1.5px var(--ui-text-highlighted);
-  color: transparent;
-}
-.big-marquee-word.is-fill {
-  color: var(--ui-text-highlighted);
-}
-@keyframes big-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
 
 /* ---------- Pinterest-style staggered drop-in ---------- */
 .drop {
@@ -284,16 +171,12 @@ h3 {
 
 /* No JS, or reduced motion: show everything, no movement */
 @media (scripting: none) {
-  .k-char,
-  .w-word,
   .drop {
     opacity: 1;
     transform: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-char,
-  .w-word,
   .drop {
     opacity: 1;
     filter: none;
@@ -307,7 +190,7 @@ h3 {
 
 /* ---------- Horizontal stage (desktop, motion allowed). Elsewhere it is a normal vertical page. ---------- */
 .stage-panel-scroll {
-  --stage-pad-x: clamp(1.25rem, 4vw, 3rem); /* side padding of a section; the hero marquee cancels it to reach the screen edges */
+  --stage-pad-x: clamp(1.25rem, 4vw, 3rem); /* side padding of a section */
   padding: clamp(1.25rem, 4vw, 3rem);
 }
 /* Keep content clear of the edge buttons (mouse users on tablet and desktop; touch devices have none) */
@@ -376,23 +259,6 @@ h3 {
     scrollbar-width: none;
   }
   .stage-panel-scroll::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* Short screens (desktop windows and phones): drop the least important hero details so it fits */
-@media (max-height: 820px) {
-  .hero-marquee {
-    display: none;
-  }
-}
-@media (max-height: 700px) {
-  .hero-stats {
-    display: none;
-  }
-}
-@media (max-height: 560px) {
-  .hero-intro {
     display: none;
   }
 }
@@ -486,42 +352,6 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .stage-nudge {
     animation: none;
-  }
-}
-
-/* ---------- Hero portrait that dissolves into the page ---------- */
-.hero-portrait {
-  position: absolute;
-  inset-block: 0;
-  right: 0;
-  width: 100%;
-  margin: 0;
-  pointer-events: none;
-  opacity: 0.32;
-}
-.hero-portrait picture {
-  display: contents;
-}
-.hero-portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 8%;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%), linear-gradient(to top, transparent 0%, #000 30%), linear-gradient(to bottom, transparent 0%, #000 10%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 40%), linear-gradient(to top, transparent 0%, #000 30%), linear-gradient(to bottom, transparent 0%, #000 10%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-:root:not(.dark) .hero-portrait img {
-  mix-blend-mode: multiply;
-}
-@media (min-width: 768px) {
-  .hero-portrait {
-    width: min(58%, 62rem);
-    opacity: 0.92;
-  }
-  :root:not(.dark) .hero-portrait {
-    opacity: 0.85;
   }
 }
 
@@ -746,20 +576,6 @@ h3 {
   }
 }
 
-/* Hairline above the hero stats: it fades out before it reaches the portrait instead of cutting across it */
-.hero-stats {
-  position: relative;
-}
-.hero-stats::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(to right, var(--ui-border-accented) 0%, var(--ui-border-accented) 30%, transparent 62%);
-}
-
 /* ---------- Footer key-binding ticker ---------- */
 .key-ticker {
   align-items: center;
@@ -889,9 +705,6 @@ h3 {
     display: inline-block;
     padding: 0.95rem 0.7rem;
   }
-  .footer-link::after {
-    bottom: 0.55rem;
-  }
   .footer-nav {
     padding-block: 0;
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.1rem, #000 calc(100% - 1.1rem), transparent 100%);
@@ -961,27 +774,6 @@ h3 {
   .stage-edge-right.stage-nudge {
     display: none;
   }
-  /* home: everything centred */
-  .hero-copy {
-    align-items: center;
-    text-align: center;
-    margin-inline: auto;
-  }
-  .hero-copy .display,
-  .hero-copy .hero-intro {
-    margin-inline: auto;
-  }
-  .hero-actions {
-    justify-content: center;
-  }
-  .hero-stats {
-    justify-content: center;
-    text-align: center;
-  }
-  .hero-stats > div {
-    align-items: center;
-    justify-content: center;
-  }
 }
 
 /* Phones: native finger-following sideways swipe between sections (no detents) */
@@ -1002,63 +794,7 @@ h3 {
 ::view-transition-new(root) {
   z-index: 2;
 }
-/* ---------- Footer navigation: the active tab glows ---------- */
-.footer-link {
-  position: relative;
-  transition: color 0.3s ease, text-shadow 0.45s ease;
-}
-.footer-link[aria-current] {
-  text-shadow:
-    0 0 10px color-mix(in srgb, var(--ui-primary) 85%, transparent),
-    0 0 24px color-mix(in srgb, var(--ui-primary) 55%, transparent);
-}
-.footer-link::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  width: 1.1rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--ui-primary);
-  box-shadow: 0 0 8px var(--ui-primary), 0 0 18px var(--ui-primary);
-  transform: translateX(-50%) scaleX(0);
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.1, 1);
-}
-.footer-link[aria-current]::after {
-  transform: translateX(-50%) scaleX(1);
-}
-:root:not(.dark) .footer-link[aria-current] {
-  text-shadow: 0 0 10px color-mix(in srgb, var(--ui-primary) 45%, transparent);
-}
-@media (prefers-reduced-motion: reduce) {
-  .footer-link,
-  .footer-link::after {
-    transition: none;
-  }
-}
-
-/* the section label on phones glows like the active footer tab */
-.footer-glow {
-  text-shadow:
-    0 0 10px color-mix(in srgb, var(--ui-primary) 85%, transparent),
-    0 0 24px color-mix(in srgb, var(--ui-primary) 55%, transparent);
-}
-:root:not(.dark) .footer-glow {
-  text-shadow: 0 0 10px color-mix(in srgb, var(--ui-primary) 45%, transparent);
-}
-
 /* ---------- Loop animations (see useCycle): a highlight that travels from item to item ---------- */
-/* hero name: a wave of colour and lift runs through the letters, then rests */
-@keyframes k-wave {
-  0%, 22%, 100% { translate: 0 0; color: inherit; }
-  8% { translate: 0 -0.07em; color: var(--ui-primary); }
-}
-.k-loop.is-in .k-char {
-  animation: k-wave 6s ease-in-out infinite;
-  animation-delay: calc(2.2s + var(--i, 0) * 80ms);
-}
-
 /* stack tiles and project cards share the "hover" look while the loop is on them */
 .pin.is-on {
   transform: translateY(-8px) scale(1.025);
@@ -1161,7 +897,7 @@ h3 {
   box-shadow: 0 0 0 1px var(--lane), 0 18px 50px -24px var(--lane);
 }
 @media (prefers-reduced-motion: reduce) {
-  .tree-flow, .k-loop.is-in .k-char { animation: none; }
+  .tree-flow { animation: none; }
 }
 
 /* phone git graph: the active role's branch thickens and glows, its dashed link flows */
@@ -1190,10 +926,3 @@ h3 {
   fill: color-mix(in srgb, var(--ui-primary) 28%, var(--ui-bg));
 }
 
-/* the hero marquee runs edge to edge: no side margin */
-.hero-marquee {
-  align-self: flex-start;
-  width: calc(100% + var(--stage-pad-x) * 2);
-  max-width: none;
-  margin-inline: calc(var(--stage-pad-x) * -1) 0;
-}

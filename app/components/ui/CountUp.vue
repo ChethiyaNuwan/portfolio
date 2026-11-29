@@ -6,7 +6,7 @@ const el = ref<HTMLElement>();
 
 onMounted(() => {
   if (!el.value) return;
-  const counter = new CountUp(el.value, props.end, { duration: 2, useGrouping: false });
+  const counter = new CountUp(el.value, props.end, { duration: 1.1, useGrouping: false });
   if (!counter.error) counter.start();
 });
 </script>

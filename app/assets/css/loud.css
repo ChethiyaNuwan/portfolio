@@ -1,0 +1,630 @@
+/* The loud design: black or white pages, one accent from the admin, huge condensed type, rounded shapes.
+   Imported after main.css. */
+
+:root {
+  --rain-ink: 20, 26, 36;
+  --font-giant: "Anton", "Space Grotesk", sans-serif;
+  --ui-radius: 0.5rem;
+  --lane-1: var(--ui-primary);
+  --lane-2: #6b7280;
+  --lane-3: #9ca3af;
+}
+.dark {
+  --rain-ink: 235, 240, 255;
+  --ui-bg: #040506;
+  --lane-1: var(--ui-primary);
+  --lane-2: #a3adb8;
+  --lane-3: #66707c;
+}
+/* text on accent fills follows the accent chosen in the admin */
+.bg-primary.text-inverted {
+  color: var(--on-accent);
+}
+
+/* The two offset layers used wherever big type is pointed at */
+.layered:hover,
+.intro-name:hover,
+.big-marquee-word:hover,
+.giant:hover {
+  text-shadow:
+    0.05em 0.036em 0 var(--ui-primary),
+    0.1em 0.072em 0 color-mix(in srgb, var(--ui-primary) 35%, transparent);
+}
+
+/* ---------- Code rain and click bursts ---------- */
+.code-rain {
+  position: fixed;
+  inset: 0 0 var(--footer-space) 0;
+  width: 100%;
+  height: calc(100% - var(--footer-space));
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.code-rain.is-dim {
+  opacity: 0.35;
+}
+.burst {
+  position: fixed;
+  font: 700 15px "JetBrains Mono", monospace;
+  color: var(--ui-primary);
+  animation: burst 0.8s ease-out forwards;
+}
+@keyframes burst {
+  to {
+    translate: var(--dx) var(--dy);
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+.decode {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ---------- Home intro ---------- */
+.stage-panel .stage-panel-scroll.stage-fit {
+  padding: 0;
+}
+.intro {
+  --edge: 4vw;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: max(560px, calc(100svh - var(--footer-space)));
+  overflow: hidden;
+}
+@media (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .intro {
+    min-height: 0;
+  }
+}
+/* keep the columns clear of the section arrows */
+@media (pointer: fine) {
+  .intro {
+    --edge: max(5.5rem, 4vw);
+  }
+}
+.intro-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.intro-art {
+  position: relative;
+  flex: 1;
+  min-height: 15rem;
+  overflow: hidden;
+}
+.intro-name {
+  position: absolute;
+  top: var(--nt, 3%);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  width: max-content;
+  gap: 0.24em;
+  padding: 0.05em 0.1em 0.14em;
+  font-family: var(--font-giant);
+  font-size: var(--nf, 12vw);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  scale: 1 var(--ns, 1.2);
+  transform-origin: top;
+  color: color-mix(in srgb, var(--ui-text-highlighted) 42%, transparent);
+  -webkit-mask: linear-gradient(#000 15%, #0000 92%) top / 100% 112% no-repeat;
+  mask: linear-gradient(#000 15%, #0000 92%) top / 100% 112% no-repeat;
+  transition: color 0.2s, text-shadow 0.3s, -webkit-mask-size 0.5s, mask-size 0.5s;
+}
+.intro-name > span {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+.intro-name:hover {
+  color: var(--ui-text-highlighted);
+  -webkit-mask-size: 100% 400%;
+  mask-size: 100% 400%;
+}
+.intro-portrait img {
+  position: absolute;
+  bottom: var(--pb, 0px);
+  left: var(--pl, 50%);
+  height: var(--ph, 90%);
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  translate: 0 0;
+  -webkit-mask: linear-gradient(90deg, #000 80%, #0000 99%), linear-gradient(#000 76%, #0000 99%);
+  mask: linear-gradient(90deg, #000 80%, #0000 99%), linear-gradient(#000 76%, #0000 99%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.intro-portrait.is-soft img {
+  -webkit-mask: radial-gradient(closest-side, #000 62%, #0000 100%);
+  mask: radial-gradient(closest-side, #000 62%, #0000 100%);
+}
+
+.intro-side,
+.intro-right {
+  position: relative;
+  z-index: 1;
+}
+.intro-role {
+  width: max-content;
+  max-width: 100%;
+  font-family: var(--font-giant);
+  font-size: 1.75rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--ui-text-highlighted);
+  cursor: pointer;
+}
+.intro-role .decode {
+  white-space: normal;
+}
+.intro-role > span {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.04em 0.34em;
+  border-radius: 999px;
+  background: linear-gradient(var(--ui-primary), var(--ui-primary)) 0 0 / 0% 100% no-repeat;
+  transition: background-size 0.3s cubic-bezier(0.7, 0, 0.2, 1), color 0.2s;
+}
+.intro-role > .intro-role-pill {
+  background-size: 100% 100%;
+  color: var(--on-accent);
+}
+.intro-role:hover > .intro-role-lead {
+  background-size: 100% 100%;
+  color: var(--on-accent);
+}
+.intro-role:hover > .intro-role-lead + .intro-role-pill {
+  background-size: 0% 100%;
+  color: var(--ui-primary);
+}
+.intro-bio {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ui-text-toned);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+.intro-bio > span {
+  border-radius: 6px;
+  transition: background-color 0.6s, color 0.6s;
+}
+.intro-bio > span:hover {
+  background: var(--ui-primary);
+  color: var(--on-accent);
+  transition: none;
+}
+.intro-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.intro-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--ui-border-accented);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--ui-bg) 72%, transparent);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.1, 1), background-color 0.2s, color 0.2s;
+}
+.intro-stat:hover {
+  transform: translateY(-8px) rotate(-3deg);
+  background: var(--ui-primary);
+  color: var(--on-accent);
+}
+.intro-stat dd {
+  font-family: var(--font-giant);
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+.intro-stat dt {
+  max-width: 100%;
+  font-size: 0.6875rem;
+  line-height: 1.25;
+}
+.intro-stat .decode {
+  white-space: normal;
+}
+.intro-status {
+  text-align: center;
+  font: 700 0.75rem "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  color: var(--ui-primary);
+}
+.intro-status::before {
+  content: "● ";
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.4;
+  }
+}
+.intro-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.intro-btn {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  overflow: hidden;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--ui-text-highlighted);
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--ui-text-highlighted);
+  transition: color 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.intro-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ui-text-highlighted);
+  transform: translateX(-130%) skewX(-18deg);
+  transition: transform 0.35s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.intro-btn.is-main {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary);
+  color: var(--on-accent);
+}
+.intro-btn:hover,
+.intro-btn:focus-visible {
+  border-color: var(--ui-text-highlighted);
+  color: var(--ui-bg);
+  box-shadow: 6px 6px 0 var(--ui-primary);
+}
+.intro-btn:hover::before,
+.intro-btn:focus-visible::before {
+  transform: none;
+}
+
+/* phones and small tablets: everything stacked and centred under the photo */
+.intro-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.875rem;
+  text-align: center;
+}
+.intro-side .intro-role {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2em;
+}
+.intro-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.625rem 0;
+}
+
+@media (min-width: 1024px) {
+  .intro-art {
+    position: absolute;
+    inset: 0;
+  }
+  .intro-name {
+    font-size: var(--nf, 12vw);
+  }
+  .intro-side,
+  .intro-right {
+    position: absolute;
+    bottom: 1rem;
+    padding: 0;
+  }
+  .intro-side {
+    left: var(--edge);
+    width: min(360px, 25vw);
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-align: left;
+  }
+  .intro-side .intro-role {
+    display: block;
+    width: 100%;
+    font-size: 3.5rem;
+    margin-top: -0.08em;
+  }
+  .intro-bio {
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-line-clamp: 7;
+    margin-bottom: -0.32em;
+  }
+  .intro-right {
+    right: var(--edge);
+    width: min(288px, 22vw);
+    min-width: 15rem;
+    gap: 1.25rem;
+  }
+  .intro-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+  .intro-stat {
+    padding: 0.5rem;
+    border-radius: 1.25rem;
+  }
+  .intro-stat dd {
+    font-size: 2.1rem;
+  }
+  .intro-actions {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .intro-btn {
+    flex: none;
+    min-height: 3.5rem;
+    font-size: 1.1rem;
+  }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .intro-right {
+    gap: 0.6rem;
+  }
+  .intro-stats {
+    gap: 0.45rem;
+  }
+  .intro-stat {
+    padding: 0.2rem 0.5rem;
+  }
+  .intro-stat dd {
+    font-size: 1.5rem;
+  }
+  .intro-actions {
+    gap: 0.45rem;
+  }
+  .intro-btn {
+    min-height: 2.6rem;
+    font-size: 1rem;
+  }
+  .intro-bio {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    -webkit-line-clamp: 6;
+  }
+}
+@media (max-width: 1023px) {
+  .intro-name {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1em;
+  }
+}
+
+/* short phones: give the buttons their room by trimming the photo area and the intro paragraph */
+@media (max-width: 1023px) and (max-height: 720px) {
+  .intro-art {
+    min-height: 10rem;
+  }
+  .intro-bio {
+    -webkit-line-clamp: 3;
+  }
+  .intro-side,
+  .intro-right {
+    gap: 0.35rem;
+  }
+  .intro-right {
+    padding-top: 0.35rem;
+  }
+}
+
+/* ---------- Scrolling words ---------- */
+.big-marquee {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 0.2rem;
+  user-select: none;
+}
+.big-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: big-marquee linear infinite;
+}
+@keyframes big-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.big-marquee-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  padding-right: 1rem;
+}
+.big-marquee-word,
+.big-marquee-star {
+  font-family: var(--font-giant);
+  font-size: 1.5rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ui-text-highlighted);
+}
+.big-marquee-word {
+  transition: text-shadow 0.3s;
+}
+@media (min-width: 1024px) {
+  .big-marquee-word,
+  .big-marquee-star {
+    font-size: 2.1rem;
+  }
+}
+
+/* ---------- Footer ---------- */
+.footer-link {
+  display: inline-block;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  font: 700 0.8125rem "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  transition: background-color 0.2s, color 0.2s;
+}
+.footer-link:hover,
+.footer-link[aria-current] {
+  background: var(--ui-primary);
+  color: var(--on-accent) !important;
+}
+/* comfortable touch targets */
+@media (pointer: coarse) {
+  .footer-link {
+    padding: 0.85rem 0.8rem;
+  }
+}
+.footer-glow {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--ui-primary);
+  color: var(--on-accent) !important;
+}
+
+/* ---------- Section and page headings ---------- */
+.giant {
+  font-family: var(--font-giant);
+  font-size: clamp(3.25rem, min(9vw, 13vh), 8rem);
+  font-weight: 400;
+  line-height: 1;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding-block: 0.04em 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ui-text-highlighted) 55%, transparent);
+  transition: color 0.2s, text-shadow 0.3s;
+}
+h2.giant:not(.is-huge) {
+  font-size: clamp(2.5rem, min(8vw, 12vh), 7rem);
+}
+.giant.is-huge {
+  font-size: clamp(4.5rem, min(13vw, 21vh), 13rem);
+  line-height: 0.95;
+}
+.giant:hover {
+  color: var(--ui-text-highlighted);
+}
+
+/* ---------- Rounded surfaces ---------- */
+.proj-card,
+.exp-card,
+.svc article,
+.pin,
+.panel-box {
+  border-radius: 1.5rem;
+}
+.pin-label {
+  border-radius: 999px;
+  text-align: center;
+}
+.proj-card:hover,
+.proj-card:focus-visible,
+.proj-card.is-spot,
+.exp-card:hover {
+  border-color: var(--ui-primary);
+  box-shadow: 8px 8px 0 var(--ui-primary);
+}
+.exp-card {
+  transition: border-color 0.3s, box-shadow 0.3s, background-color 0.5s;
+}
+.pin:hover,
+.pin.is-peek,
+.pin.is-on,
+.pin:focus-visible {
+  border-color: var(--ui-primary);
+  box-shadow: 8px 8px 0 var(--ui-primary);
+}
+.pin-label {
+  background: var(--ui-primary);
+  color: var(--on-accent);
+}
+.svc article {
+  transition: border-color 0.3s, background-color 0.3s;
+}
+/* a service pointed at (or taking its turn) fills with the accent */
+.svc article:hover,
+.svc article:focus-visible,
+.svc.is-on article {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary);
+}
+.svc article:hover :is(h3, p, .svc-number),
+.svc article:focus-visible :is(h3, p, .svc-number),
+.svc.is-on article :is(h3, p, .svc-number) {
+  color: var(--on-accent);
+}
+.contact-mail {
+  text-decoration: underline;
+  text-decoration-color: var(--ui-primary);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.25em;
+  transition: text-shadow 0.3s;
+}
+.contact-social {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.1, 1), background-color 0.2s, color 0.2s;
+}
+.contact-social:hover,
+.contact-social:focus-visible {
+  transform: translateY(-4px);
+  background: var(--ui-primary);
+  color: var(--on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giant,
+  .contact-mail,
+  .contact-social {
+    transition: none;
+  }
+  .contact-social:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-status::before,
+  .big-marquee-track {
+    animation: none;
+  }
+  .intro-name,
+  .intro-btn,
+  .intro-btn::before,
+  .intro-stat,
+  .intro-role > span {
+    transition: none;
+  }
+  .intro-stat:hover {
+    transform: none;
+  }
+}

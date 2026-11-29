@@ -40,4 +40,5 @@ if (/^G-[A-Z0-9]+$/i.test(GA_ID)) {
 
   <SiteFooter />
   <SectionPalette />
+  <ClickBurst />
 </template>

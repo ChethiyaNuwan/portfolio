@@ -26,7 +26,7 @@ const mask = (src: string) => ({
       <UContainer>
         <SectionHeader title="Services" description="Web development, design and software engineering for products that need to work and look right." />
         <div class="grid gap-5 sm:grid-cols-2">
-          <article v-for="plan in content.plans" :key="plan.id" class="flex flex-col gap-5 border border-default bg-muted/40 p-6">
+          <article v-for="plan in content.plans" :key="plan.id" class="panel-box flex flex-col gap-5 border border-default bg-muted/40 p-6">
             <div class="flex items-center gap-3">
               <div class="flex size-11 items-center justify-center bg-primary/10">
                 <span class="size-6 bg-primary" aria-hidden="true" :style="mask(plan.icon)" />

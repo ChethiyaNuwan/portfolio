@@ -7,7 +7,7 @@ export default defineNuxtConfig({
 
   modules: ["@nuxt/ui"],
 
-  css: ["~/assets/css/main.css"],
+  css: ["~/assets/css/main.css", "~/assets/css/loud.css"],
 
   // Auto-register components by file name (no folder prefix), e.g. Hero/Hero.vue -> <Hero />
   components: [{ path: "~/components", pathPrefix: false }],
@@ -23,7 +23,8 @@ export default defineNuxtConfig({
   fonts: {
     families: [
       { name: "Space Grotesk", provider: "google", weights: ["300 700"] },
-      { name: "IBM Plex Sans", provider: "google", weights: [400, 500, 600] },
+      { name: "Anton", provider: "google", weights: [400], global: true },
+      { name: "JetBrains Mono", provider: "google", weights: [100, 400, 700], global: true },
     ],
   },
 

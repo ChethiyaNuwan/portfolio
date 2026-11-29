@@ -1,6 +1,6 @@
 # Portfolio
 
-A Nuxt 4 portfolio with a kinetic, editorial look: pure black (dark) or pure white (light), huge type that changes weight as you scroll, and a home page made of full-screen sections you move sideways through. It has a project carousel, Pinterest-style staggered gallery and tech-stack animations, and a built-in password-protected admin. All content is edited at `/admin` and stored locally in SQLite plus an uploads folder. Built with [Nuxt UI](https://ui.nuxt.com) and Tailwind 4.
+A Nuxt 4 portfolio with a loud look: near-black (dark) or white (light), huge condensed type, a cut-out portrait over your name, code rain, and a home page made of full-screen sections you move sideways through. It has a project carousel, Pinterest-style staggered gallery and tech-stack animations, and a built-in password-protected admin. All content is edited at `/admin` and stored locally in SQLite plus an uploads folder. Built with [Nuxt UI](https://ui.nuxt.com) and Tailwind 4.
 
 Pages: Home (horizontal sections), Work (project grid with details), Services, Contact (`mailto:` link and FAQ).
 
@@ -70,8 +70,10 @@ The site can be installed from the browser (Chrome and Edge show an install butt
 - Contact is a plain `mailto:` link to the profile email.
 - **Experience dates** are picked with year and month selects, a *still working here* switch and a *show months* switch. The text on the site (and the CV) is generated from them, and the git tree follows them: to the month when months are shown, by whole years when hidden.
 - **Projects** can list the stack items they were built with (picked from your Stack list) and carry as many extra images as you like (upload several at once). The home page **Projects** section has no separate gallery: its cards take turns coming out of the screen into a wide panel that shows the cover, details, the stack and the other images as small boxes while the rest dims (pointing at the grid stops it). The stack tiles, service cards, stack chips and the git tree (your avatar rides up the trunk, a coloured ball follows each branch, years light up as it passes) have similar loops that stop while you point at them (and for reduced motion).
-- **Appearance**: pick the accent colour separately for dark and light mode.
-- **Home page scrolling words**: Profile has a field for the words in the big band at the bottom of the hero (empty uses the job title and service names).
+- **Appearance**: pick the accent colour separately for dark and light mode (teal by default). Text on accent surfaces turns black or white to stay readable.
+- **Home page cut-out photo**: the intro shows you centred with your name behind your head. Upload a transparent PNG or WebP in Profile, *Cut-out photo*. On macOS 14 or later, `swift scripts/cutout.swift photo.jpg cutout.png` makes one. Empty shows the normal avatar with soft edges. The head position is read from the image.
+- **Home page counters**: the intro shows the first four.
+- **Home page scrolling words**: Profile has a field for the words scrolling along the bottom of the intro (empty uses the job title and service names).
 - **Passkeys**: once signed in with the password, open the **Security** tab and press *Add a passkey* to register a fingerprint, face unlock, device PIN or security key (give it a name to tell devices apart; remove one any time). The login page then offers *Sign in with a passkey*. The password keeps working as a fallback. A passkey only works on the host it was created on: set `NUXT_PUBLIC_SITE_URL` to your public `https://` address in production (behind a proxy it is used as the passkey origin), and register passkeys from that address, not from `localhost`. Passkeys are stored (public key only) in the same SQLite database, so they live on the data volume.
 
 ## Analytics (PostHog)

@@ -3,6 +3,7 @@ import type { Component } from "vue";
 import { jsonLdScript, projectsJsonLd } from "../../server/lib/seo";
 
 const content = await useContent();
+const { activeId } = useStageState();
 
 // the sections, in the order and with the visibility set in the admin (Sections)
 const panelComponents: Record<string, Component> = {
@@ -25,7 +26,10 @@ useHead({ script: [{ type: "application/ld+json", innerHTML: jsonLdScript(projec
 </script>
 
 <template>
-  <HorizontalStage>
-    <component :is="panelComponents[s.id]" v-for="s in shown" :key="s.id" />
-  </HorizontalStage>
+  <div>
+    <CodeRain :dim="!!activeId && activeId !== 'intro'" />
+    <HorizontalStage>
+      <component :is="panelComponents[s.id]" v-for="s in shown" :key="s.id" />
+    </HorizontalStage>
+  </div>
 </template>

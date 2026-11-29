@@ -76,16 +76,16 @@ function goSection(e: MouseEvent, id: string) {
 </script>
 
 <template>
-  <footer class="site-footer fixed inset-x-0 bottom-0 z-50 border-t border-default bg-default/85 backdrop-blur-md" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
+  <footer class="site-footer fixed inset-x-0 bottom-0 z-50 bg-default/85 backdrop-blur-md" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
     <div class="absolute inset-x-0 top-0 h-[2px]" aria-hidden="true">
-      <div v-if="sectionMode && mode !== 'page'" :key="tickCount" class="tick-line origin-left bg-primary" :style="{ transform: `scaleX(${progress})` }" />
+      <div v-if="sectionMode && mode !== 'page' && activeId !== 'intro'" :key="tickCount" class="tick-line origin-left bg-primary" :style="{ transform: `scaleX(${progress})` }" />
     </div>
 
     <div class="mx-auto grid h-[var(--footer-h)] max-w-[120rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 sm:px-6 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-3 lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
       <!-- left: name and social links -->
       <div class="flex items-center gap-2">
         <ThemeToggle class="tap md:hidden" />
-        <NuxtLink to="/" class="hidden shrink-0 font-display text-base font-semibold tracking-tight text-highlighted md:block">
+        <NuxtLink to="/" class="hidden max-w-56 shrink-0 truncate font-display text-base font-semibold tracking-tight text-highlighted md:block">
           {{ content.profile.name }}
         </NuxtLink>
         <div class="flex items-center">
@@ -120,7 +120,7 @@ function goSection(e: MouseEvent, id: string) {
         <UButton icon="i-lucide-chevron-right" color="neutral" variant="ghost" size="sm" class="tap shrink-0" aria-label="Next section" :disabled="activeIndex >= panels.length - 1" @click="step(1)" />
       </div>
       <nav v-if="sectionMode" ref="navEl" class="footer-nav min-w-0 overflow-x-auto px-3 py-2" :class="mode !== 'page' && 'max-md:hidden'" aria-label="Sections on this page">
-        <ul class="footer-nav-list flex items-center justify-start gap-x-5 whitespace-nowrap lg:justify-center">
+        <ul class="footer-nav-list flex items-center justify-start gap-x-1 whitespace-nowrap lg:justify-center">
           <li v-for="p in panels" :key="p.id">
             <a
               :href="`#${p.id}`"
@@ -129,13 +129,13 @@ function goSection(e: MouseEvent, id: string) {
               :aria-current="activeId === p.id ? 'true' : undefined"
               @click="goSection($event, p.id)"
             >
-              {{ p.label }}
+              <DecodeText :text="p.label" />
             </a>
           </li>
         </ul>
       </nav>
       <nav v-else ref="navEl" class="footer-nav min-w-0 overflow-x-auto px-3 py-2" aria-label="Primary">
-        <ul class="footer-nav-list flex items-center justify-start gap-x-5 whitespace-nowrap lg:justify-center">
+        <ul class="footer-nav-list flex items-center justify-start gap-x-1 whitespace-nowrap lg:justify-center">
           <li v-for="item in navItems" :key="item.to">
             <NuxtLink
               :to="item.to"
@@ -143,7 +143,7 @@ function goSection(e: MouseEvent, id: string) {
               :class="route.path === item.to ? 'text-highlighted' : 'text-muted hover:text-highlighted'"
               :aria-current="route.path === item.to ? 'page' : undefined"
             >
-              {{ item.label }}
+              <DecodeText :text="item.label" />
             </NuxtLink>
           </li>
         </ul>

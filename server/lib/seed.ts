@@ -9,6 +9,7 @@ export const seedContent: Content = {
     "email": process.env.SEED_PROFILE_EMAIL?.trim() || "hello@example.com",
     "avatar": "/profile.jpg",
     "avatarMobile": "",
+    "avatarCutout": "/profile-cutout.webp",
     "marquee": [],
     "phone": "",
     "location": ""
@@ -340,8 +341,8 @@ export const seedContent: Content = {
     { "id": "contact", "label": "Contact", "visible": true }
   ],
   "theme": {
-    "accentDark": "#6f8bff",
-    "accentLight": "#2447ff"
+    "accentDark": "#14b8a6",
+    "accentLight": "#0f766e"
   },
   "education": [],
   "faq": [

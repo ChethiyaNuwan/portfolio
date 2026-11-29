@@ -103,3 +103,44 @@ describe("passkeys", () => {
     expect(store.listPasskeys().map((p) => p.id)).toEqual(["k1"]);
   });
 });
+
+describe("one-time upgrade for the new design", () => {
+  // writes the database the way the previous design left it
+  const legacy = async (avatar: string, theme: { accentDark: string; accentLight: string }) => {
+    openStore(dir).close();
+    const { Database } = await import("bun:sqlite");
+    const raw = new Database(join(dir, "portfolio.db"));
+    const { avatarCutout: _c, ...profile } = { ...seedContent.profile, avatar };
+    raw.run("UPDATE sections SET value = ? WHERE key = 'profile'", [JSON.stringify(profile)]);
+    raw.run("UPDATE sections SET value = ? WHERE key = 'theme'", [JSON.stringify(theme)]);
+    raw.run("DELETE FROM meta WHERE key = 'ui2'");
+    raw.close();
+  };
+  const OLD = { accentDark: "#6f8bff", accentLight: "#2447ff" };
+
+  test("the default photo gets its cut-out and the old default colours become teal", async () => {
+    await legacy("/profile.jpg", OLD);
+    store = openStore(dir);
+    expect(store.getSection("profile").avatarCutout).toBe("/profile-cutout.webp");
+    expect(store.getSection("theme")).toEqual({ accentDark: "#14b8a6", accentLight: "#0f766e" });
+  });
+
+  test("an uploaded photo and custom colours are left alone", async () => {
+    const custom = { accentDark: "#ff0000", accentLight: "#2447ff" };
+    await legacy("/uploads/me.webp", custom);
+    store = openStore(dir);
+    expect(store.getSection("profile").avatarCutout).toBe("");
+    expect(store.getSection("theme")).toEqual(custom);
+  });
+
+  test("runs once: choosing the old blue afterwards sticks", async () => {
+    await legacy("/profile.jpg", OLD);
+    store = openStore(dir);
+    store.saveSection("theme", OLD);
+    store.saveSection("profile", { ...store.getSection("profile"), avatarCutout: "" });
+    store.close();
+    store = openStore(dir);
+    expect(store.getSection("theme")).toEqual(OLD);
+    expect(store.getSection("profile").avatarCutout).toBe("");
+  });
+});

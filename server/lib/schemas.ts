@@ -27,6 +27,8 @@ export const sectionSchemas = {
     email: z.email().max(200),
     avatar: url,
     avatarMobile: url.default(""),
+    /** the same person with the background removed (transparent), shown centred on the home page */
+    avatarCutout: url.default(""),
     /** words in the big scrolling band on the home page; empty = job title and service names */
     marquee: z.array(short).max(20).default([]),
     phone: short.default(""),

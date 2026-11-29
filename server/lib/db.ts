@@ -56,6 +56,18 @@ export function openStore(dataDir: string): Store {
   const insertSeed = db.prepare("INSERT OR IGNORE INTO sections (key, value, updated_at) VALUES (?, ?, ?)");
   for (const key of sectionKeys) insertSeed.run(key, JSON.stringify(seedContent[key]), Date.now());
 
+  // The redesign, applied once to existing sites: the stock photo gains its cut-out, and untouched default colours
+  // move to the new default. Anything the owner changed stays as it is.
+  if (!db.prepare("SELECT 1 FROM meta WHERE key = 'ui2'").get()) {
+    const read = (key: string) => JSON.parse((db.prepare("SELECT value FROM sections WHERE key = ?").get(key) as { value: string }).value) as Record<string, unknown>;
+    const write = db.prepare("UPDATE sections SET value = ? WHERE key = ?");
+    const profile = read("profile");
+    if (profile.avatarCutout === undefined && profile.avatar === "/profile.jpg") write.run(JSON.stringify({ ...profile, avatarCutout: "/profile-cutout.webp" }), "profile");
+    const theme = read("theme");
+    if (theme.accentDark === "#6f8bff" && theme.accentLight === "#2447ff") write.run(JSON.stringify(seedContent.theme), "theme");
+    db.run("INSERT INTO meta (key, value) VALUES ('ui2', 1)");
+  }
+
   // Bring rows written by an older version up to date (adds defaults for new fields).
   const update = db.prepare("UPDATE sections SET value = ? WHERE key = ?");
   for (const key of sectionKeys) {

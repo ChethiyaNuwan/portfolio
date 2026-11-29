@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FieldDef } from "../../utils/adminFields";
+import { draftFor, parseTags } from "../../utils/tags";
 
 const props = defineProps<{ def: FieldDef; item?: Record<string, any> }>();
 const { upload } = useAdminApi();
@@ -25,10 +26,15 @@ async function addMany(e: Event) {
 }
 const model = defineModel<unknown>();
 
+// the box keeps its own text: rewriting it from the list on every keystroke would swallow spaces and commas
+const list = () => (Array.isArray(model.value) ? (model.value as string[]) : []);
+const draft = ref("");
+watch(list, (l) => (draft.value = draftFor(draft.value, l)), { immediate: true });
 const tags = computed({
-  get: () => (Array.isArray(model.value) ? (model.value as string[]).join(", ") : ""),
+  get: () => draft.value,
   set: (v: string) => {
-    model.value = v.split(",").map((s) => s.trim()).filter(Boolean);
+    draft.value = v;
+    model.value = parseTags(v);
   },
 });
 const images = computed<string[]>({

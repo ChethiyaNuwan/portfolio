@@ -51,6 +51,11 @@ describe("redesign content model", () => {
 describe("structured experience dates", () => {
   const old = { id: "1", year: "Jan 2023 - Jun 2023", title: "Dev", company: "Acme", labels: [], description: "", link: "", logo: "" };
 
+  test("a role keeps the stack picked for it, and one saved before there was a choice has none", () => {
+    expect(sectionSchemas.experience.parse([old])[0]!.stack).toEqual([]);
+    expect(sectionSchemas.experience.parse([{ ...old, stack: ["4", "7"] }])[0]!.stack).toEqual(["4", "7"]);
+  });
+
   test("an entry saved with only the text is read into dates", () => {
     const [e] = sectionSchemas.experience.parse([old]);
     expect(e).toMatchObject({ startYear: 2023, startMonth: 1, endYear: 2023, endMonth: 6, present: false, showMonth: true });

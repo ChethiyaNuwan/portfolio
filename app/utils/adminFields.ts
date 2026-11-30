@@ -34,6 +34,7 @@ export const sectionConfigs: Record<string, SectionConfig> = {
       { group: "Home page", key: "avatarSize", label: "Image size on desktop", type: "range", min: 50, max: 160 },
       { group: "Home page", key: "avatarSizeMobile", label: "Image size on phones (100 = the whole cropped picture)", type: "range", min: 50, max: 160 },
       { group: "Home page", key: "marqueeSpeed", label: "Scrolling words speed (0 = still)", type: "range", min: 0, max: 500 },
+      { group: "Experience", key: "experienceWidth", label: "Width of the tree on landscape screens", type: "range", min: 50, max: 100 },
       { group: "Projects gallery", key: "gallerySize", label: "Picture size on desktop and tablet", type: "range", min: 50, max: 160 },
       { group: "Projects gallery", key: "gallerySizeMobile", label: "Picture size on phones", type: "range", min: 50, max: 160 },
       { group: "Projects gallery", key: "gallerySpeed", label: "Changing speed on desktop and tablet (0 = only by hand)", type: "range", min: 0, max: 300 },
@@ -54,7 +55,7 @@ export const sectionConfigs: Record<string, SectionConfig> = {
   counters: { label: "Counters", kind: "list", itemLabel: "title", fields: [t("title", "Title"), { key: "value", label: "Value", type: "number" }] },
   experience: {
     label: "Experience", kind: "list", itemLabel: "company",
-    fields: [t("company", "Company"), t("title", "Role"), { key: "startYear", label: "Dates", type: "period" }, { key: "labels", label: "Labels", type: "tags" }, area("description", "Description"), t("link", "Link"), img("logo", "Logo")],
+    fields: [t("company", "Company"), t("title", "Role"), { key: "startYear", label: "Dates", type: "period" }, { key: "labels", label: "Labels", type: "tags" }, area("description", "Description"), t("link", "Link"), img("logo", "Logo"), { key: "stack", label: "Built with (pick from your stack)", type: "stackpick" }],
   },
   stack: { label: "Stack", kind: "list", itemLabel: "title", fields: [t("title", "Title"), area("description", "Description"), img("logo", "Logo"), t("link", "Link")] },
   services: { label: "Services", kind: "list", itemLabel: "title", fields: [t("title", "Title"), area("description", "Description"), img("icon", "Icon"), t("link", "Link"), t("completedWorks", "Completed works (for example 20+; empty = not shown)"), t("experience", "Experience in years (for example 4+; empty = not shown)"), { key: "projects", label: "Projects for this service (pick from your projects)", type: "projectpick" }] },

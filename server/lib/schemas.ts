@@ -62,6 +62,8 @@ export const sectionSchemas = {
         description: long,
         link: url,
         logo: url,
+        /** ids of the stack items used in this role */
+        stack: z.array(id).max(40).default([]),
           }),
         )
         // the readable text is always derived from the dates
@@ -140,6 +142,8 @@ export const sectionSchemas = {
     avatarSize: percent(50, 160),
     avatarSizeMobile: percent(50, 160),
     marqueeSpeed: percent(0, 500),
+    /** how much of the section's width the experience tree takes in landscape */
+    experienceWidth: percent(50, 100),
     gallerySize: percent(50, 160),
     gallerySizeMobile: percent(50, 160),
     gallerySpeed: percent(0, 300),

@@ -69,6 +69,20 @@ function draw() {
       ctx!.fillText(hit ? pick(NOISE) : ch, d.x, y);
     });
   });
+  clearPerson();
+}
+
+// No rain over the person in the home picture, including where the picture fades out: what falls on their shape is
+// rubbed out again.
+function clearPerson() {
+  const img = document.querySelector<HTMLImageElement>(".intro-portrait img");
+  if (!ctx || !canvas.value || !img?.complete || !img.naturalWidth) return;
+  const own = canvas.value.getBoundingClientRect();
+  const box = img.getBoundingClientRect();
+  ctx.globalCompositeOperation = "destination-out";
+  // a few times over, so the soft pixels at the outline are cleared too
+  for (let i = 0; i < 3; i++) ctx.drawImage(img, box.left - own.left, box.top - own.top, box.width, box.height);
+  ctx.globalCompositeOperation = "source-over";
 }
 
 function loop(t: number) {

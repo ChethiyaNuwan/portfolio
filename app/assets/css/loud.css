@@ -5,16 +5,23 @@
   --rain-ink: 20, 26, 36;
   --font-giant: "Anton", "Space Grotesk", sans-serif;
   --ui-radius: 0.5rem;
+  /* a colour for each track of the experience tree; the first follows the accent */
   --lane-1: var(--ui-primary);
-  --lane-2: #6b7280;
-  --lane-3: #9ca3af;
+  --lane-2: #b45309;
+  --lane-3: #7c3aed;
+  --lane-4: #be185d;
+  --lane-5: #1d4ed8;
+  --lane-6: #4d7c0f;
 }
 .dark {
   --rain-ink: 235, 240, 255;
   --ui-bg: #040506;
   --lane-1: var(--ui-primary);
-  --lane-2: #a3adb8;
-  --lane-3: #66707c;
+  --lane-2: #fbbf24;
+  --lane-3: #a78bfa;
+  --lane-4: #f472b6;
+  --lane-5: #60a5fa;
+  --lane-6: #a3e635;
 }
 /* text on accent fills follows the accent chosen in the admin */
 .bg-primary.text-inverted {
@@ -419,10 +426,10 @@
   max-width: none;
   pointer-events: none;
   translate: 0 0;
-  /* The picture runs on below its area, where the scrolling words begin. It has faded out completely by that edge, so
-     no line shows there (most visible on a light page). --cut is how much of it lies below. */
+  /* The picture runs on below its area and behind the scrolling words, whole until it reaches them, and fades out by
+     their lower edge. --cut is how much of it lies below its area. */
   --cut: max(0px, -1 * var(--pb, 0px));
-  --fade: linear-gradient(to top, #0000 var(--cut), rgb(0 0 0 / 0.5) calc(var(--cut) + var(--ph, 90%) * 0.045), #000 calc(var(--cut) + var(--ph, 90%) * 0.13));
+  --fade: linear-gradient(to top, #0000 calc(var(--cut) - 3.8rem), #000 calc(var(--cut) + 0.75rem));
   -webkit-mask: linear-gradient(90deg, #000 80%, #0000 99%), var(--fade);
   mask: linear-gradient(90deg, #000 80%, #0000 99%), var(--fade);
   -webkit-mask-composite: source-in;
@@ -650,6 +657,13 @@
     bottom: 1rem;
     padding: 0;
   }
+  .intro-art {
+    overflow: visible;
+  }
+  /* the page colour rises behind the words, so they stay readable where the picture passes */
+  .intro-marquee {
+    background: linear-gradient(#0000, color-mix(in srgb, var(--ui-bg) 78%, transparent) 40%, var(--ui-bg) 92%);
+  }
   .intro-side {
     left: var(--edge);
     width: min(360px, 25vw);
@@ -750,6 +764,13 @@
     mask: linear-gradient(90deg, #0000, #000 10%, #000 90%, #0000), linear-gradient(#0000, #000 10%, #000 70%, #0000);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
+  }
+}
+
+/* upright screens have the height for a larger job title (kept smaller where there is little of it) */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .intro-role {
+    font-size: clamp(1.75rem, min(9.5vw, 5.2svh), 3.2rem);
   }
 }
 
@@ -1212,24 +1233,32 @@ h2.giant:not(.is-huge) {
 .show-row {
   /* as large as the space allows, leaving room above and below for the previous and next pictures; the admin's size
      scales it */
-  --wide: min(60cqw, calc(60cqh * 1.6 * var(--size, 1)), calc(74cqh * 1.6));
+  --wide: min(62cqw, calc(60cqh * 1.6 * var(--size, 1)), calc(74cqh * 1.6));
+  position: relative; /* for the marks */
   display: grid;
   height: 100%;
-  grid-template-columns: auto var(--wide) minmax(0, 26rem);
+  grid-template-columns: var(--wide) minmax(0, 26rem);
   justify-content: center;
   gap: clamp(1rem, 2vw, 2rem);
 }
-/* mouse screens: keep the marks clear of the section arrow at the edge */
-@media (pointer: fine) {
-  .show {
-    padding-inline: 2.75rem;
-  }
-}
+/* the marks take no room: they hang just left of the pictures, above the section arrow where the two meet */
 .show-marks {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 0.25rem);
+  bottom: 0;
+  z-index: 30;
+  grid-area: 1 / 1;
   display: flex;
   min-height: 0;
   flex-direction: column;
   justify-content: center;
+}
+/* little room beside the pictures: sit under the arrow's chevron, not across it */
+@media (pointer: fine) and (max-width: 1365px) {
+  .show-marks {
+    translate: 0 5.5rem;
+  }
 }
 .show-marks li {
   display: flex;
@@ -1452,6 +1481,27 @@ h2.giant:not(.is-huge) {
 @media (prefers-reduced-motion: reduce) {
   .tree-row {
     clip-path: none;
+  }
+}
+
+/* a card opened in place: over the graph and the other cards, solid */
+.exp-row .exp-card {
+  scrollbar-width: none;
+  transition:
+    height 0.35s cubic-bezier(0.2, 0.8, 0.1, 1),
+    border-color 0.3s,
+    box-shadow 0.3s,
+    background-color 0.3s;
+}
+.exp-row .exp-card.is-open {
+  z-index: 20;
+  border-color: var(--lane);
+  background-color: var(--ui-bg-elevated);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .exp-row .exp-card {
+    transition: none;
   }
 }
 

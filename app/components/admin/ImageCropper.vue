@@ -10,6 +10,7 @@ const SHAPES = [
   { label: "Square", value: 1 },
   { label: "Portrait 4:5", value: 4 / 5 },
   { label: "Wide 16:9", value: 16 / 9 },
+  { label: "Tall 9:16", value: 9 / 16 },
 ];
 const CORNERS: Corner[] = ["nw", "ne", "sw", "se"];
 

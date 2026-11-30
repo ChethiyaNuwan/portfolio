@@ -54,8 +54,18 @@ function level() {
   s.style.height = wide ? `${other.offsetHeight}px` : "";
   if (!r) return;
   r.style.fontSize = "";
-  if (!wide) return;
   const bio = s.querySelector<HTMLElement>(".intro-bio");
+  if (bio) bio.style.paddingLeft = "";
+  if (!wide) return;
+  // the paragraph starts where the title's words do, inside its pill; that changes its height, so the title is fitted twice
+  for (let pass = 0; pass < 2; pass++) {
+    fitRole(s, r, other, bio);
+    const word = r.querySelector("span");
+    if (bio && word) bio.style.paddingLeft = getComputedStyle(word).paddingLeft;
+  }
+}
+
+function fitRole(s: HTMLElement, r: HTMLElement, other: HTMLElement, bio: HTMLElement | null) {
   const target = other.offsetHeight - (bio?.offsetHeight ?? 0) - 16;
   // the largest size at which the title (wrapping between words if it must) fits the height and the width
   let min = 18;

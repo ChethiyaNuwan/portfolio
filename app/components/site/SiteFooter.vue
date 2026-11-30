@@ -81,7 +81,7 @@ function goSection(e: MouseEvent, id: string) {
       <div v-if="sectionMode && mode !== 'page' && activeId !== 'intro'" :key="tickCount" class="tick-line origin-left bg-primary" :style="{ transform: `scaleX(${progress})` }" />
     </div>
 
-    <div class="mx-auto grid h-[var(--footer-h)] max-w-[120rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 sm:px-6 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-3 lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+    <div class="mx-auto grid h-[var(--footer-h)] max-w-[120rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 md:px-6 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-3 lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
       <!-- left: name and social links -->
       <div class="flex items-center gap-2">
         <ThemeToggle class="tap md:hidden" />
@@ -99,7 +99,7 @@ function goSection(e: MouseEvent, id: string) {
               color="neutral"
               variant="ghost"
               size="sm"
-              class="footer-social hidden sm:inline-flex"
+              class="footer-social hidden md:inline-flex"
             />
           </UTooltip>
         </div>
@@ -152,8 +152,8 @@ function goSection(e: MouseEvent, id: string) {
       <!-- right: contact and theme -->
       <div class="flex items-center justify-end gap-1">
         <div class="mr-3"><KeybindingTicker /></div>
-        <UButton data-track="contact_click" data-track-from="footer" :href="touchHref" @click="goTouch" size="sm" class="tap hidden sm:inline-flex"><DecodeText text="Get in touch" /></UButton>
-        <UButton data-track="contact_click" data-track-from="footer" :href="touchHref" icon="i-lucide-send" aria-label="Get in touch" @click="goTouch" size="sm" class="tap sm:hidden" />
+        <UButton data-track="contact_click" data-track-from="footer" :href="touchHref" @click="goTouch" size="sm" class="tap hidden md:inline-flex"><DecodeText text="Get in touch" /></UButton>
+        <UButton data-track="contact_click" data-track-from="footer" :href="touchHref" icon="i-lucide-send" aria-label="Get in touch" @click="goTouch" size="sm" class="tap md:hidden" />
         <ThemeToggle class="tap max-md:hidden" />
       </div>
     </div>

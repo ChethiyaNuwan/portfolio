@@ -322,7 +322,8 @@ function connector(it: (typeof layout.value.items)[number]) {
             <div v-if="byId[it.id]!.labels.length" class="flex flex-wrap gap-2">
               <UBadge v-for="l in byId[it.id]!.labels" :key="l" :label="l" color="neutral" variant="outline" />
             </div>
-            <p class="min-h-0 text-sm leading-relaxed text-muted lg:line-clamp-4">{{ byId[it.id]!.description }}</p>
+            <p class="min-h-0 text-sm leading-relaxed text-muted" :class="byId[it.id]!.stack?.length ? 'lg:line-clamp-2' : 'lg:line-clamp-4'">{{ byId[it.id]!.description }}</p>
+            <StackChips v-if="byId[it.id]!.stack?.length" :ids="byId[it.id]!.stack" class="lg:h-7 lg:shrink-0 lg:overflow-hidden" />
           </div>
         </div>
       </li>

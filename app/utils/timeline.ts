@@ -45,6 +45,9 @@ export function durationLabel(p: Period): string {
   return r ? `${years} ${r} ${r === 1 ? "mo" : "mos"}` : years;
 }
 
+/** as many as the --lane-N colours in the CSS */
+const LANE_COLOURS = 6;
+
 export interface LayoutOptions {
   pxPerMonth: number;
   cardHeight: number;
@@ -58,7 +61,7 @@ export interface TreeItem {
   id: string;
   period: Period;
   side: "left" | "right";
-  /** colour lane, 0..2 */
+  /** colour of the track, counted from 0 */
   lane: number;
   yTop: number;
   yBottom: number;
@@ -103,7 +106,7 @@ export function layoutTree(entries: { id: string; period: Period | null }[], now
     let yBottom = o.padTop + (topMonth - e.period.start + 1) * o.pxPerMonth;
     if (yBottom - yTop < o.minBranch) yBottom = yTop + o.minBranch;
     const desired = Math.max(o.padTop, (yTop + yBottom) / 2 - o.cardHeight / 2);
-    return { id: e.id, period: e.period, side: i % 2 === 0 ? "right" : "left", lane: i % 3, yTop, yBottom, cardTop: desired, present: e.period.present };
+    return { id: e.id, period: e.period, side: i % 2 === 0 ? "right" : "left", lane: i % LANE_COLOURS, yTop, yBottom, cardTop: desired, present: e.period.present };
   });
 
   // Cards on the same side are pushed down until they no longer overlap.
@@ -137,7 +140,7 @@ export interface RowItem {
   id: string;
   period: Period;
   side: "top" | "bottom";
-  /** colour lane, 0..2 */
+  /** colour of the track, counted from 0 */
   lane: number;
   xStart: number;
   xEnd: number;
@@ -169,7 +172,7 @@ export function layoutRow(entries: { id: string; period: Period | null }[], now:
     const xEnd = Math.min(o.width - o.padX, Math.max(at(e.period.end + 1), xStart + o.minBranch));
     xStart = Math.min(xStart, xEnd - o.minBranch);
     const cardLeft = Math.min(o.width - cardWidth, Math.max(0, (xStart + xEnd - cardWidth) / 2));
-    return { id: e.id, period: e.period, side: i % 2 === 0 ? "top" : "bottom", lane: i % 3, xStart, xEnd, cardLeft, present: e.period.present };
+    return { id: e.id, period: e.period, side: i % 2 === 0 ? "top" : "bottom", lane: i % LANE_COLOURS, xStart, xEnd, cardLeft, present: e.period.present };
   });
 
   // Cards on a side are pushed apart, rightwards first, then back inside the right edge.

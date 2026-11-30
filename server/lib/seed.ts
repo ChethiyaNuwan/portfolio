@@ -53,7 +53,8 @@ export const seedContent: Content = {
       ],
       "description": "I am employed as a fullstack engineer, developing and maintaining both frontend and backend components of the Invadraw investment planning platform. My responsibilities include designing user interfaces, implementing server-side logic, and ensuring seamless integration between various system components. I work closely with cross-functional teams to deliver high-quality software solutions that meet user needs and business objectives.",
       "link": "invadraw.com",
-      "logo": "/invadraw.svg"
+      "logo": "/invadraw.svg",
+      "stack": []
     },
     {
       "id": "2",
@@ -73,7 +74,8 @@ export const seedContent: Content = {
       ],
       "description": "I contribute as a lead developer in architecting and developing multiple projects, consistently delivering scalable, efficient, and user-friendly applications tailored to client needs. My role involved overseeing end-to-end development processes, including requirements gathering, system design and development, infrastructure management, and deployment to production environments. By following Agile methodologies and leveraging expertise in SQL and NoSQL databases, I provided robust and maintainable solutions that effectively addressed complex technical challenges and delivered significant business value.",
       "link": "/services#showcase",
-      "logo": "/freelancer.png"
+      "logo": "/freelancer.png",
+      "stack": []
     },
     {
       "id": "3",
@@ -91,7 +93,8 @@ export const seedContent: Content = {
       ],
       "description": "Developed two key projects from ground up as part of the Market Data Backend team: (1) MarketData Update Checker – an internal testing tool using React, Redux, and WebSocket to visualize DirectFN's market data streams; and (2) MBE API Portal – a role-based API documentation platform built with Docusaurus and React, featuring a Bun.js backend with Prisma ORM and PostgreSQL, session management via cookies, and Dockerized deployment.",
       "link": "directfn.lk",
-      "logo": "/dfn-logo.jpg"
+      "logo": "/dfn-logo.jpg",
+      "stack": []
     }
   ],
   "stack": [
@@ -345,6 +348,7 @@ export const seedContent: Content = {
     "avatarSize": 100,
     "avatarSizeMobile": 100,
     "marqueeSpeed": 100,
+    "experienceWidth": 100,
     "gallerySize": 100,
     "gallerySizeMobile": 100,
     "gallerySpeed": 100,

@@ -136,7 +136,7 @@ onBeforeUnmount(() => clearInterval(poll));
 </script>
 
 <template>
-  <div ref="rootEl" class="exp-row relative w-full" :style="{ height: `${height}px` }">
+  <div ref="rootEl" class="exp-row relative w-full" :class="openId && 'has-open'" :style="{ height: `${height}px` }">
     <template v-if="width">
       <svg ref="svg" :class="{ 'is-drawn': seen }" class="tree-row pointer-events-none absolute left-0 overflow-visible" :style="{ top: `${cardHeight}px` }" :width="width" :height="GRAPH" :viewBox="`0 0 ${width} ${GRAPH}`" aria-hidden="true">
         <line x1="0" :y1="C" :x2="width" :y2="C" stroke="var(--ui-border-accented)" stroke-width="2" />

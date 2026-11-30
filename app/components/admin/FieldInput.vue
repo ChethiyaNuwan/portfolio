@@ -64,7 +64,7 @@ const asNumber = computed({
       <span class="inline-block h-8 w-24 rounded" :style="{ backgroundColor: asString }" aria-hidden="true" />
     </div>
   </div>
-  <PeriodField v-else-if="props.def.type === 'period' && props.item" :item="props.item as never" />
+  <PeriodField v-else-if="props.def.type === 'period' && props.item" :item="props.item as never" :optional="props.item.period !== undefined" />
   <div v-else-if="props.def.type === 'projectpick'" class="flex flex-col gap-1">
     <span class="text-sm text-muted">{{ props.def.label }}</span>
     <ItemPicker section="projects" :model-value="(Array.isArray(model) ? model : []) as string[]" @update:model-value="model = $event" />
@@ -91,8 +91,7 @@ const asNumber = computed({
   <div v-else-if="props.def.type === 'range'" class="flex flex-col gap-1">
     <span class="text-sm text-muted">{{ props.def.label }}</span>
     <div class="flex items-center gap-3">
-      <input v-model="asNumber" type="range" :min="props.def.min" :max="props.def.max" step="5" class="min-w-0 flex-1 cursor-pointer accent-[var(--ui-primary)]" :aria-label="props.def.label" />
-      <input v-model="asNumber" type="number" :min="props.def.min" :max="props.def.max" class="admin-input w-24" :aria-label="`${props.def.label}, percent`" />
+      <input v-model="asNumber" type="number" :min="props.def.min" :max="props.def.max" class="admin-input w-28!" :aria-label="`${props.def.label}, percent`" />
       <span class="text-sm text-muted">%</span>
       <button type="button" class="admin-btn" :disabled="asNumber === 100" @click="asNumber = 100">Reset</button>
     </div>

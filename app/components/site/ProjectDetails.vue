@@ -2,7 +2,7 @@
 // The popup with everything about one project: its images, stack and live link.
 import type { PublicContent } from "../../../server/lib/schemas";
 
-const props = defineProps<{ project: PublicContent["projects"][number] | null; /** open on this picture instead of the cover */ image?: string }>();
+const props = defineProps<{ project: PublicContent["projects"][number] | null; /** open on this picture instead of the cover */ image?: string; /** no animation of its own: the opener animates it */ instant?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const externalUrl = (link: string) => (/^https?:\/\//.test(link) ? link : `https://${link}`);
 
@@ -27,10 +27,10 @@ watch(
 </script>
 
 <template>
-  <UModal v-model:open="isOpen" :title="current?.title ?? 'Project'" :description="current ? `${current.type} · ${current.pages} pages` : ''" :ui="{ content: 'max-w-3xl' }">
+  <UModal v-model:open="isOpen" :transition="!instant" :title="current?.title ?? 'Project'" :description="current ? `${current.type} · ${current.pages} pages` : ''" :ui="{ content: 'max-w-3xl' }">
     <template #body>
       <div v-if="current" class="flex flex-col gap-5">
-        <img :src="shown" :alt="`Screenshot of ${current.title}`" class="w-full border border-default object-cover object-top" />
+        <img data-project-shot :src="shown" :alt="`Screenshot of ${current.title}`" class="w-full border border-default object-cover object-top" />
         <div v-if="current.gallery.length" class="flex flex-wrap gap-2">
           <button
             v-for="img in [current.image, ...current.gallery]"

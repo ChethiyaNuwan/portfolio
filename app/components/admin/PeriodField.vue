@@ -8,29 +8,36 @@ interface Period {
   endMonth: number;
   present: boolean;
   showMonth: boolean;
+  /** education only: the text shown on the site */
+  period?: string;
 }
-const props = defineProps<{ item: Period }>();
+// `optional`: studies rather than a job, where leaving the dates out is allowed (year 0)
+const props = defineProps<{ item: Period; optional?: boolean }>();
 // the parent owns the entry; its fields are edited in place
 const item = toRef(props, "item");
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const thisYear = new Date().getFullYear();
 const years = computed(() => {
-  const lo = Math.min(1990, item.value.startYear, item.value.endYear);
+  const lo = Math.min(1990, ...[item.value.startYear, item.value.endYear].filter(Boolean));
   return Array.from({ length: thisYear + 1 - lo + 1 }, (_, i) => thisYear + 1 - i);
 });
 
 const set = <K extends keyof Period>(k: K, v: Period[K]) => {
   item.value[k] = v;
+  if (k !== "startYear" || !props.optional) return;
+  if (!v) item.value.period = ""; // the dates were taken out: so is their text
+  else if (!item.value.endYear) item.value.endYear = v as number;
 };
 const num = (e: Event) => Number((e.target as HTMLSelectElement).value);
 
 const text = computed(() => {
   const p = item.value;
+  if (!p.startYear) return p.period || "nothing";
   const side = (y: number, m: number) => (p.showMonth && m ? `${MONTHS[m - 1]} ${y}` : String(y));
   return p.present ? `${side(p.startYear, p.startMonth)} - Present` : `${side(p.startYear, p.startMonth)} - ${side(p.endYear, p.endMonth)}`;
 });
-const backwards = computed(() => !item.value.present && (item.value.endYear * 12 + item.value.endMonth < item.value.startYear * 12 + item.value.startMonth));
+const backwards = computed(() => !!item.value.startYear && !item.value.present && (item.value.endYear * 12 + item.value.endMonth < item.value.startYear * 12 + item.value.startMonth));
 </script>
 
 <template>
@@ -39,8 +46,9 @@ const backwards = computed(() => !item.value.present && (item.value.endYear * 12
     <div class="grid gap-3 sm:grid-cols-2">
       <div class="flex flex-col gap-1">
         <span class="text-sm text-muted">From</span>
-        <div class="flex gap-2">
+        <div class="grid gap-2" :class="item.showMonth && 'grid-cols-2'">
           <select class="admin-input" :value="item.startYear" aria-label="Start year" @change="set('startYear', num($event))">
+            <option v-if="props.optional" :value="0">Year</option>
             <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
           </select>
           <select v-if="item.showMonth" class="admin-input" :value="item.startMonth" aria-label="Start month" @change="set('startMonth', num($event))">
@@ -51,23 +59,26 @@ const backwards = computed(() => !item.value.present && (item.value.endYear * 12
       </div>
       <div class="flex flex-col gap-1">
         <span class="text-sm text-muted">To</span>
-        <p v-if="item.present" class="admin-input flex items-center text-muted">Present</p>
-        <div v-else class="flex gap-2">
-          <select class="admin-input" :value="item.endYear" aria-label="End year" @change="set('endYear', num($event))">
-            <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
-          </select>
-          <select v-if="item.showMonth" class="admin-input" :value="item.endMonth" aria-label="End month" @change="set('endMonth', num($event))">
-            <option :value="0">Month</option>
-            <option v-for="(m, i) in MONTHS" :key="m" :value="i + 1">{{ m }}</option>
-          </select>
+        <!-- the same columns either way, so "Present" is the size of one picker -->
+        <div class="grid gap-2" :class="item.showMonth && 'grid-cols-2'">
+          <p v-if="item.present" class="admin-input flex items-center text-muted">Present</p>
+          <template v-else>
+            <select class="admin-input" :value="item.endYear" aria-label="End year" @change="set('endYear', num($event))">
+              <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
+            </select>
+            <select v-if="item.showMonth" class="admin-input" :value="item.endMonth" aria-label="End month" @change="set('endMonth', num($event))">
+              <option :value="0">Month</option>
+              <option v-for="(m, i) in MONTHS" :key="m" :value="i + 1">{{ m }}</option>
+            </select>
+          </template>
         </div>
       </div>
     </div>
     <div class="flex flex-wrap gap-x-6 gap-y-2">
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" :checked="item.present" @change="set('present', ($event.target as HTMLInputElement).checked)" /> Still working here (present)</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" :checked="item.present" @change="set('present', ($event.target as HTMLInputElement).checked)" /> {{ props.optional ? "Still studying here (present)" : "Still working here (present)" }}</label>
       <label class="flex items-center gap-2 text-sm"><input type="checkbox" :checked="item.showMonth" @change="set('showMonth', ($event.target as HTMLInputElement).checked)" /> Show months</label>
     </div>
-    <p class="text-sm text-muted">Shown as <strong class="text-toned">{{ text }}</strong>. The git tree on the site follows these dates{{ item.showMonth ? " to the month" : ", by whole years" }}.</p>
+    <p class="text-sm text-muted">Shown as <strong class="text-toned">{{ text }}</strong>.<template v-if="!props.optional"> The git tree on the site follows these dates{{ item.showMonth ? " to the month" : ", by whole years" }}.</template><template v-else-if="!item.startYear && item.period"> This was typed by hand: picking a year replaces it.</template></p>
     <p v-if="backwards" class="text-sm text-red-400">The end date is before the start date.</p>
   </fieldset>
 </template>

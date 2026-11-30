@@ -35,6 +35,16 @@ function readSide(text: string): { year: number; month: number } | null {
   return { year: Number(m[2]), month: idx >= 0 ? idx + 1 : 0 };
 }
 
+/** Whether every part of the text is a date (or "present"), so reading it into fields loses nothing. */
+export function isPeriodText(text: string): boolean {
+  const parts = text.split(/\s*(?:[-–—]|\bto\b)\s*/i).filter(Boolean);
+  const dated = (s: string) => {
+    const side = readSide(s);
+    return !!side && side.year >= 1950 && side.year <= 2100;
+  };
+  return parts.length >= 1 && parts.length <= 2 && dated(parts[0]!) && (parts.length === 1 || PRESENT_RE.test(parts[1]!) || dated(parts[1]!));
+}
+
 /** Reads the text of an older entry ("Jan 2023 - Jun 2023") into structured fields. */
 export function parsePeriodText(text: string, now = new Date()): PeriodFields {
   const parts = text.split(/\s*(?:[-–—]|\bto\b)\s*/i).filter(Boolean);

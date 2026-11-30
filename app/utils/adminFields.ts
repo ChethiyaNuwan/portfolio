@@ -65,7 +65,7 @@ export const sectionConfigs: Record<string, SectionConfig> = {
   },
   education: {
     label: "Education", kind: "list", itemLabel: "school",
-    fields: [t("school", "School"), t("degree", "Degree / qualification"), t("period", "Period"), area("details", "Details (one point per line)")],
+    fields: [t("school", "School"), t("degree", "Degree / qualification"), { key: "startYear", label: "Dates", type: "period" }, area("details", "Details (one point per line)")],
   },
   faq: { label: "FAQ", kind: "list", itemLabel: "question", fields: [t("question", "Question"), area("answer", "Answer")] },
   socials: {
@@ -90,6 +90,8 @@ export function blankItem(section: string): Record<string, unknown> {
     const y = new Date().getFullYear();
     Object.assign(item, { startYear: y, startMonth: 0, endYear: y, endMonth: 0, present: true, showMonth: false });
   }
+  // education may have no dates at all, so none are filled in
+  if (section === "education") Object.assign(item, { period: "", startYear: 0, startMonth: 0, endYear: 0, endMonth: 0, present: false, showMonth: false });
   for (const f of sectionConfigs[section]!.fields) {
     if (f.type === "period") continue;
     item[f.key] = f.type === "number" ? 0 : f.type === "tags" || f.type === "imagelist" || f.type === "stackpick" || f.type === "projectpick" ? [] : f.type === "select" ? f.options![0] : "";

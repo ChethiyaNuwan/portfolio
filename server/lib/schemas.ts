@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { formatPeriod, parsePeriodText } from "./period";
+import { formatPeriod, parsePeriodText, isPeriodText } from "./period";
 
 const short = z.string().trim().max(200);
 const long = z.string().trim().max(4000);
@@ -108,7 +108,34 @@ export const sectionSchemas = {
     )
     .max(100),
   education: z
-    .array(z.object({ id, school: short, degree: short, period: short, details: long.default("") }))
+    .array(
+      z
+        .preprocess(
+          // entries saved before dates were structured only have the text: read the dates out of it. Text that is not
+          // a date is left as written, with no dates picked
+          (raw) => {
+            const e = raw as Record<string, unknown>;
+            if (!e || typeof e !== "object" || e.startYear !== undefined) return raw;
+            const text = typeof e.period === "string" ? e.period : "";
+            return { ...e, ...(isPeriodText(text) ? parsePeriodText(text) : { startYear: 0 }) };
+          },
+          z.object({
+            id,
+            school: short,
+            degree: short,
+            period: short.default(""),
+            /** 0 = no dates picked */
+            startYear: z.union([z.literal(0), z.number().int().min(1950).max(2100)]),
+            startMonth: z.number().int().min(0).max(12).default(0),
+            endYear: z.union([z.literal(0), z.number().int().min(1950).max(2100)]).default(0),
+            endMonth: z.number().int().min(0).max(12).default(0),
+            present: z.boolean().default(false),
+            showMonth: z.boolean().default(false),
+            details: long.default(""),
+          }),
+        )
+        .transform((e) => (e.startYear ? { ...e, period: formatPeriod({ ...e, endYear: e.endYear || e.startYear }) } : e)),
+    )
     .max(30),
   faq: z.array(z.object({ id, question: short, answer: long })).max(100),
   socials: z

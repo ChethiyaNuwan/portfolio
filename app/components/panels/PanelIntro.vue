@@ -51,7 +51,9 @@ function level() {
   const other = right.value;
   if (!s || !other) return;
   const wide = window.matchMedia(WIDE).matches;
-  s.style.height = wide ? `${other.offsetHeight}px` : "";
+  // the size set in the admin (Appearance); a title larger than fits makes the column grow upwards
+  const scale = content.value.theme.roleSize / 100;
+  s.style.height = wide && scale <= 1 ? `${other.offsetHeight}px` : "";
   if (!r) return;
   r.style.fontSize = "";
   if (!wide) return;
@@ -66,7 +68,7 @@ function level() {
     if (r.offsetHeight <= target && r.scrollWidth <= r.clientWidth + 1) min = size;
     else max = size;
   }
-  r.style.fontSize = `${min}px`;
+  r.style.fontSize = `${min * scale}px`;
 }
 
 function onMeasured(m: { anchor: Anchor; aspect: number }) {
@@ -101,6 +103,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => clearTimeout(stepTimer));
 
+watch(() => content.value.theme.roleSize, () => nextTick(level));
 watch(() => [content.value.theme.avatarSize, content.value.theme.avatarSizeMobile, content.value.theme.greeting], () => nextTick(fitArt));
 
 let ro: ResizeObserver | undefined;
@@ -120,7 +123,7 @@ onBeforeUnmount(() => ro?.disconnect());
 
 <template>
   <StagePanel id="intro" :label="label" fit>
-    <div class="intro">
+    <div class="intro" :style="{ '--role-scale': content.theme.roleSize / 100 }">
       <div ref="body" class="intro-body">
         <div ref="art" class="intro-art" :style="vars">
           <IntroName :name="profile.name" :greeting="content.theme.greeting" :speed="content.theme.typingSpeed" @typed="onTyped" />

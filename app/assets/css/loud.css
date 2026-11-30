@@ -449,7 +449,7 @@
   width: max-content;
   max-width: 100%;
   font-family: var(--font-giant);
-  font-size: 1.75rem;
+  font-size: calc(1.75rem * var(--role-scale, 1)); /* the scale is set in the admin (Appearance) */
   line-height: 1.05;
   text-transform: uppercase;
   color: var(--ui-text-highlighted);
@@ -461,7 +461,7 @@
 .intro-role > span {
   display: block;
   width: fit-content;
-  max-width: 100%;
+  max-width: none; /* a title made larger than its column (admin) takes its pill with it */
   padding: 0.04em 0.34em;
   border-radius: 999px;
   background: linear-gradient(var(--ui-primary), var(--ui-primary)) 0 0 / 0% 100% no-repeat;
@@ -687,8 +687,18 @@
       background-size 0.3s cubic-bezier(0.7, 0, 0.2, 1),
       color 0.2s;
   }
+  .intro-role > .intro-role-pill {
+    transition:
+      padding 0.3s cubic-bezier(0.7, 0, 0.2, 1),
+      background-size 0.3s cubic-bezier(0.7, 0, 0.2, 1),
+      color 0.2s;
+  }
   .intro-role:hover > .intro-role-lead {
     padding-left: 0.34em;
+  }
+  /* and the second word, losing its pill, steps out to where the first one stood */
+  .intro-role:hover > .intro-role-lead + .intro-role-pill {
+    padding-left: 0;
   }
   .intro-bio {
     font-size: 1rem;
@@ -782,7 +792,7 @@
 /* upright screens have the height for a larger job title (kept smaller where there is little of it) */
 @media (orientation: portrait) and (max-width: 1100px) {
   .intro-role {
-    font-size: clamp(1.75rem, min(9.5vw, 5.2svh), 3.2rem);
+    font-size: calc(clamp(1.75rem, min(9.5vw, 5.2svh), 3.2rem) * var(--role-scale, 1));
   }
 }
 
@@ -960,7 +970,6 @@ h2.giant:not(.is-huge) {
 }
 .contact-fit .contact-main {
   min-width: 0;
-  gap: clamp(0.5rem, 2.5svh, 2rem);
 }
 .contact-fit .giant.is-huge {
   font-size: clamp(3rem, min(13vw, 15svh), 13rem);
@@ -991,8 +1000,8 @@ h2.giant:not(.is-huge) {
   .contact-fit .contact-social > span:not(.iconify) {
     display: none;
   }
-  .contact-fit .contact-address {
-    gap: 0.25rem;
+  .contact-fit .contact-main {
+    --contact-gap: 0.5rem;
   }
   .contact-fit .contact-detail {
     font-size: 1.25rem;
@@ -1054,8 +1063,9 @@ h2.giant:not(.is-huge) {
    The same two shadows at rest and pointed at (the logo's hairline edge, then the accent layer), so only the accent
    layer fades and slides in. Otherwise the hairline itself would turn from white or black into the accent. */
 .stack-pin .pin-logo {
+  will-change: transform, filter; /* its own layer, so the shadow slides without stutter */
   filter: drop-shadow(0 0 0.6px color-mix(in srgb, var(--ui-text-highlighted) 70%, transparent)) drop-shadow(0 0 0 color-mix(in srgb, var(--ui-primary) 0%, transparent));
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.1, 1), filter 0.3s;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.1, 1), filter 0.55s cubic-bezier(0.2, 0.8, 0.1, 1);
 }
 .stack-pin:hover .pin-logo,
 .stack-pin.is-peek .pin-logo,
@@ -1073,13 +1083,21 @@ h2.giant:not(.is-huge) {
   color: var(--on-accent);
 }
 /* the address stays on one line: its size follows the room there is and how long it is */
+/* the lines of the address are one gap apart; the links, and the heading, are two */
+.contact-main,
+.contact-fit .contact-main {
+  gap: calc(var(--contact-gap) * 2);
+}
+.contact-main {
+  --contact-gap: clamp(0.75rem, 2svh, 1.25rem);
+}
 .contact-address {
   container-type: inline-size;
   /* one gap between the email, the number and the place; the three lines share a line height so it looks even */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: var(--contact-gap);
 }
 .contact-mail {
   font-size: min(2.75rem, calc(150cqi / var(--chars)));
@@ -1096,7 +1114,10 @@ h2.giant:not(.is-huge) {
   text-underline-offset: 0.25em;
 }
 .contact-social {
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.1, 1), background-color 0.2s, color 0.2s;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.1, 1),
+    background-color 0.35s ease,
+    color 0.35s ease;
 }
 .contact-social:hover,
 .contact-social:focus-visible {
@@ -1748,14 +1769,15 @@ h2.giant:not(.is-huge) {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.svc-head-button {
+.svc-head-button,
+.svc-head-chevron {
   display: none;
 }
 .svc-body,
 .svc-body > div {
   display: contents;
 }
-/* phones: no list. Every card is shown in full, one under another, the chosen one first. */
+/* phones: no list. The cards are stacked, each showing its name; the open one unfolds. */
 @media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
   .svc-names {
     display: none;
@@ -1764,26 +1786,45 @@ h2.giant:not(.is-huge) {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 0.9rem;
   }
   .svc-detail,
   .svc-detail.is-on {
     position: relative;
     justify-content: flex-start;
     gap: 0;
-    padding: 0.9rem 1rem 1rem;
+    padding: 0.9rem 1rem 1.9rem;
     border-color: var(--ui-border-accented);
     background: var(--ui-bg-muted);
+    box-shadow: 0 -10px 22px -16px rgb(0 0 0 / 0.55);
     visibility: visible;
     opacity: 1;
     translate: none;
+    /* waiting in the stack: set back a little */
+    scale: 0.93;
     transition:
-      border-color 0.3s,
-      box-shadow 0.3s;
+      scale 0.45s cubic-bezier(0.2, 1.2, 0.3, 1),
+      box-shadow 0.45s ease,
+      border-color 0.35s ease;
   }
+  /* each card lies over the foot of the one before */
+  .svc-detail + .svc-detail {
+    margin-top: -1.25rem;
+  }
+  /* the one being viewed comes forward out of the stack, over its neighbours on both sides */
   .svc-detail.is-on {
+    scale: 1;
     border-color: var(--ui-primary);
-    box-shadow: 0 18px 32px -20px rgb(0 0 0 / 0.65);
+    box-shadow:
+      0 -14px 28px -14px rgb(0 0 0 / 0.65),
+      0 24px 36px -16px rgb(0 0 0 / 0.65);
+  }
+  /* the card after it still tucks under, so give the front one its full foot */
+  .svc-detail.is-on:not(:last-child) {
+    padding-bottom: 1.25rem;
+    margin-bottom: 0.4rem;
+  }
+  .svc-detail:last-child {
+    padding-bottom: 1rem;
   }
   .svc-head {
     display: flex;
@@ -1823,21 +1864,64 @@ h2.giant:not(.is-huge) {
     text-transform: uppercase;
     color: var(--ui-text-highlighted);
   }
-  .svc-body,
-  .svc-body > div {
-    display: flex;
-    flex-direction: column;
+  .svc-head-chevron {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    color: var(--ui-text-muted);
+    transition: rotate 0.35s;
+  }
+  .svc-detail.is-on .svc-head-chevron {
+    rotate: 180deg;
+  }
+  .svc-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.25s ease,
+      visibility 0s 0.45s;
+  }
+  .svc-detail.is-on .svc-body {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+    transition:
+      grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.35s ease,
+      visibility 0s;
   }
   .svc-body > div {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
     gap: 0.9rem;
+    overflow: hidden;
   }
   .svc-body > div > :first-child {
     padding-top: 0.75rem;
   }
 }
+/* all cards unfolded (admin: Appearance); the stack stays, and the chosen one still comes forward */
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
+  .svc.is-expanded .svc-body {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+    transition: none;
+  }
+  .svc.is-expanded .svc-head-chevron {
+    display: none;
+  }
+}
 @media (max-width: 767px) and (prefers-reduced-motion: reduce), (orientation: portrait) and (max-width: 1100px) and (prefers-reduced-motion: reduce) {
   .svc-detail,
-  .svc-detail.is-on {
+  .svc-detail.is-on,
+  .svc-body,
+  .svc-detail.is-on .svc-body {
     transition: none;
   }
 }

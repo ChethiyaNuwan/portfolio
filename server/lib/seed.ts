@@ -345,6 +345,8 @@ export const seedContent: Content = {
     "accentLight": "#0f766e",
     "greeting": "Hi I’m",
     "typingSpeed": 100,
+    "servicesExpanded": true,
+    "roleSize": 100,
     "avatarSize": 100,
     "avatarSizeMobile": 100,
     "marqueeSpeed": 100,

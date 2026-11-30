@@ -21,6 +21,11 @@ const shownPicture = computed(() => pictures.value[picture.value] ?? "");
 
 const openId = ref<string | null>(null);
 const opened = computed(() => projects.value.find((p) => p.id === openId.value) ?? null);
+// the picture in the middle grows into the popup, and goes back when it closes
+const { morphs, moving, open: grow, close: shrink } = useProjectMorph();
+const middle = () => root.value?.querySelector<HTMLElement>(".show-card.is-current img") ?? null;
+const openProject = () => grow(middle(), () => (openId.value = project.value?.id ?? null));
+const closeProject = () => shrink(() => (openId.value = null));
 
 const TURN_MS = 3500;
 const root = ref<HTMLElement>();
@@ -32,7 +37,7 @@ function restart() {
   clearInterval(timer);
   const speed = content.value.theme.gallerySpeed; // 0: only by hand
   if (speed) timer = setInterval(() => {
-    if (!visible || held.value || openId.value) return;
+    if (!visible || held.value || openId.value || moving.value) return;
     if (picture.value + 1 < pictures.value.length) picture.value++;
     else at.value++;
   }, (TURN_MS * 100) / speed);
@@ -46,7 +51,7 @@ function move(by: number) {
 const shown = computed(() => cards.value.find((c) => c.place === "current")?.slide.project ?? 0);
 const goTo = (i: number) => move(i - shown.value);
 function onCard(place: "prev" | "current" | "next") {
-  if (place === "current") openId.value = project.value?.id ?? null;
+  if (place === "current") openProject();
   else move(place === "next" ? 1 : -1);
 }
 
@@ -99,12 +104,12 @@ onBeforeUnmount(() => {
             <StackChips v-if="project.stack?.length" :ids="project.stack" size="md" />
             <div class="flex flex-wrap gap-2">
               <UButton :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" label="Visit" />
-              <UButton color="neutral" variant="outline" label="Details" @click="openId = project.id" />
+              <UButton color="neutral" variant="outline" label="Details" @click="openProject" />
             </div>
           </div>
         </Transition>
       </div>
     </div>
-    <ProjectDetails :project="opened" :image="shownPicture" @close="openId = null" />
+    <ProjectDetails :project="opened" :image="shownPicture" :instant="morphs" @close="closeProject" />
   </div>
 </template>

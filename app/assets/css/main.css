@@ -724,7 +724,13 @@ select.admin-input {
 
 /* ---------- Footer social buttons: lift, and cast the same layered shadow as the large words, on hover or focus ---------- */
 .footer-social {
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.1, 1), color 0.25s ease, filter 0.3s ease;
+  will-change: transform, filter;
+  /* the same two shadows at rest as pointed at, only unseen, so that they slide out instead of appearing */
+  filter: drop-shadow(0 0 0 color-mix(in srgb, var(--ui-primary) 0%, transparent)) drop-shadow(0 0 0 color-mix(in srgb, var(--ui-primary) 0%, transparent));
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.8, 0.1, 1),
+    filter 0.55s cubic-bezier(0.2, 0.8, 0.1, 1),
+    color 0.35s ease;
 }
 /* a filter, not a text shadow: the icon is a picture. It sits on the button, as the icon's own shape would cut it off */
 .footer-social:hover,

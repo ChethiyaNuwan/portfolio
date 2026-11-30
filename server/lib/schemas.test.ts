@@ -103,3 +103,11 @@ describe("sections", () => {
     expect(sectionSchemas.sections.safeParse(hidden).success).toBe(false);
   });
 });
+
+describe("job title size", () => {
+  test("starts at normal for a theme saved without it, and stays in range", () => {
+    const { roleSize: _r, ...old } = seedContent.theme;
+    expect(sectionSchemas.theme.parse(old).roleSize).toBe(100);
+    expect(sectionSchemas.theme.safeParse({ ...old, roleSize: 400 }).success).toBe(false);
+  });
+});

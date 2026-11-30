@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // The project pictures on a wheel that turns up and down in depth. It keeps turning by itself (held only while dragged, while a
 // project is open, or while a picture has keyboard focus); scrolling or dragging up and down spins it (sideways still changes section), and a picture opens its project.
-import { canMorph, morph, until } from "~/utils/morph";
 import { drumColumns, turnTo, wallImages } from "~/utils/wall";
 
 const content = await useContent();
@@ -25,7 +24,7 @@ function frame(t: number) {
   raf = requestAnimationFrame(frame);
   const seconds = Math.min(0.05, (t - last) / 1000);
   last = t;
-  if (!visible || dragging.value || picked.value || moving) return;
+  if (!visible || dragging.value || picked.value || moving.value) return;
   if (Math.abs(speed) > 0.02) {
     spin.value += speed;
     speed *= 0.93;
@@ -66,42 +65,17 @@ function onWheel(e: WheelEvent) {
   spin.value -= e.deltaY * 0.12;
 }
 const onLeave = () => (resting = false);
-// A picture grows into the popup, and goes back to its place on the wheel when the popup closes (browsers without
-// view transitions open and close it the ordinary way).
-const morphs = ref(false);
-onMounted(() => (morphs.value = canMorph()));
-let source: HTMLImageElement | null = null; // the picture the popup came from
-let moving = false; // the wheel holds still while a picture travels
-const shot = () => document.querySelector<HTMLImageElement>("[data-project-shot]");
-async function travel(from: HTMLElement | null, change: () => Promise<HTMLElement | null>) {
-  moving = true;
-  speed = 0;
-  await morph(from, change);
-  moving = false;
-}
+// a picture grows into the popup, and goes back to its place on the wheel when the popup closes
+const { morphs, moving, open: grow, close: shrink } = useProjectMorph();
 // the click that ends a drag opens nothing (a click from the keyboard, with no pointer presses, always opens)
 function open(e: MouseEvent, p: { project: string; src: string }) {
   const wasDrag = dragged && e.detail !== 0;
   dragged = false;
-  if (wasDrag || moving) return;
-  source = (e.currentTarget as HTMLElement).querySelector("img");
-  const show = () => (picked.value = { project: p.project, src: p.src });
-  if (!morphs.value) return void show();
-  travel(source, async () => {
-    show();
-    const img = await until(shot);
-    await img?.decode().catch(() => {}); // its height is known only once it has loaded
-    return img;
-  });
+  if (wasDrag) return;
+  speed = 0;
+  grow((e.currentTarget as HTMLElement).querySelector("img"), () => (picked.value = { project: p.project, src: p.src }));
 }
-function close() {
-  if (!morphs.value) return void (picked.value = null);
-  travel(shot(), async () => {
-    picked.value = null;
-    await until(() => (shot() ? null : true));
-    return source;
-  });
-}
+const close = () => shrink(() => (picked.value = null));
 // keyboard: the focused picture comes to the front; up and down arrows move the focus round
 function onFocus(e: FocusEvent, i: number, places: number) {
   if (!(e.target as HTMLElement).matches(":focus-visible")) return;

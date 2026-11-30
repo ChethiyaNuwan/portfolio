@@ -8,7 +8,7 @@ import { durationLabel, layoutTree, parsePeriod } from "~/utils/timeline";
 const content = await useContent();
 const now = new Date();
 
-const OPTS = { pxPerMonth: 8, cardHeight: 208, cardGap: 16, minBranch: 48, padTop: 48, padBottom: 40 };
+const OPTS = { pxPerMonth: 20, cardHeight: 300, cardGap: 24, minBranch: 64, padTop: 48, padBottom: 40 };
 const W = 260; // width of the graph column
 const C = W / 2; // trunk x
 const LANE = 62; // lane offset from the trunk
@@ -22,12 +22,15 @@ const layout = computed(() =>
   ),
 );
 
-// On phones the cards are collapsed to their title; tapping one opens it (one at a time)
+// On phones the cards are collapsed to their title; tapping one opens it (one at a time). Larger screens show them whole.
 const openId = ref<string | null>(null);
 const compact = ref(false);
+const roomy = ref(false);
 onMounted(() => {
-  const mq = window.matchMedia(PHONE);
+  const mq = window.matchMedia("(max-width: 767px)");
   compact.value = mq.matches;
+  roomy.value = !mq.matches;
+  mq.addEventListener("change", (e) => (roomy.value = !e.matches));
   mq.addEventListener("change", (e) => (compact.value = e.matches));
 });
 const toggle = (id: string) => {
@@ -201,7 +204,7 @@ function connector(it: (typeof layout.value.items)[number]) {
   const x = laneX(it.side);
   const edge = it.side === "right" ? W : 0;
   const dir = it.side === "right" ? 1 : -1;
-  const cy = it.cardTop + 40;
+  const cy = it.cardTop + 44;
   const ay = Math.min(it.yBottom - 30, Math.max(it.yTop + 30, cy));
   return { ay, x, path: `M ${x} ${ay} C ${x + dir * 30} ${ay}, ${edge - dir * 30} ${cy}, ${edge} ${cy}` };
 }
@@ -289,7 +292,7 @@ function connector(it: (typeof layout.value.items)[number]) {
       <li
         v-for="(it, n) in layout.items"
         :key="it.id"
-        class="drop exp-card relative flex flex-col gap-3 overflow-hidden border border-default border-t-2 bg-muted/40 p-5 max-lg:overflow-visible md:max-lg:before:absolute md:max-lg:before:-left-[1.72rem] md:max-lg:before:top-5 md:max-lg:before:size-3.5 md:max-lg:before:rounded-full md:max-lg:before:bg-[var(--lane)] md:max-lg:before:ring-4 md:max-lg:before:ring-[var(--ui-bg)] lg:absolute lg:top-[var(--y)] lg:h-[208px] lg:gap-2 lg:p-4 lg:w-[calc(50%-138px)]"
+        class="drop exp-card relative flex flex-col gap-3 overflow-hidden border border-default border-t-2 bg-muted/40 p-5 max-lg:overflow-visible md:max-lg:before:absolute md:max-lg:before:-left-[1.72rem] md:max-lg:before:top-5 md:max-lg:before:size-3.5 md:max-lg:before:rounded-full md:max-lg:before:bg-[var(--lane)] md:max-lg:before:ring-4 md:max-lg:before:ring-[var(--ui-bg)] lg:absolute lg:top-[var(--y)] lg:h-[300px] lg:w-[calc(50%-138px)]"
         :class="[it.side === 'right' ? 'lg:left-[calc(50%+138px)]' : 'lg:left-0', active.includes(n) && 'is-on']"
         :style="{ '--y': `${it.cardTop}px`, '--i': n, '--lane': color(it.lane), borderTopColor: color(it.lane) }"
       >
@@ -298,7 +301,7 @@ function connector(it: (typeof layout.value.items)[number]) {
           :type="compact ? 'button' : undefined"
           :aria-expanded="compact ? openId === it.id : undefined"
           :aria-controls="compact ? `exp-${it.id}` : undefined"
-          class="flex w-full flex-col gap-3 text-left lg:gap-2 max-md:cursor-pointer"
+          class="flex w-full flex-col gap-3 text-left max-md:cursor-pointer"
           @click="compact && toggle(it.id)"
         >
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -311,15 +314,15 @@ function connector(it: (typeof layout.value.items)[number]) {
               <h3 class="font-display text-xl font-semibold leading-tight text-highlighted sm:text-2xl">{{ byId[it.id]!.title }}</h3>
               <p class="text-toned">{{ byId[it.id]!.company }}</p>
             </div>
-            <UIcon name="i-lucide-chevron-down" class="size-5 shrink-0 text-muted transition-transform md:hidden" :class="openId === it.id && 'rotate-180'" aria-hidden="true" />
+            <UIcon v-if="!roomy" name="i-lucide-chevron-down" class="size-5 shrink-0 text-muted transition-transform md:hidden" :class="openId === it.id && 'rotate-180'" aria-hidden="true" />
           </div>
         </component>
-        <div :id="`exp-${it.id}`" class="exp-body min-h-0" :data-open="openId === it.id">
-          <div class="flex min-h-0 flex-col gap-3 lg:gap-2">
-            <div v-if="byId[it.id]!.labels.length" class="flex flex-wrap gap-2 lg:h-5 lg:shrink-0 lg:overflow-hidden">
+        <div :id="`exp-${it.id}`" class="exp-body min-h-0" :data-open="roomy || openId === it.id">
+          <div class="flex min-h-0 flex-col gap-3">
+            <div v-if="byId[it.id]!.labels.length" class="flex flex-wrap gap-2">
               <UBadge v-for="l in byId[it.id]!.labels" :key="l" :label="l" color="neutral" variant="outline" />
             </div>
-            <p class="min-h-0 text-sm leading-relaxed text-muted lg:line-clamp-2">{{ byId[it.id]!.description }}</p>
+            <p class="min-h-0 text-sm leading-relaxed text-muted lg:line-clamp-4">{{ byId[it.id]!.description }}</p>
           </div>
         </div>
       </li>

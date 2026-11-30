@@ -419,8 +419,12 @@
   max-width: none;
   pointer-events: none;
   translate: 0 0;
-  -webkit-mask: linear-gradient(90deg, #000 80%, #0000 99%), linear-gradient(#000 76%, #0000 99%);
-  mask: linear-gradient(90deg, #000 80%, #0000 99%), linear-gradient(#000 76%, #0000 99%);
+  /* The picture runs on below its area, where the scrolling words begin. It has faded out completely by that edge, so
+     no line shows there (most visible on a light page). --cut is how much of it lies below. */
+  --cut: max(0px, -1 * var(--pb, 0px));
+  --fade: linear-gradient(to top, #0000 var(--cut), rgb(0 0 0 / 0.5) calc(var(--cut) + var(--ph, 90%) * 0.045), #000 calc(var(--cut) + var(--ph, 90%) * 0.13));
+  -webkit-mask: linear-gradient(90deg, #000 80%, #0000 99%), var(--fade);
+  mask: linear-gradient(90deg, #000 80%, #0000 99%), var(--fade);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -514,7 +518,8 @@
 }
 .intro-stat:hover,
 .intro-stat.is-lit {
-  transform: translateY(-8px) rotate(-3deg);
+  /* small enough to stay within the gap between cards, never over a neighbour */
+  transform: translateY(-4px) rotate(-2deg);
   background: var(--ui-primary);
   color: var(--on-accent);
 }
@@ -523,7 +528,7 @@
 .intro-stat:hover::after {
   content: "";
   position: absolute;
-  inset: 0 -2px -14px;
+  inset: 0 -1px -8px;
 }
 .intro-stat dd {
   font-family: var(--font-giant);
@@ -765,6 +770,15 @@
   }
 }
 
+/* small landscape windows with a mouse: the columns run the full width, and the right arrow would lie over the last
+   counter and button, taking the pointer from them */
+@media (pointer: fine) and (orientation: landscape) and (min-width: 768px) and (max-width: 1023px) {
+  .intro-side,
+  .intro-right {
+    padding-inline: 5.5rem;
+  }
+}
+
 /* ---------- Scrolling words ---------- */
 .big-marquee {
   position: relative;
@@ -899,6 +913,74 @@ h2.giant:not(.is-huge) {
 }
 .giant:hover {
   color: var(--ui-text-highlighted);
+}
+
+/* ---------- Contact fitted to the screen: it does not scroll, the questions take the room that is left ---------- */
+.stage-panel .stage-panel-scroll.stage-fit .contact-fit {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+  align-items: stretch;
+  gap: clamp(0.75rem, 3svh, 2rem);
+  padding: clamp(1rem, 4svh, 3rem) var(--stage-pad-x) 0.75rem;
+}
+.contact-fit .contact-main {
+  min-width: 0;
+  gap: clamp(0.5rem, 2.5svh, 2rem);
+}
+.contact-fit .giant.is-huge {
+  font-size: clamp(3rem, min(13vw, 15svh), 13rem);
+}
+.contact-fit .faq-type {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.stage-panel .contact-fit .faq-viewport {
+  height: auto;
+  min-height: 0;
+  flex: 1 1 0;
+}
+@media (max-width: 767px) {
+  .stage-panel .stage-panel-scroll.stage-fit .contact-fit {
+    --stage-pad-x: 0.875rem;
+  }
+  .stage-panel .contact-fit .faq-viewport {
+    container-type: size;
+  }
+  .stage-panel .contact-fit .faq-viewport dl > div {
+    min-height: 100cqh;
+  }
+}
+/* short phones: the social links are their icons alone */
+@media (max-width: 767px) and (max-height: 760px) {
+  .contact-fit .contact-social > span:not(.iconify) {
+    display: none;
+  }
+  .contact-fit .contact-detail {
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+  }
+}
+@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+  .stage-panel .stage-panel-scroll.stage-fit .contact-fit {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .contact-fit .faq-type {
+    justify-content: center;
+  }
+  .stage-panel .contact-fit .faq-viewport {
+    flex: 0 1 34rem;
+  }
+}
+
+/* a small landscape window: side by side too, as stacked there is little height left for the questions */
+@media (orientation: landscape) and (min-width: 768px) and (max-width: 1023px) {
+  .stage-panel .stage-panel-scroll.stage-fit .contact-fit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
 }
 
 /* ---------- Rounded surfaces ---------- */
@@ -1130,12 +1212,58 @@ h2.giant:not(.is-huge) {
 .show-row {
   /* as large as the space allows, leaving room above and below for the previous and next pictures; the admin's size
      scales it */
-  --wide: min(62cqw, calc(60cqh * 1.6 * var(--size, 1)), calc(74cqh * 1.6));
+  --wide: min(60cqw, calc(60cqh * 1.6 * var(--size, 1)), calc(74cqh * 1.6));
   display: grid;
   height: 100%;
-  grid-template-columns: var(--wide) minmax(0, 26rem);
+  grid-template-columns: auto var(--wide) minmax(0, 26rem);
   justify-content: center;
   gap: clamp(1rem, 2vw, 2rem);
+}
+/* mouse screens: keep the marks clear of the section arrow at the edge */
+@media (pointer: fine) {
+  .show {
+    padding-inline: 2.75rem;
+  }
+}
+.show-marks {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+}
+.show-marks li {
+  display: flex;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+.show-mark {
+  display: grid;
+  width: 1.5rem;
+  min-height: 0.5rem;
+  place-items: center;
+  cursor: pointer;
+}
+.show-mark::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-block: 0.35rem;
+  border-radius: 999px;
+  background: var(--ui-border-accented);
+  transition: height 0.35s cubic-bezier(0.2, 0.8, 0.1, 1), background-color 0.25s;
+}
+.show-mark:hover::before,
+.show-mark:focus-visible::before {
+  background: var(--ui-text-highlighted);
+}
+.show-mark[aria-current]::before {
+  height: 1.75rem;
+  background: var(--ui-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-mark::before {
+    transition: none;
+  }
 }
 .show-stage {
   position: relative;
@@ -1313,7 +1441,21 @@ h2.giant:not(.is-huge) {
   }
 }
 
-/* ---------- Experience: the desktop tree draws itself, downwards in landscape, upwards in portrait ---------- */
+/* ---------- Experience on its side (landscape): draws itself from the past to now ---------- */
+.tree-row {
+  clip-path: inset(-40px 100% -40px -40px);
+}
+.tree-row.is-drawn {
+  clip-path: inset(-40px -40px -40px -40px);
+  transition: clip-path 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-row {
+    clip-path: none;
+  }
+}
+
+/* ---------- Experience: the upright desktop tree grows from the bottom up ---------- */
 .tree-desk {
   clip-path: inset(100% -50% -40px -50%);
 }
@@ -1321,14 +1463,8 @@ h2.giant:not(.is-huge) {
   clip-path: inset(-40px -50% -40px -50%);
   transition: clip-path 1.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
-@media (orientation: landscape) {
-  .tree-desk:not(.is-drawn) {
-    clip-path: inset(-40px -50% 100% -50%);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .tree-desk,
-  .tree-desk:not(.is-drawn) {
+  .tree-desk {
     clip-path: none;
   }
 }

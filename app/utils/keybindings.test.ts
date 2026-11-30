@@ -90,6 +90,10 @@ describe("BINDING_DOCS stays in sync with KEYMAP", () => {
     expect(BINDING_DOCS.some((d) => d.action === "Sideways with the mouse wheel")).toBe(true);
     expect(TICKER.some((t) => t.action === "Sideways with the mouse wheel")).toBe(false);
   });
+  test("long hints stay out of the footer ticker, which has a fixed width, but are still listed", () => {
+    expect(TICKER.every((t) => t.action.length <= 16)).toBe(true);
+    expect(BINDING_DOCS.some((d) => d.action === "Open the command palette")).toBe(true);
+  });
   test("the ticker rotates through the main bindings, one chord each", () => {
     expect(TICKER.length).toBeGreaterThanOrEqual(5);
     expect(TICKER.every((t) => t.keys.length > 0 && t.action)).toBe(true);

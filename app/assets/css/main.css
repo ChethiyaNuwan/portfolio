@@ -570,6 +570,31 @@ h3 {
   opacity: 1;
   animation: none;
 }
+/* words not yet written: a bar in their place, which goes as each is reached */
+.faq-type:not(.faq-done) .faq-w {
+  background: linear-gradient(var(--ui-bg-accented), var(--ui-bg-accented)) center / 100% 0.6em no-repeat;
+  border-radius: 0.3em;
+}
+.faq-type.is-typing:not(.faq-done) .is-done .faq-w {
+  background-size: 0 0;
+}
+.faq-type.is-typing:not(.faq-done) .is-now .faq-w {
+  animation: faq-written 1ms linear var(--w, 0ms) forwards;
+}
+/* the pairs still waiting breathe (the pair as a whole: animating every word would stutter) */
+.faq-type:not(.faq-done) dl > div:not(.is-done, .is-now) {
+  animation: faq-waiting 1.6s ease-in-out infinite alternate;
+}
+@keyframes faq-written {
+  to {
+    background-size: 0 0;
+  }
+}
+@keyframes faq-waiting {
+  to {
+    opacity: 0.45;
+  }
+}
 @keyframes tw-type {
   from {
     opacity: 1;
@@ -583,6 +608,11 @@ h3 {
 @media (scripting: none), (prefers-reduced-motion: reduce) {
   .faq-type .tw {
     opacity: 1;
+    animation: none !important;
+  }
+  .faq-type .faq-w,
+  .faq-type dl > div {
+    background: none !important;
     animation: none !important;
   }
 }
@@ -607,7 +637,7 @@ h3 {
   }
 }
 /* phones: one question and answer at a time */
-@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
+@media (max-width: 767px) {
   .faq-viewport {
     height: 12.5rem;
     padding-block: 0;
@@ -642,11 +672,9 @@ h3 {
 }
 .key-ticker-window {
   position: relative;
-  min-width: 0;
-  max-width: 20rem;
+  width: 10rem; /* always the same, so a new hint never moves the navigation */
   height: 1.4rem;
   overflow: hidden;
-  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.1, 1);
 }
 .key-ticker-row {
   display: flex;
@@ -654,6 +682,7 @@ h3 {
   gap: 0.6rem;
   width: max-content;
   height: 1.4rem;
+  margin-left: auto;
   white-space: nowrap;
 }
 .tick-enter-active,
@@ -670,42 +699,25 @@ h3 {
 }
 @media (prefers-reduced-motion: reduce) {
   .tick-enter-active,
-  .tick-leave-active,
-  .key-ticker-window {
+  .tick-leave-active {
     transition: none;
   }
 }
 
-/* ---------- Footer social buttons: lift, grow, turn the accent colour and show a dot on hover or focus ---------- */
+/* ---------- Footer social buttons: lift, and cast the same layered shadow as the large words, on hover or focus ---------- */
 .footer-social {
-  position: relative;
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.1, 1), color 0.25s ease, background-color 0.25s ease;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.1, 1), color 0.25s ease, filter 0.3s ease;
 }
+/* a filter, not a text shadow: the icon is a picture. It sits on the button, as the icon's own shape would cut it off */
 .footer-social:hover,
 .footer-social:focus-visible {
   transform: translateY(-3px) scale(1.15);
-  color: var(--ui-primary);
-  background-color: color-mix(in srgb, var(--ui-primary) 12%, transparent);
-}
-.footer-social::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 1px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--ui-primary);
-  transform: translateX(-50%) scale(0);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.1, 1);
-}
-.footer-social:hover::after,
-.footer-social:focus-visible::after {
-  transform: translateX(-50%) scale(1);
+  color: var(--ui-text-highlighted);
+  background-color: transparent;
+  filter: drop-shadow(1.5px 1px 0 var(--ui-primary)) drop-shadow(1.5px 1px 0 color-mix(in srgb, var(--ui-primary) 35%, transparent));
 }
 @media (prefers-reduced-motion: reduce) {
-  .footer-social,
-  .footer-social::after {
+  .footer-social {
     transition: none;
   }
   .footer-social:hover,

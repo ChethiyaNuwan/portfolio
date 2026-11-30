@@ -87,5 +87,8 @@ export const BINDING_DOCS: BindingDoc[] = [
   { group: "Image viewer", action: "Close the image", keys: [["escape"]] },
 ];
 
+/** the ticker has a fixed width, so only hints this short fit in it */
+const TICKER_MAX = 16;
+
 /** One chord per entry, for the rotating footer ticker. */
-export const TICKER = BINDING_DOCS.filter((d) => d.group !== "Image viewer" && !d.skipTicker).map((d) => ({ action: d.action, keys: d.keys[0]! }));
+export const TICKER = BINDING_DOCS.filter((d) => d.group !== "Image viewer" && !d.skipTicker && d.action.length <= TICKER_MAX).map((d) => ({ action: d.action, keys: d.keys[0]! }));

@@ -72,7 +72,8 @@ export interface TreeLayout {
   years: { label: string; y: number }[];
 }
 
-export function layoutTree(entries: { id: string; period: Period | null }[], now: Date, o: LayoutOptions): TreeLayout {
+/** Every entry with a period, newest first. */
+function resolve(entries: { id: string; period: Period | null }[], now: Date): { id: string; period: Period }[] {
   // Entries whose period cannot be read are placed below the dated ones so nothing is lost.
   const dated = entries.filter((e) => e.period) as { id: string; period: Period }[];
   const nowMonth = monthIndex(now.getFullYear(), now.getMonth());
@@ -85,6 +86,12 @@ export function layoutTree(entries: { id: string; period: Period | null }[], now
   });
 
   resolved.sort((a, b) => b.period.end - a.period.end || b.period.start - a.period.start);
+
+  return resolved;
+}
+
+export function layoutTree(entries: { id: string; period: Period | null }[], now: Date, o: LayoutOptions): TreeLayout {
+  const resolved = resolve(entries, now);
 
   if (!resolved.length) return { height: o.padTop + o.padBottom, items: [], years: [] };
 
@@ -116,4 +123,72 @@ export function layoutTree(entries: { id: string; period: Period | null }[], now
   }
 
   return { height, items, years };
+}
+
+export interface RowOptions {
+  width: number;
+  maxCardWidth: number;
+  cardGap: number;
+  minBranch: number;
+  padX: number;
+}
+
+export interface RowItem {
+  id: string;
+  period: Period;
+  side: "top" | "bottom";
+  /** colour lane, 0..2 */
+  lane: number;
+  xStart: number;
+  xEnd: number;
+  cardLeft: number;
+  present: boolean;
+}
+
+export interface RowLayout {
+  cardWidth: number;
+  items: RowItem[];
+  years: { label: string; x: number }[];
+}
+
+/** The tree on its side, fitted to the width: time runs left to right, cards alternate above and below. */
+export function layoutRow(entries: { id: string; period: Period | null }[], now: Date, o: RowOptions): RowLayout {
+  const resolved = resolve(entries, now);
+  if (!resolved.length) return { cardWidth: o.maxCardWidth, items: [], years: [] };
+
+  const last = Math.max(...resolved.map((e) => e.period.end));
+  const first = Math.min(...resolved.map((e) => e.period.start));
+  const perMonth = (o.width - 2 * o.padX) / (last - first + 1);
+  const at = (month: number) => o.padX + (month - first) * perMonth;
+
+  const perSide = Math.ceil(resolved.length / 2);
+  const cardWidth = Math.min(o.maxCardWidth, (o.width - o.cardGap * (perSide - 1)) / perSide);
+
+  const items: RowItem[] = resolved.map((e, i) => {
+    let xStart = at(e.period.start);
+    const xEnd = Math.min(o.width - o.padX, Math.max(at(e.period.end + 1), xStart + o.minBranch));
+    xStart = Math.min(xStart, xEnd - o.minBranch);
+    const cardLeft = Math.min(o.width - cardWidth, Math.max(0, (xStart + xEnd - cardWidth) / 2));
+    return { id: e.id, period: e.period, side: i % 2 === 0 ? "top" : "bottom", lane: i % 3, xStart, xEnd, cardLeft, present: e.period.present };
+  });
+
+  // Cards on a side are pushed apart, rightwards first, then back inside the right edge.
+  for (const side of ["top", "bottom"] as const) {
+    const row = items.filter((x) => x.side === side).sort((a, b) => a.cardLeft - b.cardLeft);
+    let min = 0;
+    for (const it of row) {
+      it.cardLeft = Math.max(it.cardLeft, min);
+      min = it.cardLeft + cardWidth + o.cardGap;
+    }
+    let max = o.width - cardWidth;
+    for (const it of row.reverse()) {
+      it.cardLeft = Math.min(it.cardLeft, max);
+      max = it.cardLeft - cardWidth - o.cardGap;
+    }
+  }
+
+  const years: RowLayout["years"] = [];
+  for (let y = Math.ceil(first / 12); y * 12 <= last; y++) years.push({ label: String(y), x: at(y * 12) });
+
+  return { cardWidth, items, years };
 }

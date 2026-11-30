@@ -42,6 +42,9 @@ function move(by: number) {
   at.value += by;
   restart();
 }
+// the indicator beside the pictures: one mark for each project, which takes you there
+const shown = computed(() => cards.value.find((c) => c.place === "current")?.slide.project ?? 0);
+const goTo = (i: number) => move(i - shown.value);
 function onCard(place: "prev" | "current" | "next") {
   if (place === "current") openId.value = project.value?.id ?? null;
   else move(place === "next" ? 1 : -1);
@@ -65,6 +68,12 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="show" :style="{ '--size': content.theme.gallerySize / 100 }">
     <div v-if="project" class="show-row">
+      <ol class="show-marks" aria-label="Projects" v-bind="hold">
+        <li v-for="(p, i) in projects" :key="p.id">
+          <button type="button" class="show-mark" :aria-label="p.title" :aria-current="i === shown ? 'true' : undefined" :title="p.title" @click="goTo(i)" />
+        </li>
+      </ol>
+
       <div class="show-stage">
         <TransitionGroup name="show-reel" tag="div" class="show-reel">
           <button

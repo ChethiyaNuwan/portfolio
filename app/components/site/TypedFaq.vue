@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { PHONE } from "~/utils/screens";
-// FAQ that types itself: each question types out, then its answer, then the next pair. The complete text is always
+// FAQ that types itself: each question types out, then its answer, then the next pair. What is still to come shows
+// as a skeleton, a bar for each word. The complete text is always
 // in the page (one span per character, revealed by CSS delays), so readers and agents are not affected by the effect.
 const props = defineProps<{ items: { id: string; question: string; answer: string }[] }>();
 
@@ -48,7 +48,7 @@ const lines = computed(() => {
 // The visitor can still scroll by hand; automatic scrolling backs off for a few seconds after they do.
 const VISIBLE = ref(3); // one at a time on phones
 onMounted(() => {
-  if (window.matchMedia(PHONE).matches) VISIBLE.value = 1;
+  if (window.matchMedia("(max-width: 767px)").matches) VISIBLE.value = 1;
 });
 const MANUAL_HOLD = 3500;
 let lastManual = 0;
@@ -99,12 +99,12 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
         <div v-for="(l, i) in lines" :key="l.id" :ref="(el) => { if (el) itemEls[i] = el as HTMLElement; }" class="flex flex-col gap-1" :class="i < cur ? 'is-done' : i === cur ? 'is-now' : ''">
           <dt class="faq-q font-display text-base font-medium text-highlighted sm:text-lg">
             <template v-for="(w, wi) in l.q" :key="wi">
-              <span class="inline-block"><span v-for="(c, ci) in w" :key="ci" class="tw" :style="{ '--t': `${c.t - l.at}ms`, '--d': `${c.d}ms` }">{{ c.ch }}</span></span>{{ " " }}
+              <span class="faq-w inline-block" :style="{ '--w': `${(w[0]?.t ?? l.at) - l.at}ms` }"><span v-for="(c, ci) in w" :key="ci" class="tw" :style="{ '--t': `${c.t - l.at}ms`, '--d': `${c.d}ms` }">{{ c.ch }}</span></span>{{ " " }}
             </template>
           </dt>
           <dd class="faq-a text-sm leading-relaxed text-muted">
             <template v-for="(w, wi) in l.a" :key="wi">
-              <span class="inline-block"><span v-for="(c, ci) in w" :key="ci" class="tw" :style="{ '--t': `${c.t - l.at}ms`, '--d': `${c.d}ms` }">{{ c.ch }}</span></span>{{ " " }}
+              <span class="faq-w inline-block" :style="{ '--w': `${(w[0]?.t ?? l.at) - l.at}ms` }"><span v-for="(c, ci) in w" :key="ci" class="tw" :style="{ '--t': `${c.t - l.at}ms`, '--d': `${c.d}ms` }">{{ c.ch }}</span></span>{{ " " }}
             </template>
           </dd>
         </div>

@@ -798,25 +798,8 @@ select.admin-input {
   }
 }
 
-/* ---------- Experience on phones: git trunk on the left, collapsible cards ---------- */
-.exp-body {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-.exp-body > div {
-  min-height: 0;
-  overflow: hidden;
-}
+/* ---------- Experience on phones: git trunk on the left ---------- */
 @media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
-  .exp-body {
-    transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.8, 0.1, 1), opacity 0.35s ease, visibility 0s linear 0s;
-  }
-  .exp-body[data-open="false"] {
-    grid-template-rows: 0fr;
-    opacity: 0;
-    visibility: hidden;
-    transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.1, 1), opacity 0.25s ease, visibility 0s linear 0.45s;
-  }
   /* the trunk draws from the bottom up, then each branch does, lowest first, and its dashed line reaches the card.
      (A negative offset starts a line from its far end, which is its lower one.) */
   .exp-trunk,
@@ -853,7 +836,6 @@ select.admin-input {
 }
 @media (prefers-reduced-motion: reduce) {
   .exp-trunk, .exp-path, .exp-dash, .exp-dot { stroke-dashoffset: 0 !important; opacity: 1 !important; transition: none !important; animation: none !important; }
-  .exp-body { transition: none !important; }
 }
 
 /* a tablet held upright has the phone layout, so everything in it is a size up */

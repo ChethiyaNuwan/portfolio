@@ -26,7 +26,7 @@ onBeforeUnmount(() => ro?.disconnect());
 
 <template>
   <section :id="id" :aria-labelledby="`${id}-heading`" data-stage-panel :data-label="label" class="stage-panel relative">
-    <div ref="scroll" class="stage-panel-scroll" :class="{ 'stage-fit': fit }" :tabindex="more && !fit ? 0 : undefined" @scroll.passive="update">
+    <div ref="scroll" class="stage-panel-scroll" :class="{ 'stage-fit': fit }" :tabindex="more && !fit ? 0 : undefined" @scroll.passive="update" @transitionend.passive="update">
       <slot />
     </div>
     <!-- phones: tells the visitor this section continues below -->

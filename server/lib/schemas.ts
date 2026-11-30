@@ -166,8 +166,10 @@ export const sectionSchemas = {
     /** the big text on the home page, before the first name */
     greeting: short.default("Hi I’m"),
     typingSpeed: percent(25, 300),
-    /** phones and upright tablets: every service card unfolded, not just the chosen one */
+    /** upright tablets: every service card unfolded, not just the chosen one */
     servicesExpanded: z.boolean().default(true),
+    /** the same on phones; off, the cards behind the chosen one show their titles */
+    servicesExpandedMobile: z.boolean().default(false),
     /** the job title on the home page */
     roleSize: percent(50, 160),
     avatarSize: percent(50, 160),

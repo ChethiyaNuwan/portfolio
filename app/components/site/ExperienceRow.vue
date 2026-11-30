@@ -66,7 +66,7 @@ const seen = useInView(rootEl, { threshold: 0.12 });
 // A card cuts its text to fit. Clicked, it grows where it is, over the graph (cards above grow down, cards below grow
 // up), until it shows everything; past the height of the whole tree it scrolls. Another click, a click elsewhere,
 // Escape or leaving the section closes it.
-const openId = ref<string | null>(null);
+const { openId, closingId, full, toggle: lift } = useCardLift(".exp-row .exp-card");
 const openHeight = ref(0);
 const bodies = new Map<string, HTMLElement>();
 const keepBody = (id: string, el: unknown) => void (el ? bodies.set(id, el as HTMLElement) : bodies.delete(id));
@@ -75,14 +75,8 @@ function fitOpen() {
   const body = openId.value ? bodies.get(openId.value) : undefined;
   if (body) openHeight.value = Math.min(height.value, Math.max(cardHeight.value, body.offsetHeight + FRAME));
 }
-function close() {
-  openId.value = null;
-  openHeight.value = 0;
-}
 async function toggle(id: string) {
-  if (window.getSelection()?.toString()) return; // selecting its text is not a click
-  if (openId.value === id) return close();
-  openId.value = id;
+  if (!lift(id)) return;
   openHeight.value = cardHeight.value;
   const role = byId.value[id];
   if (role) track("experience_open", { role: `${role.title}, ${role.company}` });
@@ -90,18 +84,6 @@ async function toggle(id: string) {
   fitOpen();
 }
 watch([width, cardHeight], () => nextTick(fitOpen));
-const { activeId } = useStageState();
-watch(activeId, (id) => id !== "experience" && close());
-const onOutside = (e: PointerEvent) => !(e.target as Element).closest?.(".exp-row .exp-card") && close();
-const onEscape = (e: KeyboardEvent) => e.key === "Escape" && close();
-onMounted(() => {
-  window.addEventListener("pointerdown", onOutside);
-  window.addEventListener("keydown", onEscape);
-});
-onBeforeUnmount(() => {
-  window.removeEventListener("pointerdown", onOutside);
-  window.removeEventListener("keydown", onEscape);
-});
 
 // One loop = the ride to now, a short rest, and a new start in the past. All SVG animation on one clock; a light poll
 // reads that clock to know which years and roles to light.
@@ -120,6 +102,11 @@ const active = ref<string[]>([]);
 const litYear = ref("");
 const svg = ref<SVGSVGElement>();
 const avatar = computed(() => content.value.profile.avatar);
+// the moving tree stands still behind an open card: blurring it afresh every frame makes the movement stutter
+watch(
+  () => !!(openId.value || closingId.value),
+  (still) => (still ? svg.value?.pauseAnimations() : svg.value?.unpauseAnimations()),
+);
 let poll: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
   motionOk.value = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -182,7 +169,7 @@ onBeforeUnmount(() => clearInterval(poll));
           v-for="(it, n) in layout.items"
           :key="it.id"
           class="drop exp-card absolute cursor-pointer border border-default border-t-2 bg-muted/40 p-4"
-          :class="[active.includes(it.id) && 'is-on', openId === it.id ? 'is-open overflow-y-auto overscroll-contain' : 'overflow-hidden']"
+          :class="[active.includes(it.id) && 'is-on', closingId === it.id && 'is-closing', openId === it.id ? 'is-open overflow-y-auto overscroll-contain' : 'overflow-hidden']"
           :style="{ left: `${it.cardLeft}px`, width: `${layout.cardWidth}px`, height: `${openId === it.id ? openHeight : cardHeight}px`, [it.side === 'top' ? 'top' : 'bottom']: '0px', '--i': n, '--lane': color(it.lane), borderTopColor: color(it.lane) }"
           @click="toggle(it.id)"
         >
@@ -201,12 +188,12 @@ onBeforeUnmount(() => clearInterval(poll));
                 <p class="text-sm text-toned">{{ byId[it.id]!.company }}</p>
               </div>
             </div>
-            <div v-if="byId[it.id]!.labels.length && (openId === it.id || cardHeight >= 175)" class="flex shrink-0 flex-wrap gap-2" :class="openId !== it.id && 'h-5 overflow-hidden'">
+            <div v-if="byId[it.id]!.labels.length && (full(it.id) || cardHeight >= 175)" class="flex shrink-0 flex-wrap gap-2" :class="!full(it.id) && 'h-5 overflow-hidden'">
               <UBadge v-for="l in byId[it.id]!.labels" :key="l" :label="l" color="neutral" variant="outline" />
             </div>
-            <p class="text-sm leading-relaxed text-muted" :style="openId === it.id ? undefined : { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }">{{ byId[it.id]!.description }}</p>
+            <p class="text-sm leading-relaxed text-muted" :style="full(it.id) ? undefined : { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }">{{ byId[it.id]!.description }}</p>
             <!-- shown when the card is open: closed, there is no room for them -->
-            <StackChips v-if="byId[it.id]!.stack?.length" v-show="openId === it.id" :ids="byId[it.id]!.stack" />
+            <StackChips v-if="byId[it.id]!.stack?.length" v-show="full(it.id)" :ids="byId[it.id]!.stack" />
           </div>
           <UIcon :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="absolute right-3 top-3 size-4 text-muted" aria-hidden="true" />
         </li>

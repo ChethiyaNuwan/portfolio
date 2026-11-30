@@ -346,6 +346,7 @@ export const seedContent: Content = {
     "greeting": "Hi I’m",
     "typingSpeed": 100,
     "servicesExpanded": true,
+    "servicesExpandedMobile": false,
     "roleSize": 100,
     "avatarSize": 100,
     "avatarSizeMobile": 100,

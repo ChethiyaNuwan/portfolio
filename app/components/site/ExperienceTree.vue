@@ -22,22 +22,47 @@ const layout = computed(() =>
   ),
 );
 
-// On phones the cards are collapsed to their title; tapping one opens it (one at a time). Larger screens show them whole.
-const openId = ref<string | null>(null);
-const compact = ref(false);
-const roomy = ref(false);
-onMounted(() => {
-  const mq = window.matchMedia("(max-width: 767px)");
-  compact.value = mq.matches;
-  roomy.value = !mq.matches;
-  mq.addEventListener("change", (e) => (roomy.value = !e.matches));
-  mq.addEventListener("change", (e) => (compact.value = e.matches));
-});
-const toggle = (id: string) => {
-  openId.value = openId.value === id ? null : id;
-  const role = openId.value ? byId.value[openId.value] : undefined;
+// Phones and upright tablets: the cards share the screen's height, each cut to fit. Clicked, one lifts out where it is
+// and grows until it shows everything, over the others, which blur behind it.
+const stacked = ref(false);
+const { openId, closingId, full, toggle: lift, close } = useCardLift(".exp-tree .exp-card");
+/** where a lifted card's face lies, in px from the top inside its card */
+const boxes = ref<Record<string, { top: number; height: number }>>({});
+const faces = new Map<string, HTMLElement>();
+const keepFace = (id: string, el: unknown) => void (el ? faces.set(id, el as HTMLElement) : faces.delete(id));
+const EDGE = 2; // the card's top border: the face covers it
+const resting = (face: HTMLElement) => ({ top: -EDGE, height: face.parentElement!.offsetHeight });
+async function toggle(id: string) {
+  if (!stacked.value || !lift(id)) return;
+  const role = byId.value[id];
   if (role) track("experience_open", { role: `${role.title}, ${role.company}` });
-};
+  const face = faces.get(id);
+  if (!face) return;
+  boxes.value[id] = resting(face); // starts where the card is
+  await nextTick();
+  const card = face.parentElement!;
+  const list = card.parentElement!.offsetHeight;
+  const inner = face.firstElementChild as HTMLElement;
+  const style = getComputedStyle(face); // reading it also settles the starting place, so that it moves from there
+  const around = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  const height = Math.min(list, Math.max(card.offsetHeight, inner.offsetHeight + around));
+  // down from the card's top, moved up only as far as it must to stay within the list
+  boxes.value[id] = { top: Math.min(0, list - card.offsetTop - height) - EDGE, height };
+}
+watch(closingId, (id) => {
+  const face = id ? faces.get(id) : undefined;
+  if (face) boxes.value[id!] = resting(face);
+});
+onMounted(() => {
+  const mq = window.matchMedia(PHONE);
+  const sync = () => {
+    stacked.value = mq.matches;
+    close();
+  };
+  sync();
+  mq.addEventListener("change", sync);
+  onBeforeUnmount(() => mq.removeEventListener("change", sync));
+});
 
 // Phone tree: a real git graph beside the list. Cards are rows, newest first. The trunk runs down the left; each role
 // is a branch that merges into the trunk above its card (or stays open if it is current) and forks off again below the
@@ -52,6 +77,7 @@ function listItems(): HTMLElement[] {
   return [...(rootEl.value?.querySelectorAll<HTMLElement>("ol > li") ?? [])];
 }
 function measure() {
+  if (openId.value || closingId.value) return; // a lifted card's content is not where the card is
   rows.value = listItems().map((li) => {
     // the branch joins its card level with the logo, wherever the card's height puts it
     const logo = li.querySelector("img");
@@ -84,6 +110,11 @@ onBeforeUnmount(() => {
   ro?.disconnect();
   clearTimeout(settle);
 });
+// the moving graph stands still behind a lifted card: blurring it afresh every frame makes the movement stutter
+watch(
+  () => !!(openId.value || closingId.value),
+  (still) => (still ? mobSvg.value?.pauseAnimations() : mobSvg.value?.unpauseAnimations()),
+);
 // the lines draw themselves from the bottom up when the tree first comes into view
 const seen = useInView(rootEl, { threshold: 0.12 });
 
@@ -211,7 +242,7 @@ function connector(it: (typeof layout.value.items)[number]) {
 </script>
 
 <template>
-  <div ref="rootEl" class="exp-tree relative lg:h-[var(--h)]" :style="{ '--h': `${layout.height}px` }">
+  <div ref="rootEl" class="exp-tree relative lg:h-[var(--h)]" :class="openId && 'has-lift'" :style="{ '--h': `${layout.height}px` }">
     <svg ref="deskSvg" :class="{ 'is-drawn': seen }" class="tree-desk pointer-events-none absolute left-1/2 top-0 hidden -translate-x-1/2 overflow-visible lg:block" :width="W" :height="layout.height" :viewBox="`0 0 ${W} ${layout.height}`" aria-hidden="true">
       <line :x1="C" y1="0" :x2="C" :y2="layout.height" stroke="var(--ui-border-accented)" stroke-width="2" />
       <g v-if="motionOk" class="tree-ball">
@@ -293,36 +324,31 @@ function connector(it: (typeof layout.value.items)[number]) {
         v-for="(it, n) in layout.items"
         :key="it.id"
         class="drop exp-card relative flex flex-col gap-3 overflow-hidden border border-default border-t-2 bg-muted/40 p-5 max-lg:overflow-visible md:max-lg:before:absolute md:max-lg:before:-left-[1.72rem] md:max-lg:before:top-5 md:max-lg:before:size-3.5 md:max-lg:before:rounded-full md:max-lg:before:bg-[var(--lane)] md:max-lg:before:ring-4 md:max-lg:before:ring-[var(--ui-bg)] lg:absolute lg:top-[var(--y)] lg:h-[300px] lg:w-[calc(50%-138px)]"
-        :class="[it.side === 'right' ? 'lg:left-[calc(50%+138px)]' : 'lg:left-0', active.includes(n) && 'is-on']"
+        :class="[it.side === 'right' ? 'lg:left-[calc(50%+138px)]' : 'lg:left-0', active.includes(n) && 'is-on', openId === it.id && 'is-lifted', closingId === it.id && 'is-closing']"
         :style="{ '--y': `${it.cardTop}px`, '--i': n, '--lane': color(it.lane), borderTopColor: color(it.lane) }"
+        @click="toggle(it.id)"
       >
-        <component
-          :is="compact ? 'button' : 'div'"
-          :type="compact ? 'button' : undefined"
-          :aria-expanded="compact ? openId === it.id : undefined"
-          :aria-controls="compact ? `exp-${it.id}` : undefined"
-          class="flex w-full flex-col gap-3 text-left max-md:cursor-pointer"
-          @click="compact && toggle(it.id)"
-        >
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <time class="font-medium text-toned">{{ byId[it.id]!.year }}</time>
-            <span class="text-muted">{{ durationLabel(it.period) }}</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <img :src="byId[it.id]!.logo" alt="" class="size-10 shrink-0 border border-default bg-elevated p-1.5 object-contain" />
-            <div class="min-w-0 flex-1">
-              <h3 class="font-display text-xl font-semibold leading-tight text-highlighted sm:text-2xl">{{ byId[it.id]!.title }}</h3>
-              <p class="text-toned">{{ byId[it.id]!.company }}</p>
-            </div>
-            <UIcon v-if="!roomy" name="i-lucide-chevron-down" class="size-5 shrink-0 text-muted transition-transform md:hidden" :class="openId === it.id && 'rotate-180'" aria-hidden="true" />
-          </div>
-        </component>
-        <div :id="`exp-${it.id}`" class="exp-body min-h-0" :data-open="roomy || openId === it.id">
-          <div class="flex min-h-0 flex-col gap-3">
+        <!-- the face and its content are boxes of their own only on phones and upright tablets (see the CSS) -->
+        <div :ref="(el) => keepFace(it.id, el)" class="exp-face" :class="full(it.id) && 'is-up'" :style="full(it.id) && boxes[it.id] ? { top: `${boxes[it.id]!.top}px`, height: `${boxes[it.id]!.height}px` } : undefined">
+          <div class="exp-inner">
+            <component :is="stacked ? 'button' : 'div'" :type="stacked ? 'button' : undefined" :aria-expanded="stacked ? openId === it.id : undefined" class="exp-head flex w-full flex-col gap-3 text-left max-md:cursor-pointer">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <time class="font-medium text-toned">{{ byId[it.id]!.year }}</time>
+                <span class="text-muted">{{ durationLabel(it.period) }}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <img :src="byId[it.id]!.logo" alt="" class="size-10 shrink-0 border border-default bg-elevated p-1.5 object-contain" />
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-display text-xl font-semibold leading-tight text-highlighted sm:text-2xl">{{ byId[it.id]!.title }}</h3>
+                  <p class="text-toned">{{ byId[it.id]!.company }}</p>
+                </div>
+                <UIcon v-if="stacked" :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="size-4 shrink-0 self-start text-muted" aria-hidden="true" />
+              </div>
+            </component>
             <div v-if="byId[it.id]!.labels.length" class="flex flex-wrap gap-2">
               <UBadge v-for="l in byId[it.id]!.labels" :key="l" :label="l" color="neutral" variant="outline" />
             </div>
-            <p class="min-h-0 text-sm leading-relaxed text-muted" :class="byId[it.id]!.stack?.length ? 'lg:line-clamp-2' : 'lg:line-clamp-4'">{{ byId[it.id]!.description }}</p>
+            <p class="text-sm leading-relaxed text-muted" :class="byId[it.id]!.stack?.length ? 'lg:line-clamp-2' : 'lg:line-clamp-4'">{{ byId[it.id]!.description }}</p>
             <StackChips v-if="byId[it.id]!.stack?.length" :ids="byId[it.id]!.stack" class="lg:h-7 lg:shrink-0 lg:overflow-hidden" />
           </div>
         </div>

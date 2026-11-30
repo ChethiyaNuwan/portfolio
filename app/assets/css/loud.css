@@ -1450,6 +1450,11 @@ h2.giant:not(.is-huge) {
 }
 
 /* ---------- Experience on phones and upright tablets: compact cards that lift out ---------- */
+@property --keep {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 /* larger screens: the face and its content add nothing to the card */
 .exp-face,
 .exp-inner {
@@ -1470,18 +1475,20 @@ h2.giant:not(.is-huge) {
     border-radius: 1.1rem;
     cursor: pointer;
   }
-  /* the face fills the card and shows as much as fits, fading out at the foot */
+  /* the face fills the card and shows as much as fits, fading out at the foot (--keep: how much of the foot shows,
+     none at rest, all when lifted; --foot: the padding below the text, once the face covers the whole card) */
   .exp-face {
     --pad: 0.7rem 0.8rem;
     display: flex;
     min-height: 0;
     flex: 1 1 0;
     flex-direction: column;
-    justify-content: safe center;
     overflow: hidden;
     margin: var(--pad);
-    -webkit-mask: linear-gradient(#000 calc(100% - 1.4rem), #0000);
-    mask: linear-gradient(#000 calc(100% - 1.4rem), #0000);
+    --keep: 0;
+    --foot: 0rem;
+    -webkit-mask: linear-gradient(#000 calc(100% - var(--foot) - 1.4rem), rgb(0 0 0 / var(--keep)) calc(100% - var(--foot)));
+    mask: linear-gradient(#000 calc(100% - var(--foot) - 1.4rem), rgb(0 0 0 / var(--keep)) calc(100% - var(--foot)));
   }
   .exp-inner {
     display: flex;
@@ -1516,16 +1523,15 @@ h2.giant:not(.is-huge) {
     position: absolute;
     right: -1px;
     left: -1px;
-    justify-content: flex-start;
     margin: 0;
     padding: var(--pad);
+    --foot: 0.7rem;
     border: 1px solid transparent;
     border-top-width: 2px;
     border-radius: 1.1rem;
     border-top-color: var(--lane);
-    -webkit-mask: none;
-    mask: none;
     transition:
+      --keep var(--settle),
       top var(--settle),
       height var(--settle),
       translate var(--settle),
@@ -1534,10 +1540,19 @@ h2.giant:not(.is-huge) {
       border-color var(--settle),
       box-shadow var(--settle);
   }
+  /* on the way back: eased at both ends (it starts fast otherwise, over a long way), and painted the colour the card
+     is at rest, so nothing changes when the card takes over again */
+  .exp-tree > ol > .exp-card.is-closing {
+    --settle: 0.5s cubic-bezier(0.45, 0, 0.25, 1);
+  }
   .exp-card.is-closing .exp-face {
-    background: var(--ui-bg-muted);
+    background: color-mix(in srgb, var(--ui-bg-muted) 40%, var(--ui-bg));
+  }
+  .exp-card.is-closing.is-on .exp-face {
+    background: var(--ui-bg-elevated);
   }
   .exp-card.is-lifted .exp-face {
+    --keep: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
@@ -1932,7 +1947,7 @@ h2.giant:not(.is-huge) {
     position: relative;
     justify-content: flex-start;
     gap: 0;
-    padding: 0.9rem 1rem 1.9rem;
+    padding: 0.7rem 1rem 1.9rem;
     border-color: var(--ui-border-accented);
     background: var(--ui-bg-muted);
     box-shadow: 0 -10px 22px -16px rgb(0 0 0 / 0.55);
@@ -1948,7 +1963,7 @@ h2.giant:not(.is-huge) {
   }
   /* each card lies over the foot of the one behind it (the order is the pack's, not the page's) */
   .svc-detail:not(.is-back) {
-    margin-top: -1.25rem;
+    margin-top: -1.35rem;
   }
   /* the front one: nothing lies over it */
   .svc-detail.is-on {
@@ -2035,30 +2050,6 @@ h2.giant:not(.is-huge) {
   }
   .svc-body > div > :first-child {
     padding-top: 0.75rem;
-  }
-}
-/* all cards unfolded (admin: Appearance, separately for phones and upright tablets); the stack stays, and the chosen
-   one still comes forward. Otherwise the cards behind show their titles. */
-@media (max-width: 767px) {
-  .svc.is-expanded-phone .svc-body {
-    grid-template-rows: 1fr;
-    visibility: visible;
-    opacity: 1;
-    transition: none;
-  }
-  .svc.is-expanded-phone .svc-head-chevron {
-    display: none;
-  }
-}
-@media (orientation: portrait) and (min-width: 768px) and (max-width: 1100px) {
-  .svc.is-expanded-tablet .svc-body {
-    grid-template-rows: 1fr;
-    visibility: visible;
-    opacity: 1;
-    transition: none;
-  }
-  .svc.is-expanded-tablet .svc-head-chevron {
-    display: none;
   }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce), (orientation: portrait) and (max-width: 1100px) and (prefers-reduced-motion: reduce) {

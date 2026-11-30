@@ -49,9 +49,14 @@ async function toggle(id: string) {
   // down from the card's top, moved up only as far as it must to stay within the list
   boxes.value[id] = { top: Math.min(0, list - card.offsetTop - height) - EDGE, height };
 }
-watch(closingId, (id) => {
+watch(closingId, (id, before) => {
+  // a face that was scrolled while open goes back to its top: on the way, and for certain once it has settled
+  const settled = before ? faces.get(before) : undefined;
+  if (settled && before !== openId.value) settled.scrollTop = 0;
   const face = id ? faces.get(id) : undefined;
-  if (face) boxes.value[id!] = resting(face);
+  if (!face) return;
+  face.scrollTo({ top: 0, behavior: "smooth" });
+  boxes.value[id!] = resting(face);
 });
 onMounted(() => {
   const mq = window.matchMedia(PHONE);

@@ -1,5 +1,5 @@
-/** As long as the lift's transitions in the CSS (--settle). */
-const SETTLE_MS = 500;
+/** A little longer than the lift's transitions in the CSS (--settle), which start a frame or more after this clock. */
+const SETTLE_MS = 600;
 
 /**
  * One experience card at a time lifted out of the tree to show everything. Another click on it, a click away from the

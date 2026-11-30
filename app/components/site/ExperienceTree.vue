@@ -30,8 +30,8 @@ const { openId, closingId, full, toggle: lift, close } = useCardLift(".exp-tree 
 const boxes = ref<Record<string, { top: number; height: number }>>({});
 const faces = new Map<string, HTMLElement>();
 const keepFace = (id: string, el: unknown) => void (el ? faces.set(id, el as HTMLElement) : faces.delete(id));
-const EDGE = 2; // the card's top border: the face covers it
-const resting = (face: HTMLElement) => ({ top: -EDGE, height: face.parentElement!.offsetHeight });
+/** the face at rest fills its card exactly */
+const resting = (face: HTMLElement) => ({ top: 0, height: face.parentElement!.offsetHeight });
 async function toggle(id: string) {
   if (!stacked.value || !lift(id)) return;
   const role = byId.value[id];
@@ -47,7 +47,7 @@ async function toggle(id: string) {
   const around = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
   const height = Math.min(list, Math.max(card.offsetHeight, inner.offsetHeight + around));
   // down from the card's top, moved up only as far as it must to stay within the list
-  boxes.value[id] = { top: Math.min(0, list - card.offsetTop - height) - EDGE, height };
+  boxes.value[id] = { top: Math.min(0, list - card.offsetTop - height), height };
 }
 watch(closingId, (id, before) => {
   // a face that was scrolled while open goes back to its top: on the way, and for certain once it has settled

@@ -1450,10 +1450,10 @@ h2.giant:not(.is-huge) {
 }
 
 /* ---------- Experience on phones and upright tablets: compact cards that lift out ---------- */
-@property --keep {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
+@property --face-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
 }
 /* larger screens: the face and its content add nothing to the card */
 .exp-face,
@@ -1468,27 +1468,51 @@ h2.giant:not(.is-huge) {
     flex: 1;
     flex-direction: column;
   }
-  .exp-tree > ol > .exp-card {
+  /* The card is only a place in the list: its face draws all of it, resting, lifted and on the way back, so nothing
+     changes hands when a card has closed */
+  .exp-tree > ol > .exp-card,
+  .exp-tree > ol > .exp-card.is-on,
+  .exp-tree > ol > .exp-card:hover {
     flex: 1 0 auto;
     gap: 0;
     padding: 0;
+    border: 0;
     border-radius: 1.1rem;
+    background: transparent;
+    box-shadow: none;
     cursor: pointer;
   }
-  /* the face fills the card and shows as much as fits, fading out at the foot (--keep: how much of the foot shows,
-     none at rest, all when lifted; --foot: the padding below the text, once the face covers the whole card) */
+  /* it shows as much as fits, fading out at the foot */
   .exp-face {
-    --pad: 0.7rem 0.8rem;
+    --face-bg: color-mix(in srgb, var(--ui-bg-muted) 40%, var(--ui-bg));
+    position: relative;
     display: flex;
     min-height: 0;
     flex: 1 1 0;
     flex-direction: column;
     overflow: hidden;
-    margin: var(--pad);
-    --keep: 0;
-    --foot: 0rem;
-    -webkit-mask: linear-gradient(#000 calc(100% - var(--foot) - 1.4rem), rgb(0 0 0 / var(--keep)) calc(100% - var(--foot)));
-    mask: linear-gradient(#000 calc(100% - var(--foot) - 1.4rem), rgb(0 0 0 / var(--keep)) calc(100% - var(--foot)));
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--ui-border);
+    border-top: 2px solid var(--lane);
+    border-radius: 1.1rem;
+    background: var(--face-bg);
+  }
+  .exp-face::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2.1rem;
+    border-radius: inherit;
+    background: linear-gradient(transparent, var(--face-bg) 80%);
+    pointer-events: none;
+  }
+  /* the role your picture is passing */
+  .exp-card.is-on .exp-face {
+    --face-bg: var(--ui-bg-elevated);
+    border-color: var(--lane);
+    box-shadow: 0 10px 28px -18px var(--lane);
   }
   .exp-inner {
     display: flex;
@@ -1515,54 +1539,45 @@ h2.giant:not(.is-huge) {
     line-height: 1.35;
   }
 
-  /* lifted (and on the way back): the face is the card, over the others */
+  /* lifted (and on the way back): the face leaves its place and lies over the others */
   .exp-tree {
     --settle: 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  /* eased at both ends on the way back: it starts fast otherwise, over a long way */
+  .exp-tree > ol > .exp-card.is-closing {
+    --settle: 0.5s cubic-bezier(0.45, 0, 0.25, 1);
+  }
   .exp-face.is-up {
     position: absolute;
-    right: -1px;
-    left: -1px;
-    margin: 0;
-    padding: var(--pad);
-    --foot: 0.7rem;
-    border: 1px solid transparent;
-    border-top-width: 2px;
-    border-radius: 1.1rem;
-    border-top-color: var(--lane);
+    right: 0;
+    left: 0;
+  }
+  .exp-face,
+  .exp-face::after {
     transition:
-      --keep var(--settle),
+      --face-bg var(--settle),
       top var(--settle),
       height var(--settle),
       translate var(--settle),
       scale var(--settle),
-      background-color var(--settle),
+      opacity var(--settle),
       border-color var(--settle),
       box-shadow var(--settle);
   }
-  /* on the way back: eased at both ends (it starts fast otherwise, over a long way), and painted the colour the card
-     is at rest, so nothing changes when the card takes over again */
-  .exp-tree > ol > .exp-card.is-closing {
-    --settle: 0.5s cubic-bezier(0.45, 0, 0.25, 1);
-  }
-  .exp-card.is-closing .exp-face {
-    background: color-mix(in srgb, var(--ui-bg-muted) 40%, var(--ui-bg));
-  }
-  .exp-card.is-closing.is-on .exp-face {
-    background: var(--ui-bg-elevated);
-  }
   .exp-card.is-lifted .exp-face {
-    --keep: 1;
+    --face-bg: var(--ui-bg-elevated);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
     translate: 0 -6px;
     scale: 1.03;
     border-color: var(--lane);
-    background: var(--ui-bg-elevated);
     box-shadow:
       0 30px 60px -20px rgb(0 0 0 / 0.55),
       0 10px 24px -12px var(--lane);
+  }
+  .exp-card.is-lifted .exp-face::after {
+    opacity: 0;
   }
   .exp-tree > ol > .exp-card.is-lifted,
   .exp-tree > ol > .exp-card.is-closing {
@@ -1571,9 +1586,6 @@ h2.giant:not(.is-huge) {
   }
   .exp-tree > ol > .exp-card.is-lifted {
     z-index: 20;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
   }
   .exp-tree > ol > .exp-card,
   .exp-graph {
@@ -1603,7 +1615,8 @@ h2.giant:not(.is-huge) {
     animation-play-state: paused;
   }
   @media (prefers-reduced-motion: reduce) {
-    .exp-face.is-up,
+    .exp-face,
+    .exp-face::after,
     .exp-tree > ol > .exp-card,
     .exp-graph {
       transition: none;
@@ -1965,7 +1978,17 @@ h2.giant:not(.is-huge) {
   .svc-detail:not(.is-back) {
     margin-top: -1.35rem;
   }
-  /* the front one: nothing lies over it */
+  /* the front one takes the rest of the screen, its content spread over that height */
+  .svc-detail.is-on {
+    flex: 1 0 auto;
+  }
+  .svc-detail.is-on .svc-body {
+    flex: 1;
+  }
+  .svc-detail.is-on .svc-body > div {
+    justify-content: space-evenly;
+  }
+  /* nothing lies over it */
   .svc-detail.is-on {
     padding-bottom: 1.25rem;
     border-color: var(--ui-primary);

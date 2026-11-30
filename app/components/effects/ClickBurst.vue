@@ -1,10 +1,12 @@
 <script setup lang="ts">
-// Every click on the public site throws a small burst of code symbols. Decorative; off for reduced motion.
+// Every click on the public site throws a small burst of code symbols. Decorative; off for reduced motion. Not on the
+// theme toggle: its ripple takes a picture of the page, freezing the symbols mid-flight, so the change stutters.
 const SYMBOLS = ["{ }", "</>", "=>", "0", "1", ";", "&&"];
 const root = ref<HTMLElement>();
 
 function burst(e: PointerEvent) {
   if (!root.value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if ((e.target as Element).closest?.(".theme-toggle")) return;
   for (let i = 0; i < 12; i++) {
     const s = document.createElement("span");
     const angle = (i / 12) * Math.PI * 2;

@@ -1599,16 +1599,25 @@ h2.giant:not(.is-huge) {
     }
   }
 }
-/* side by side sections: the tree takes exactly the height of the screen, and the cards share it */
+/* side by side sections: the tree takes exactly the height of the screen (under the title), and the cards share it.
+   Education follows below, a scroll away */
 @media (max-width: 767px) and (min-height: 560px) and (prefers-reduced-motion: no-preference), (orientation: portrait) and (max-width: 1100px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
   #experience .stage-panel-scroll > div {
     height: 100%;
     gap: 1rem;
   }
   #experience .exp-fill,
-  #experience .exp-tree,
   #experience .exp-tree > ol {
     min-height: 0;
+  }
+  #experience .exp-tree {
+    flex: 0 0 100%;
+    /* with more roles than the screen holds, the tree is as tall as their smallest cards */
+    min-height: calc(var(--roles) * 6.2rem);
+  }
+  /* the scroll ends with some room under the last entry */
+  #experience .exp-fill > section {
+    padding-bottom: 1rem;
   }
   #experience .exp-tree > ol {
     gap: 0.7rem;
@@ -1908,7 +1917,7 @@ h2.giant:not(.is-huge) {
 .svc-body > div {
   display: contents;
 }
-/* phones: no list. The cards are stacked, each showing its name; the open one unfolds. */
+/* phones: no list. The cards are a pack: the chosen one unfolded at the front, the names of the others above it. */
 @media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
   .svc-names {
     display: none;
@@ -1930,32 +1939,24 @@ h2.giant:not(.is-huge) {
     visibility: visible;
     opacity: 1;
     translate: none;
-    /* waiting in the stack: set back a little */
-    scale: 0.93;
+    /* each card further back in the pack is a little narrower */
+    margin-inline: calc(var(--depth) * 0.6rem);
     transition:
-      scale 0.45s cubic-bezier(0.2, 1.2, 0.3, 1),
+      margin 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
       box-shadow 0.45s ease,
       border-color 0.35s ease;
   }
-  /* each card lies over the foot of the one before */
-  .svc-detail + .svc-detail {
+  /* each card lies over the foot of the one behind it (the order is the pack's, not the page's) */
+  .svc-detail:not(.is-back) {
     margin-top: -1.25rem;
   }
-  /* the one being viewed comes forward out of the stack, over its neighbours on both sides */
+  /* the front one: nothing lies over it */
   .svc-detail.is-on {
-    scale: 1;
+    padding-bottom: 1.25rem;
     border-color: var(--ui-primary);
     box-shadow:
       0 -14px 28px -14px rgb(0 0 0 / 0.65),
       0 24px 36px -16px rgb(0 0 0 / 0.65);
-  }
-  /* the card after it still tucks under, so give the front one its full foot */
-  .svc-detail.is-on:not(:last-child) {
-    padding-bottom: 1.25rem;
-    margin-bottom: 0.4rem;
-  }
-  .svc-detail:last-child {
-    padding-bottom: 1rem;
   }
   .svc-head {
     display: flex;

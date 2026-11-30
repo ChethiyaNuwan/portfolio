@@ -22,6 +22,21 @@ const held = ref(false);
 let visible = false;
 let timer: ReturnType<typeof setInterval> | undefined;
 let io: IntersectionObserver | undefined;
+
+// Phones and upright tablets: the cards are a pack. The chosen one is at the front, at the bottom, and the titles of the
+// others peek out above it; the next to come is at the back. This is each card's place, from 0 at the back.
+const place = (i: number) => (i - chosen.value - 1 + services.value.length * 2) % services.value.length;
+// cards changing places slide there
+watch(chosen, async () => {
+  if (!window.matchMedia(PHONE).matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cards = [...(root.value?.querySelectorAll<HTMLElement>(".svc-detail") ?? [])];
+  const before = cards.map((c) => c.getBoundingClientRect().top);
+  await nextTick();
+  cards.forEach((c, i) => {
+    const from = before[i]! - c.getBoundingClientRect().top;
+    if (from) c.animate({ translate: [`0 ${from}px`, "0 0"] }, { duration: 550, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+  });
+});
 function restart() {
   clearInterval(timer);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -89,7 +104,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="svc-stage">
-          <article v-for="(s, i) in services" :id="`svc-${s.id}`" :key="s.id" role="tabpanel" class="svc-detail" :class="{ 'is-on': chosen === i }" :style="{ zIndex: chosen === i ? services.length + 1 : i + 1 }" :aria-labelledby="`svc-tab-${s.id}`">
+          <article v-for="(s, i) in services" :id="`svc-${s.id}`" :key="s.id" role="tabpanel" class="svc-detail" :class="{ 'is-on': chosen === i, 'is-back': place(i) === 0 }" :style="{ zIndex: place(i) + 1, order: place(i), '--depth': services.length - 1 - place(i) }" :aria-labelledby="`svc-tab-${s.id}`">
             <header class="svc-head" @click="choose(i)">
               <span class="svc-icon" aria-hidden="true"><span :style="mask(s.icon)" /></span>
               <!-- phones: the header is the way to open a card; wider screens have the highlighted name in the list, so

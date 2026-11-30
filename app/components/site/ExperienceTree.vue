@@ -242,7 +242,7 @@ function connector(it: (typeof layout.value.items)[number]) {
 </script>
 
 <template>
-  <div ref="rootEl" class="exp-tree relative lg:h-[var(--h)]" :class="openId && 'has-lift'" :style="{ '--h': `${layout.height}px` }">
+  <div ref="rootEl" class="exp-tree relative lg:h-[var(--h)]" :class="openId && 'has-lift'" :style="{ '--h': `${layout.height}px`, '--roles': layout.items.length }">
     <svg ref="deskSvg" :class="{ 'is-drawn': seen }" class="tree-desk pointer-events-none absolute left-1/2 top-0 hidden -translate-x-1/2 overflow-visible lg:block" :width="W" :height="layout.height" :viewBox="`0 0 ${W} ${layout.height}`" aria-hidden="true">
       <line :x1="C" y1="0" :x2="C" :y2="layout.height" stroke="var(--ui-border-accented)" stroke-width="2" />
       <g v-if="motionOk" class="tree-ball">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PHONE } from "~/utils/screens";
 import { DEFAULT_ANCHOR, headAnchor, isSeeThrough, solidAt, type Anchor } from "~/utils/intro";
 
 // The person in the centre of the home page: the desktop image, and on phones the mobile image. An empty mobile image
@@ -64,7 +65,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="intro-portrait" :class="{ 'is-soft': soft, 'is-pointed': pointed }">
     <picture>
-      <source v-if="props.mobile" media="(max-width: 767px)" :srcset="props.mobile" />
+      <source v-if="props.mobile" :media="PHONE" :srcset="props.mobile" />
       <img ref="img" :src="props.desktop || props.avatar" :alt="`Portrait of ${props.name}`" width="960" height="960" fetchpriority="high" @load="measure" />
     </picture>
   </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PHONE } from "~/utils/screens";
 const label = useSectionLabel("work", "Projects");
 // Side-by-side sections: a spatial view that fits the screen. Otherwise (very short windows, reduced motion, before
 // scripts start) it is the plain grid.
@@ -9,7 +10,7 @@ const phone = ref(false);
 let query: MediaQueryList | undefined;
 const sync = () => (phone.value = !!query?.matches);
 onMounted(() => {
-  query = window.matchMedia("(max-width: 767px)");
+  query = window.matchMedia(PHONE);
   query.addEventListener("change", sync);
   sync();
 });

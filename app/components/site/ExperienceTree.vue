@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PHONE, WIDE } from "~/utils/screens";
 // Experience drawn as a git graph: a trunk, with one branch per role. A branch forks off at the start date and
 // merges back at the end date, and its length is proportional to how long the role lasted. Open-ended roles keep
 // an open tip ("now"). Cards alternate sides. On small screens it is a plain list of cards.
@@ -7,7 +8,7 @@ import { durationLabel, layoutTree, parsePeriod } from "~/utils/timeline";
 const content = await useContent();
 const now = new Date();
 
-const OPTS = { pxPerMonth: 20, cardHeight: 300, cardGap: 24, minBranch: 64, padTop: 48, padBottom: 40 };
+const OPTS = { pxPerMonth: 8, cardHeight: 208, cardGap: 16, minBranch: 48, padTop: 48, padBottom: 40 };
 const W = 260; // width of the graph column
 const C = W / 2; // trunk x
 const LANE = 62; // lane offset from the trunk
@@ -25,7 +26,7 @@ const layout = computed(() =>
 const openId = ref<string | null>(null);
 const compact = ref(false);
 onMounted(() => {
-  const mq = window.matchMedia("(max-width: 767px)");
+  const mq = window.matchMedia(PHONE);
   compact.value = mq.matches;
   mq.addEventListener("change", (e) => (compact.value = e.matches));
 });
@@ -164,8 +165,8 @@ onMounted(() => {
   motionOk.value = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!motionOk.value) return;
   poll = setInterval(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)").matches;
-    const svg = desktop ? deskSvg.value : window.matchMedia("(max-width: 767px)").matches ? mobSvg.value : undefined;
+    const desktop = window.matchMedia(WIDE).matches;
+    const svg = desktop ? deskSvg.value : window.matchMedia(PHONE).matches ? mobSvg.value : undefined;
     if (!svg || !svg.getCurrentTime || (!desktop && settling.value)) return void (active.value = []);
     const h = desktop ? layout.value.height : trunkHeight.value;
     const dur = desktop ? T.value : TM.value;
@@ -200,7 +201,7 @@ function connector(it: (typeof layout.value.items)[number]) {
   const x = laneX(it.side);
   const edge = it.side === "right" ? W : 0;
   const dir = it.side === "right" ? 1 : -1;
-  const cy = it.cardTop + 44;
+  const cy = it.cardTop + 40;
   const ay = Math.min(it.yBottom - 30, Math.max(it.yTop + 30, cy));
   return { ay, x, path: `M ${x} ${ay} C ${x + dir * 30} ${ay}, ${edge - dir * 30} ${cy}, ${edge} ${cy}` };
 }
@@ -288,7 +289,7 @@ function connector(it: (typeof layout.value.items)[number]) {
       <li
         v-for="(it, n) in layout.items"
         :key="it.id"
-        class="drop exp-card relative flex flex-col gap-3 overflow-hidden border border-default border-t-2 bg-muted/40 p-5 max-lg:overflow-visible md:max-lg:before:absolute md:max-lg:before:-left-[1.72rem] md:max-lg:before:top-5 md:max-lg:before:size-3.5 md:max-lg:before:rounded-full md:max-lg:before:bg-[var(--lane)] md:max-lg:before:ring-4 md:max-lg:before:ring-[var(--ui-bg)] lg:absolute lg:top-[var(--y)] lg:h-[300px] lg:w-[calc(50%-138px)]"
+        class="drop exp-card relative flex flex-col gap-3 overflow-hidden border border-default border-t-2 bg-muted/40 p-5 max-lg:overflow-visible md:max-lg:before:absolute md:max-lg:before:-left-[1.72rem] md:max-lg:before:top-5 md:max-lg:before:size-3.5 md:max-lg:before:rounded-full md:max-lg:before:bg-[var(--lane)] md:max-lg:before:ring-4 md:max-lg:before:ring-[var(--ui-bg)] lg:absolute lg:top-[var(--y)] lg:h-[208px] lg:gap-2 lg:p-4 lg:w-[calc(50%-138px)]"
         :class="[it.side === 'right' ? 'lg:left-[calc(50%+138px)]' : 'lg:left-0', active.includes(n) && 'is-on']"
         :style="{ '--y': `${it.cardTop}px`, '--i': n, '--lane': color(it.lane), borderTopColor: color(it.lane) }"
       >
@@ -297,7 +298,7 @@ function connector(it: (typeof layout.value.items)[number]) {
           :type="compact ? 'button' : undefined"
           :aria-expanded="compact ? openId === it.id : undefined"
           :aria-controls="compact ? `exp-${it.id}` : undefined"
-          class="flex w-full flex-col gap-3 text-left max-md:cursor-pointer"
+          class="flex w-full flex-col gap-3 text-left lg:gap-2 max-md:cursor-pointer"
           @click="compact && toggle(it.id)"
         >
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -314,11 +315,11 @@ function connector(it: (typeof layout.value.items)[number]) {
           </div>
         </component>
         <div :id="`exp-${it.id}`" class="exp-body min-h-0" :data-open="openId === it.id">
-          <div class="flex min-h-0 flex-col gap-3">
-            <div v-if="byId[it.id]!.labels.length" class="flex flex-wrap gap-2">
+          <div class="flex min-h-0 flex-col gap-3 lg:gap-2">
+            <div v-if="byId[it.id]!.labels.length" class="flex flex-wrap gap-2 lg:h-5 lg:shrink-0 lg:overflow-hidden">
               <UBadge v-for="l in byId[it.id]!.labels" :key="l" :label="l" color="neutral" variant="outline" />
             </div>
-            <p class="min-h-0 text-sm leading-relaxed text-muted lg:line-clamp-4">{{ byId[it.id]!.description }}</p>
+            <p class="min-h-0 text-sm leading-relaxed text-muted lg:line-clamp-2">{{ byId[it.id]!.description }}</p>
           </div>
         </div>
       </li>

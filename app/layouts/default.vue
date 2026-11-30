@@ -32,6 +32,9 @@ watch(splashDone, (done) => (arriving.value = done && content.value.theme.splash
 </script>
 
 <template>
+  <!-- first, so its HTML arrives before the page's: on a slow connection the browser paints what it has so far -->
+  <SplashScreen />
+
   <a
     href="#main"
     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-default focus:px-4 focus:py-2 focus:text-highlighted focus:ring-2 focus:ring-primary"
@@ -52,5 +55,4 @@ watch(splashDone, (done) => (arriving.value = done && content.value.theme.splash
   <SiteFooter />
   <SectionPalette />
   <ClickBurst v-if="content.theme.clickBurst" />
-  <SplashScreen />
 </template>

@@ -1,6 +1,28 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+/* A tablet held upright gets the phone layout (keep in sync with utils/screens.ts) */
+@custom-variant max-md {
+  @media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
+    @slot;
+  }
+}
+@custom-variant md {
+  @media (min-width: 1101px), (min-width: 768px) and (orientation: landscape) {
+    @slot;
+  }
+}
+@custom-variant max-lg {
+  @media (max-width: 1023px), (orientation: portrait) and (max-width: 1100px) {
+    @slot;
+  }
+}
+@custom-variant lg {
+  @media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 /* True only when the sideways stage is active: tablet and desktop (same query as HorizontalStage.vue) */
 @custom-variant stage (@media (min-height: 560px) and (prefers-reduced-motion: no-preference));
 
@@ -318,7 +340,8 @@ h3 {
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     overscroll-behavior-x: contain;
-    touch-action: pan-y; /* sideways drags are handled in HorizontalStage.vue as detented ticks */
+    touch-action: pan-x pan-y; /* the finger scrolls both ways itself; sideways it snaps to a section */
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
   .stage-scroller::-webkit-scrollbar {
@@ -584,7 +607,7 @@ h3 {
   }
 }
 /* phones: one question and answer at a time */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
   .faq-viewport {
     height: 12.5rem;
     padding-block: 0;
@@ -748,7 +771,7 @@ h3 {
   min-height: 0;
   overflow: hidden;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
   .exp-body {
     transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.8, 0.1, 1), opacity 0.35s ease, visibility 0s linear 0s;
   }
@@ -797,8 +820,15 @@ h3 {
   .exp-body { transition: none !important; }
 }
 
+/* a tablet held upright has the phone layout, so everything in it is a size up */
+@media (orientation: portrait) and (min-width: 768px) and (max-width: 1100px) {
+  html {
+    font-size: 125%;
+  }
+}
+
 /* ---------- Phones: tighter page padding, no edge arrows (the footer has previous / next) ---------- */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
   .stage-panel-scroll {
     --stage-pad-x: 0.875rem;
     padding: 1rem var(--stage-pad-x);
@@ -807,12 +837,6 @@ h3 {
   .stage-edge-right.stage-nudge {
     display: none;
   }
-}
-
-/* Phones: native finger-following sideways swipe between sections (no detents) */
-.stage-scroller.native-swipe {
-  touch-action: pan-x pan-y;
-  -webkit-overflow-scrolling: touch;
 }
 
 /* ---------- Theme change ripple (View Transitions): the page animates the new theme itself ---------- */

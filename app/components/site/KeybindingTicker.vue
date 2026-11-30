@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { WIDE } from "~/utils/screens";
 // Footer control that cycles through the key bindings, sliding each one up in turn with what it does.
 // Clicking (or pressing "?") opens a small popover above it listing every binding.
 // (Reduced motion: shows the first binding without cycling.)
@@ -30,7 +31,7 @@ function onKey(e: KeyboardEvent) {
   const el = e.target instanceof HTMLElement ? e.target : null;
   const typing = !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   if (typing || paletteOpen.value || !matchesAny(e, KEYMAP.help)) return;
-  if (!window.matchMedia("(min-width: 1024px)").matches) return; // the control is only shown on larger screens
+  if (!window.matchMedia(WIDE).matches) return; // the control is only shown on larger screens
   e.preventDefault();
   open.value = !open.value;
 }

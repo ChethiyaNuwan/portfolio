@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PHONE } from "~/utils/screens";
 // FAQ that types itself: each question types out, then its answer, then the next pair. The complete text is always
 // in the page (one span per character, revealed by CSS delays), so readers and agents are not affected by the effect.
 const props = defineProps<{ items: { id: string; question: string; answer: string }[] }>();
@@ -47,7 +48,7 @@ const lines = computed(() => {
 // The visitor can still scroll by hand; automatic scrolling backs off for a few seconds after they do.
 const VISIBLE = ref(3); // one at a time on phones
 onMounted(() => {
-  if (window.matchMedia("(max-width: 767px)").matches) VISIBLE.value = 1;
+  if (window.matchMedia(PHONE).matches) VISIBLE.value = 1;
 });
 const MANUAL_HOLD = 3500;
 let lastManual = 0;

@@ -23,9 +23,8 @@ const index = computed(() => panels.value.findIndex((p) => p.id === activeId.val
 const prev = computed(() => panels.value[index.value - 1]);
 const next = computed(() => panels.value[index.value + 1]);
 
-// Phones: the finger drives the scroll natively (smooth and 1:1, snapping to the nearest section). The detented
-// tick gestures stay for trackpads, wheels and larger touch screens. A light tap marks each section the finger passes.
-const nativeSwipe = () => window.matchMedia("(max-width: 767px)").matches;
+// Touch screens: the finger drives the scroll natively (smooth and 1:1, snapping to the nearest section), with a light
+// tap for each section it passes. The detented ticks are for trackpads and wheels.
 let fingerDown = false;
 const onFingerDown = () => (fingerDown = true);
 const onFingerUp = () => (fingerDown = false);
@@ -143,66 +142,15 @@ function onWheel(e: WheelEvent) {
   for (let i = 0; i < Math.abs(n); i++) move(n > 0 ? 1 : -1, true);
 }
 
-// Touch: dragging sideways ticks every 80px of finger travel (the browser only pans vertically, see touch-action);
-// a quick flick adds a few more ticks, like spinning a crown.
-const touchTicks = createTickAccumulator({ threshold: 80, quietMs: 600, maxPerPush: 3 });
-let touch: { x: number; y: number; t: number; lastX: number; dragging: boolean; ticks: number } | null = null;
-let flickTimers: ReturnType<typeof setTimeout>[] = [];
-
-function onTouchStart(e: TouchEvent) {
-  const t = e.touches[0];
-  flickTimers.forEach(clearTimeout);
-  flickTimers = [];
-  touchTicks.reset();
-  touch = t ? { x: t.clientX, y: t.clientY, t: performance.now(), lastX: t.clientX, dragging: false, ticks: 0 } : null;
-}
-
-function onTouchMove(e: TouchEvent) {
-  const t = e.touches[0];
-  if (!touch || !t) return;
-  const dx = t.clientX - touch.lastX;
-  touch.lastX = t.clientX;
-  if (!touch.dragging) {
-    const totalX = t.clientX - touch.x;
-    const totalY = t.clientY - touch.y;
-    if (Math.abs(totalX) > 12 && Math.abs(totalX) > Math.abs(totalY) * 1.2) touch.dragging = true;
-    else return;
-  }
-  const n = touchTicks.push(-dx, performance.now()); // finger moving left = forward
-  for (let i = 0; i < Math.abs(n); i++) if (move(n > 0 ? 1 : -1, true)) touch.ticks++;
-}
-
-function onTouchEnd(e: TouchEvent) {
-  const start = touch;
-  touch = null;
-  const t = e.changedTouches[0];
-  if (!start || !t) return;
-  const dx = t.clientX - start.x;
-  const dy = t.clientY - start.y;
-  if (Math.abs(dx) < 16 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-  const dir = dx < 0 ? 1 : -1;
-  const velocity = Math.abs(dx) / Math.max(1, performance.now() - start.t); // px per ms
-  if (start.ticks === 0) move(dir, true); // a short swipe is still one tick
-  const extra = Math.min(3, Math.floor(velocity / 1.1)); // a hard flick keeps spinning
-  for (let i = 0; i < extra; i++) flickTimers.push(setTimeout(() => move(dir, true), 130 * (i + 1)));
-}
-
 function enable() {
   if (horizontal.value) return;
   horizontal.value = true;
   mode.value = "sideways";
   scroller.value?.addEventListener("scroll", onScroll, { passive: true });
   scroller.value?.addEventListener("wheel", onWheel, { passive: false });
-  if (nativeSwipe()) {
-    scroller.value?.addEventListener("touchstart", onFingerDown, { passive: true });
-    scroller.value?.addEventListener("touchend", onFingerUp, { passive: true });
-    scroller.value?.addEventListener("touchcancel", onFingerUp, { passive: true });
-    scroller.value?.classList.add("native-swipe");
-  } else {
-    scroller.value?.addEventListener("touchstart", onTouchStart, { passive: true });
-    scroller.value?.addEventListener("touchmove", onTouchMove, { passive: true });
-    scroller.value?.addEventListener("touchend", onTouchEnd, { passive: true });
-  }
+  scroller.value?.addEventListener("touchstart", onFingerDown, { passive: true });
+  scroller.value?.addEventListener("touchend", onFingerUp, { passive: true });
+  scroller.value?.addEventListener("touchcancel", onFingerUp, { passive: true });
   window.addEventListener("keydown", onKey);
   window.addEventListener("resize", onScroll);
   const hash = location.hash.slice(1);
@@ -219,15 +167,10 @@ function disable() {
   if (mode.value === "sideways") mode.value = "page";
   scroller.value?.removeEventListener("scroll", onScroll);
   scroller.value?.removeEventListener("wheel", onWheel);
-  scroller.value?.removeEventListener("touchstart", onTouchStart);
-  scroller.value?.removeEventListener("touchmove", onTouchMove);
-  scroller.value?.removeEventListener("touchend", onTouchEnd);
   scroller.value?.removeEventListener("touchstart", onFingerDown);
   scroller.value?.removeEventListener("touchend", onFingerUp);
   scroller.value?.removeEventListener("touchcancel", onFingerUp);
-  scroller.value?.classList.remove("native-swipe");
   fingerDown = false;
-  flickTimers.forEach(clearTimeout);
   clearTimeout(pendingTimer);
   window.removeEventListener("keydown", onKey);
   window.removeEventListener("resize", onScroll);

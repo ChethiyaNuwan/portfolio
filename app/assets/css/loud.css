@@ -518,6 +518,13 @@
   background: var(--ui-primary);
   color: var(--on-accent);
 }
+/* the lifted, tilted card still covers where it was resting, or a pointer near its edge would drop it again
+   (the right side rises furthest) */
+.intro-stat:hover::after {
+  content: "";
+  position: absolute;
+  inset: 0 -2px -14px;
+}
 .intro-stat dd {
   font-family: var(--font-giant);
   font-size: 1.2rem;
@@ -624,7 +631,7 @@
   padding: 0.6rem 0.625rem 0;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
   .intro-art {
     position: absolute;
     inset: 0;
@@ -685,7 +692,7 @@
     font-size: 1.1rem;
   }
 }
-@media (min-width: 1024px) and (max-height: 760px) {
+@media (min-width: 1101px) and (max-height: 760px), (min-width: 1024px) and (orientation: landscape) and (max-height: 760px) {
   .intro-right {
     gap: 0.6rem;
   }
@@ -711,7 +718,7 @@
     -webkit-line-clamp: 6;
   }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023px), (orientation: portrait) and (max-width: 1100px) {
   /* As much room under the scrolling words as over them. The navigation below already has blank space above its
      content, so the strip's own blank bottom edge is tucked away. */
   .intro-marquee {
@@ -742,7 +749,7 @@
 }
 
 /* short phones: give the buttons their room by trimming the photo area and the intro paragraph */
-@media (max-width: 1023px) and (max-height: 720px) {
+@media (max-width: 1023px) and (max-height: 720px), (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
   .intro-art {
     min-height: 10rem;
   }
@@ -797,7 +804,7 @@
 .big-marquee-word {
   transition: text-shadow 0.3s;
 }
-@media (min-width: 1024px) {
+@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
   .big-marquee-word,
   .big-marquee-star {
     font-size: 2.1rem;
@@ -948,6 +955,18 @@ h2.giant:not(.is-huge) {
   background: var(--ui-primary);
   color: var(--on-accent);
 }
+/* the address stays on one line: its size follows the room there is and how long it is */
+.contact-address {
+  container-type: inline-size;
+}
+.contact-mail {
+  font-size: min(3.75rem, calc(175cqi / var(--chars)));
+  line-height: 1.3;
+}
+.contact-detail {
+  font-size: clamp(1.6rem, 3.6vw, 2.25rem);
+  line-height: 1.4;
+}
 .contact-mail {
   text-decoration: underline;
   text-decoration-color: var(--ui-primary);
@@ -1026,13 +1045,13 @@ h2.giant:not(.is-huge) {
   gap: 4cqw;
   perspective: 1400px;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
   .wall-columns {
     --size: var(--size-phone, 1);
   }
 }
 /* desktop: the front picture fills most of the space */
-@media (min-width: 1024px) {
+@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
   .wall {
     -webkit-mask: linear-gradient(#0000, #000 10%, #000 90%, #0000);
     mask: linear-gradient(#0000, #000 10%, #000 90%, #0000);
@@ -1236,7 +1255,7 @@ h2.giant:not(.is-huge) {
 }
 
 /* ---------- Experience on phones: compact cards ---------- */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
   /* the cards share the section's whole height, and what is in them grows with the screen */
   .exp-fill,
   .exp-tree,
@@ -1294,7 +1313,7 @@ h2.giant:not(.is-huge) {
   }
 }
 
-/* ---------- Experience: the desktop tree grows from the bottom up ---------- */
+/* ---------- Experience: the desktop tree draws itself, downwards in landscape, upwards in portrait ---------- */
 .tree-desk {
   clip-path: inset(100% -50% -40px -50%);
 }
@@ -1302,8 +1321,14 @@ h2.giant:not(.is-huge) {
   clip-path: inset(-40px -50% -40px -50%);
   transition: clip-path 1.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
+@media (orientation: landscape) {
+  .tree-desk:not(.is-drawn) {
+    clip-path: inset(-40px -50% 100% -50%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tree-desk {
+  .tree-desk,
+  .tree-desk:not(.is-drawn) {
     clip-path: none;
   }
 }
@@ -1442,7 +1467,7 @@ h2.giant:not(.is-huge) {
   text-overflow: ellipsis;
   color: var(--ui-text-highlighted);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
   .svc {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -1503,7 +1528,7 @@ h2.giant:not(.is-huge) {
   display: contents;
 }
 /* phones: no list. The cards are stacked, each showing its name; the open one unfolds. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
   .svc-names {
     display: none;
   }
@@ -1630,7 +1655,7 @@ h2.giant:not(.is-huge) {
     padding-top: 0.75rem;
   }
 }
-@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 767px) and (prefers-reduced-motion: reduce), (orientation: portrait) and (max-width: 1100px) and (prefers-reduced-motion: reduce) {
   .svc-detail,
   .svc-detail.is-on,
   .svc-body,

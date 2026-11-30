@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PHONE, WIDE } from "~/utils/screens";
 import { splitRole } from "~/utils/decode";
 import { DEFAULT_ANCHOR, layoutIntro, type Anchor } from "~/utils/intro";
 
@@ -25,9 +26,9 @@ function fitArt() {
   const box = art.value;
   const name = box?.querySelector<HTMLElement>(".intro-name");
   if (!box || !name || !box.clientHeight) return;
-  const narrow = window.matchMedia("(max-width: 1023px)").matches;
+  const narrow = !window.matchMedia(WIDE).matches;
   // phones have their own image and size (same width limit as the mobile image)
-  const size = window.matchMedia("(max-width: 767px)").matches ? content.value.theme.avatarSizeMobile : content.value.theme.avatarSize;
+  const size = window.matchMedia(PHONE).matches ? content.value.theme.avatarSizeMobile : content.value.theme.avatarSize;
   name.style.fontSize = "100px";
   const nameWidthAt100 = name.offsetWidth;
   const capHeight = name.offsetHeight / 100;
@@ -49,7 +50,7 @@ function level() {
   const r = roleEl.value;
   const other = right.value;
   if (!s || !other) return;
-  const wide = window.matchMedia("(min-width: 1024px)").matches;
+  const wide = window.matchMedia(WIDE).matches;
   s.style.height = wide ? `${other.offsetHeight}px` : "";
   if (!r) return;
   r.style.fontSize = "";

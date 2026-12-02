@@ -20,30 +20,42 @@ let visible = false;
 let timer: ReturnType<typeof setInterval> | undefined;
 let io: IntersectionObserver | undefined;
 
+const panelScroll = () => root.value?.closest<HTMLElement>(".stage-panel-scroll") ?? null;
+
 // Phones and upright tablets: the cards are a pack. The chosen one is at the front, at the bottom, and the titles of the
 // others peek out above it; the next to come is at the back. This is each card's place, from 0 at the back.
 const place = (i: number) => (i - chosen.value - 1 + services.value.length * 2) % services.value.length;
-// cards changing places slide there
+// cards changing places slide smoothly on the GPU without fighting in-flight animations
 watch(chosen, async () => {
   if (!window.matchMedia(PHONE).matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cards = [...(root.value?.querySelectorAll<HTMLElement>(".svc-detail") ?? [])];
+  for (const c of cards) c.getAnimations().forEach((a) => a.cancel());
   const before = cards.map((c) => c.getBoundingClientRect().top);
   await nextTick();
   cards.forEach((c, i) => {
     const from = before[i]! - c.getBoundingClientRect().top;
-    if (from) c.animate({ translate: [`0 ${from}px`, "0 0"] }, { duration: 550, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    if (from) c.animate({ translate: [`0 ${from}px`, "0 0"] }, { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
   });
+  const scroller = panelScroll();
+  if (scroller && scroller.scrollTop > 0) scroller.scrollTo({ top: 0, behavior: "smooth" });
 });
-function restart() {
-  clearInterval(timer);
+function restart(delayMs = (TURN_MS * 100) / content.value.theme.loopSpeed) {
+  clearTimeout(timer);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  timer = setInterval(() => {
-    if (visible && !held.value && !openId.value && services.value.length) chosen.value = (chosen.value + 1) % services.value.length;
-  }, (TURN_MS * 100) / content.value.theme.loopSpeed); // speed set in the admin (Appearance)
+  const stepMs = (TURN_MS * 100) / content.value.theme.loopSpeed;
+  const schedule = (wait: number) => {
+    timer = setTimeout(() => {
+      const scrolled = (panelScroll()?.scrollTop ?? 0) > 12;
+      if (visible && !held.value && !openId.value && !scrolled && services.value.length) chosen.value = (chosen.value + 1) % services.value.length;
+      schedule(stepMs);
+    }, wait);
+  };
+  schedule(delayMs);
 }
 function choose(i: number) {
   chosen.value = i;
-  restart();
+  // Give manual picks extra time before auto-advancing so touch visitors can read tall cards
+  restart(Math.max(10000, (TURN_MS * 100) / content.value.theme.loopSpeed));
 }
 // scrolling or swiping up and down anywhere in the section moves through the services
 useScrollSteps("services", (by) => services.value.length && choose((chosen.value + by + services.value.length) % services.value.length));
@@ -75,7 +87,7 @@ onMounted(() => {
   restart();
 });
 onBeforeUnmount(() => {
-  clearInterval(timer);
+  clearTimeout(timer);
   clearTimeout(hoverTimer);
   io?.disconnect();
 });

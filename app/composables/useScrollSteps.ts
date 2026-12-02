@@ -10,9 +10,11 @@ export function useScrollSteps(section: string, move: (by: 1 | -1) => void) {
   const { activeId } = useStageState();
   const here = () => activeId.value === section && !document.querySelector('[role="dialog"]');
 
+  const scroller = () => document.getElementById(section)?.querySelector<HTMLElement>(".stage-panel-scroll") ?? null;
+
   /** whether the section itself still has somewhere to scroll that way */
   function canScroll(by: 1 | -1) {
-    const el = document.getElementById(section)?.querySelector<HTMLElement>(".stage-panel-scroll");
+    const el = scroller();
     if (!el || getComputedStyle(el).overflowY === "hidden") return false;
     return by > 0 ? el.scrollHeight - el.clientHeight - el.scrollTop > 2 : el.scrollTop > 2;
   }
@@ -34,17 +36,20 @@ export function useScrollSteps(section: string, move: (by: 1 | -1) => void) {
     lastStep = e.timeStamp;
     move(by);
   }
-  // decided when the finger lands: a swipe that has room to scroll the section only scrolls it
-  let touch: { x: number; y: number; up: boolean; down: boolean } | null = null;
+  // decided when the finger lands: a swipe that has room to scroll the section (or actually scrolled it) only scrolls
+  let touch: { x: number; y: number; up: boolean; down: boolean; scrollTop: number } | null = null;
   function onTouchStart(e: TouchEvent) {
     const t = e.touches[0];
-    touch = t && here() ? { x: t.clientX, y: t.clientY, up: canScroll(-1), down: canScroll(1) } : null;
+    const el = scroller();
+    touch = t && here() ? { x: t.clientX, y: t.clientY, up: canScroll(-1), down: canScroll(1), scrollTop: el?.scrollTop ?? 0 } : null;
   }
   function onTouchEnd(e: TouchEvent) {
     const t = e.changedTouches[0];
     const from = touch;
     touch = null;
     if (!from || !t) return;
+    const el = scroller();
+    if (el && Math.abs(el.scrollTop - from.scrollTop) > 2) return;
     const dx = t.clientX - from.x;
     const dy = t.clientY - from.y;
     if (Math.abs(dy) <= 40 || Math.abs(dy) <= Math.abs(dx) * 1.2) return;

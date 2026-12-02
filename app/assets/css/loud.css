@@ -152,9 +152,12 @@
 .splash-ch {
   font-size: 0;
   opacity: 0;
-  animation: splash-ch 1ms steps(1, end) var(--t, 0ms) forwards;
+  animation: splash-ch 1ms var(--t, 0ms) forwards;
 }
+/* every reveal holds its end value over the whole keyframe range: with long delays a 1ms animation can end at a
+   progress of 0.99999…, which steps(1, end) would round back to the start, leaving the line hidden for good */
 @keyframes splash-ch {
+  from,
   to {
     font-size: 1em;
     opacity: 1;
@@ -169,9 +172,10 @@
   background: var(--ui-primary);
   animation:
     blink 0.8s steps(2) infinite,
-    splash-cursor-off 1ms steps(1, end) var(--t, 0ms) forwards;
+    splash-cursor-off 1ms var(--t, 0ms) forwards;
 }
 @keyframes splash-cursor-off {
+  from,
   to {
     visibility: hidden;
   }
@@ -180,9 +184,10 @@
 .splash-line,
 .splash-success {
   visibility: hidden;
-  animation: splash-show 1ms steps(1, end) var(--t, 0ms) forwards;
+  animation: splash-show 1ms var(--t, 0ms) forwards;
 }
 @keyframes splash-show {
+  from,
   to {
     visibility: visible;
   }

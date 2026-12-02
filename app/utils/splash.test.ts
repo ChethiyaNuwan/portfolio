@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { seedContent } from "../../server/lib/seed";
 import { sectionSchemas } from "../../server/lib/schemas";
-import { bootLog, fillSplash, programName } from "./splash";
+import { bootLog, fillSplash, programName, splashSchedule } from "./splash";
 
 describe("programName", () => {
   test("is the first name, in lower case", () => {
@@ -47,5 +47,22 @@ describe("splash section", () => {
   test("refuses more lines than the window holds", () => {
     const lines = Array.from({ length: 17 }, (_, i) => `line ${i}`).join("\n");
     expect(sectionSchemas.splash.safeParse({ ...seedContent.splash, lines }).success).toBe(false);
+  });
+});
+
+describe("splashSchedule", () => {
+  test("computes monotonically increasing delays for characters, log lines, and completion", () => {
+    const s = splashSchedule(13, 5, 100);
+    expect(s.charAt).toHaveLength(13);
+    expect(s.charAt[0]).toBe(0);
+    expect(s.logAt).toBeGreaterThan(s.charAt.at(-1)!);
+    expect(s.lineAt[0]).toBe(s.logAt);
+    expect(s.successAt).toBeGreaterThan(s.lineAt.at(-1)!);
+    expect(s.totalMs).toBeGreaterThan(s.successAt);
+  });
+  test("scales inversely with splashSpeed", () => {
+    const normal = splashSchedule(10, 4, 100);
+    const fast = splashSchedule(10, 4, 200);
+    expect(fast.totalMs).toBeCloseTo(normal.totalMs / 2, -1);
   });
 });

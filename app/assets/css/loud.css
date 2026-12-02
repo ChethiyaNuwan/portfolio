@@ -98,6 +98,11 @@
   cursor: pointer;
   animation: splash-gone 0s 8s forwards; /* lifts by itself if scripts never run */
 }
+@property --splash-p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 .splash-term {
   position: relative; /* above the glow */
   width: min(46rem, calc(100vw - 2rem));
@@ -110,6 +115,15 @@
   font: 400 0.8125rem/1.75 "JetBrains Mono", monospace;
   color: var(--ui-text-toned);
   text-align: left;
+  animation: splash-clock var(--splash-total, 2000ms) linear forwards;
+}
+@keyframes splash-clock {
+  from {
+    --splash-p: 0;
+  }
+  to {
+    --splash-p: 1;
+  }
 }
 .splash-term-bar {
   display: flex;
@@ -132,7 +146,19 @@
 }
 .splash-command {
   font-weight: 700;
+  white-space: pre-wrap;
   color: var(--ui-text-highlighted);
+}
+.splash-ch {
+  font-size: 0;
+  opacity: 0;
+  animation: splash-ch 1ms steps(1, end) var(--t, 0ms) forwards;
+}
+@keyframes splash-ch {
+  to {
+    font-size: 1em;
+    opacity: 1;
+  }
 }
 .splash-cursor {
   display: inline-block;
@@ -141,15 +167,25 @@
   margin-left: 2px;
   vertical-align: text-bottom;
   background: var(--ui-primary);
-  animation: blink 0.8s steps(2) infinite;
+  animation:
+    blink 0.8s steps(2) infinite,
+    splash-cursor-off 1ms steps(1, end) var(--t, 0ms) forwards;
+}
+@keyframes splash-cursor-off {
+  to {
+    visibility: hidden;
+  }
 }
 .splash-banner,
-.splash-line {
+.splash-line,
+.splash-success {
   visibility: hidden;
+  animation: splash-show 1ms steps(1, end) var(--t, 0ms) forwards;
 }
-.splash-banner.is-shown,
-.splash-line.is-shown {
-  visibility: visible;
+@keyframes splash-show {
+  to {
+    visibility: visible;
+  }
 }
 .splash-banner {
   margin-block: 0.4rem;
@@ -192,14 +228,10 @@
   width: fit-content;
   margin-top: 0.6rem;
   padding: 0.15rem 0.9rem;
-  visibility: hidden;
   border-radius: 999px;
   background: var(--ui-primary);
   font-weight: 700;
   color: var(--on-accent);
-}
-.splash-success.is-shown {
-  visibility: visible;
 }
 .splash-bg {
   position: absolute;
@@ -269,9 +301,12 @@
 .splash-leave-active .splash-term {
   animation: splash-rush 0.9s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
-/* the text clears as it rushes past */
+/* the text clears as it rushes past (uses transition on opacity so child reveal animations stay intact) */
 .splash-leave-active .splash-term > * {
-  animation: splash-fade 0.2s linear 0.7s forwards;
+  transition: opacity 0.2s linear 0.7s;
+}
+.splash-leave-to .splash-term > * {
+  opacity: 0;
 }
 @keyframes splash-rush {
   to {

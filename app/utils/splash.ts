@@ -31,3 +31,33 @@ export function bootLog(lines: string, name: string, projects: number, technolog
       return { time, source: bar < 0 ? "" : line.slice(0, bar).trim(), text };
     });
 }
+
+export interface SplashSchedule {
+  charAt: number[];
+  logAt: number;
+  lineAt: number[];
+  successAt: number;
+  totalMs: number;
+}
+
+/** Deterministic reveal delays (in ms) so CSS starts typing on first paint while resources load. */
+export function splashSchedule(commandLength: number, logCount: number, speed = 100): SplashSchedule {
+  const pace = 100 / Math.max(1, speed);
+  const keyMs = 40 * pace;
+  const lineMs = 150 * pace;
+  const strikeMs = 80 * pace;
+
+  const charAt = Array.from({ length: commandLength }, (_, i) => Math.round(i * keyMs));
+  const logAt = commandLength ? Math.round((commandLength - 1) * keyMs + lineMs * 2) : 0;
+
+  const lineAt: number[] = [];
+  let cursor = logAt;
+  for (let i = 0; i < logCount; i++) {
+    lineAt.push(Math.round(cursor));
+    // Deterministic uneven spacing between lines (0.7x..1.3x) so SSR and client match
+    cursor += lineMs * (0.7 + ((i * 37) % 7) * 0.1);
+  }
+  const successAt = Math.round(cursor);
+  const totalMs = Math.round(successAt + strikeMs);
+  return { charAt, logAt, lineAt, successAt, totalMs };
+}

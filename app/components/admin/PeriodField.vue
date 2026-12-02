@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatPeriod } from "../../../server/lib/period";
 // Start and end dates for an experience entry: year and month pickers, a "present" switch for a role that is still
 // going, and a switch to hide the months (the public site and the git tree then use whole years).
 interface Period {
@@ -31,12 +32,8 @@ const set = <K extends keyof Period>(k: K, v: Period[K]) => {
 };
 const num = (e: Event) => Number((e.target as HTMLSelectElement).value);
 
-const text = computed(() => {
-  const p = item.value;
-  if (!p.startYear) return p.period || "nothing";
-  const side = (y: number, m: number) => (p.showMonth && m ? `${MONTHS[m - 1]} ${y}` : String(y));
-  return p.present ? `${side(p.startYear, p.startMonth)} - Present` : `${side(p.startYear, p.startMonth)} - ${side(p.endYear, p.endMonth)}`;
-});
+// the same text the site gets when it is saved: one date when both ends are the same
+const text = computed(() => (item.value.startYear ? formatPeriod({ ...item.value, endYear: item.value.endYear || item.value.startYear }) : item.value.period || "nothing"));
 const backwards = computed(() => !!item.value.startYear && !item.value.present && (item.value.endYear * 12 + item.value.endMonth < item.value.startYear * 12 + item.value.startMonth));
 </script>
 

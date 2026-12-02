@@ -19,12 +19,6 @@ watch(seen, (s) => s && setTimeout(() => (inView.value = true), 150));
 const skipped = ref(false);
 // Only the pair being typed has running animations (hundreds of delayed per-character animations at once made the slide into this section stutter).
 const cur = ref(-1);
-const mobileIdx = ref(0);
-function onFaqScroll() {
-  const el = viewport.value;
-  if (!el || !el.clientHeight) return;
-  mobileIdx.value = Math.min(props.items.length - 1, Math.max(0, Math.round(el.scrollTop / el.clientHeight)));
-}
 
 interface Ch {
   ch: string;
@@ -89,7 +83,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
     <div class="mb-4 flex items-center justify-between gap-4">
       <div class="flex items-center gap-2.5">
         <h3 id="faq-heading" class="font-display text-xl font-semibold text-highlighted">Common questions</h3>
-        <span v-if="lines.length > 1" class="font-mono text-xs tabular-nums text-muted md:hidden">{{ mobileIdx + 1 }} / {{ lines.length }}</span>
       </div>
       <UButton v-if="!skipped" size="xs" color="neutral" variant="soft" label="Skip animation" data-track="faq_skip" class="tap faq-skip" @click="skipped = true" />
     </div>
@@ -99,7 +92,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
       tabindex="0"
       role="region"
       aria-labelledby="faq-heading"
-      @scroll.passive="onFaqScroll"
       @wheel.passive="markManual"
       @touchmove.passive="markManual"
       @keydown="markManual"

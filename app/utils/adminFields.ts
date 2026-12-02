@@ -85,8 +85,19 @@ export function adminLabel(key: string, sections: { id: string; label: string }[
   return sections.find((s) => s.id === panelOf[key])?.label || sectionConfigs[key]!.label;
 }
 
+/** A random id. crypto.randomUUID exists only on secure pages (https or localhost), not when the admin is opened over
+ * plain http at a network address, as from a phone on the same Wi-Fi; getRandomValues works everywhere. */
+export function newId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6]! & 0x0f) | 0x40; // version 4
+  b[8] = (b[8]! & 0x3f) | 0x80; // variant
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 export function blankItem(section: string): Record<string, unknown> {
-  const item: Record<string, unknown> = { id: crypto.randomUUID() };
+  const item: Record<string, unknown> = { id: newId() };
   if (section === "experience") {
     const y = new Date().getFullYear();
     Object.assign(item, { startYear: y, startMonth: 0, endYear: y, endMonth: 0, present: true, showMonth: false });

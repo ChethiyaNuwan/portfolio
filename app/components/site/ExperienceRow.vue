@@ -174,31 +174,34 @@ onBeforeUnmount(() => clearInterval(poll));
           @click="toggle(it.id)"
         >
           <div :ref="(el) => keepBody(it.id, el)" class="flex flex-col gap-2">
-            <div class="flex flex-wrap items-center gap-x-3 pr-20 text-sm">
+            <!-- the top of the card: it stays in place while an open card's content scrolls under it -->
+            <div class="exp-row-head flex flex-col gap-2">
+            <div class="flex flex-wrap items-center gap-x-3 text-sm">
               <time class="font-medium text-toned">{{ byId[it.id]!.year }}</time>
-              <span class="text-muted">{{ durationLabel(it.period) }}</span>
+              <span class="ml-auto text-muted">{{ durationLabel(it.period) }}</span>
             </div>
             <div class="flex items-center gap-3">
               <img :src="byId[it.id]!.logo" alt="" class="size-10 shrink-0 border border-default bg-elevated p-1.5 object-contain" />
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <h3 class="font-display text-lg font-semibold leading-tight text-highlighted xl:text-xl">
                   <!-- the keyboard's way in; the click itself is the card's -->
                   <button type="button" class="cursor-pointer text-left" :aria-expanded="openId === it.id">{{ byId[it.id]!.title }}</button>
                 </h3>
                 <p class="text-sm text-toned">{{ byId[it.id]!.company }}</p>
               </div>
+              <span class="pointer-events-none inline-flex shrink-0 items-center gap-1 self-start rounded-full border border-default bg-default/80 px-2 py-0.5 text-[11px] font-medium text-muted transition-colors" aria-hidden="true">
+                {{ openId === it.id ? "Close" : "Expand" }}
+                <UIcon :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="size-3" />
+              </span>
             </div>
-            <div v-if="byId[it.id]!.labels.length && (full(it.id) || cardHeight >= 175)" class="flex shrink-0 flex-wrap gap-2" :class="!full(it.id) && 'h-5 overflow-hidden'">
+            </div>
+            <div v-if="byId[it.id]!.labels.length && (full(it.id) || cardHeight >= 175)" class="flex shrink-0 flex-wrap gap-2" :class="!full(it.id) && 'h-6 overflow-hidden'">
               <UBadge v-for="l in byId[it.id]!.labels" :key="l" :label="l" color="neutral" variant="outline" />
             </div>
             <p class="text-sm leading-relaxed text-muted" :style="full(it.id) ? undefined : { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }">{{ byId[it.id]!.description }}</p>
             <!-- shown when the card is open: closed, there is no room for them -->
             <StackChips v-if="byId[it.id]!.stack?.length" v-show="full(it.id)" :ids="byId[it.id]!.stack" />
           </div>
-          <span class="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-default bg-default/80 px-2 py-0.5 text-[11px] font-medium text-muted transition-colors" aria-hidden="true">
-            {{ openId === it.id ? "Close" : "Expand" }}
-            <UIcon :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="size-3" />
-          </span>
         </li>
       </DropGroup>
     </template>

@@ -339,7 +339,7 @@ function connector(it: (typeof layout.value.items)[number]) {
             <component :is="stacked ? 'button' : 'div'" :type="stacked ? 'button' : undefined" :aria-expanded="stacked ? openId === it.id : undefined" class="exp-head flex w-full flex-col gap-3 text-left max-md:cursor-pointer">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <time class="font-medium text-toned">{{ byId[it.id]!.year }}</time>
-                <span class="text-muted">{{ durationLabel(it.period) }}</span>
+                <span class="ml-auto text-muted">{{ durationLabel(it.period) }}</span>
               </div>
               <div class="flex items-center gap-3">
                 <img :src="byId[it.id]!.logo" alt="" class="size-10 shrink-0 border border-default bg-elevated p-1.5 object-contain" />
@@ -347,9 +347,8 @@ function connector(it: (typeof layout.value.items)[number]) {
                   <h3 class="font-display text-xl font-semibold leading-tight text-highlighted sm:text-2xl">{{ byId[it.id]!.title }}</h3>
                   <p class="text-toned">{{ byId[it.id]!.company }}</p>
                 </div>
-                <span v-if="stacked" class="inline-flex shrink-0 items-center gap-1 self-start rounded-full border border-default bg-default/70 px-2 py-0.5 text-[11px] font-medium text-muted" aria-hidden="true">
-                  {{ openId === it.id ? "Close" : "Expand" }}
-                  <UIcon :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="size-3" />
+                <span v-if="stacked" class="inline-flex size-7 shrink-0 items-center justify-center self-start rounded-full border border-default bg-default/70 text-muted" aria-hidden="true">
+                  <UIcon :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="size-3.5" />
                 </span>
               </div>
             </component>

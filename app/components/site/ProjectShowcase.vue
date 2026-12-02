@@ -104,9 +104,7 @@ onBeforeUnmount(() => {
             <StackChips v-if="project.stack?.length" :ids="project.stack" size="md" />
             <div class="flex flex-wrap items-center gap-2">
               <UButton :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" label="Visit" />
-              <UButton color="neutral" variant="outline" label="Details" @click="openProject" />
-              <span class="ml-auto font-mono text-xs tabular-nums text-muted" aria-hidden="true">{{ String(shown + 1).padStart(2, "0") }} / {{ String(projects.length).padStart(2, "0") }}</span>
-            </div>
+              <UButton color="neutral" variant="outline" label="Details" @click="openProject" />            </div>
           </div>
         </Transition>
       </div>

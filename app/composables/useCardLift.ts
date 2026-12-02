@@ -2,8 +2,8 @@
 const SETTLE_MS = 600;
 
 /**
- * One experience card at a time lifted out of the tree to show everything. Another click on it, a click away from the
- * cards (`cards` selects them), Escape or leaving the section puts it back. The card going back keeps its whole content
+ * One experience card at a time lifted out of the tree to show everything. Another click on it or on any other card, a
+ * click away from the cards (`cards` selects them), Escape or leaving the section puts it back. The card going back keeps its whole content
  * until it has settled (`closingId`), so its text does not snap short at the start.
  */
 export function useCardLift(cards: string) {
@@ -25,11 +25,11 @@ export function useCardLift(cards: string) {
   /** a click on a card; true when that card is now the lifted one */
   function toggle(id: string): boolean {
     if (window.getSelection()?.toString()) return false; // selecting its text is not a click
-    if (openId.value === id) {
+    // while one is lifted the others lie blurred behind it: a click on one of them only puts the lifted one back
+    if (openId.value) {
       close();
       return false;
     }
-    release();
     if (closingId.value === id) closingId.value = null;
     openId.value = id;
     return true;

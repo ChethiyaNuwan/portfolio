@@ -22,7 +22,7 @@ export const seedContent: Content = {
     },
     {
       "id": "2",
-      "title": "Year of Experience",
+      "title": "Years of Experience",
       "value": 4
     },
     {

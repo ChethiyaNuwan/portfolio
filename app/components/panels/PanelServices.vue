@@ -47,8 +47,14 @@ function choose(i: number) {
 }
 // scrolling or swiping up and down anywhere in the section moves through the services
 useScrollSteps("services", (by) => services.value.length && choose((chosen.value + by + services.value.length) % services.value.length));
+let hoverTimer: ReturnType<typeof setTimeout> | undefined;
 function onEnter(e: PointerEvent, i: number) {
-  if (e.pointerType === "mouse") choose(i);
+  if (e.pointerType !== "mouse" || chosen.value === i) return;
+  clearTimeout(hoverTimer);
+  hoverTimer = setTimeout(() => choose(i), 90);
+}
+function onLeave() {
+  clearTimeout(hoverTimer);
 }
 function onArrow(e: KeyboardEvent, by: 1 | -1) {
   e.preventDefault();
@@ -70,6 +76,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   clearInterval(timer);
+  clearTimeout(hoverTimer);
   io?.disconnect();
 });
 </script>
@@ -95,6 +102,7 @@ onBeforeUnmount(() => {
             :tabindex="chosen === i ? 0 : -1"
             @click="choose(i)"
             @pointerenter="onEnter($event, i)"
+            @pointerleave="onLeave"
           >
             {{ s.title }}
           </button>

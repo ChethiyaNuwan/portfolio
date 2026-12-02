@@ -3,15 +3,26 @@ import { WIDE } from "~/utils/screens";
 // Footer control that cycles through the key bindings, sliding each one up in turn with what it does.
 // Clicking (or pressing "?") opens a small popover above it listing every binding.
 // (Reduced motion: shows the first binding without cycling.)
-import { KEYMAP, TICKER, matchesAny } from "~/utils/keybindings";
+import { KEYMAP, contextualTicker, matchesAny } from "~/utils/keybindings";
 
 const open = useState("keys-open", () => false);
 const paletteOpen = useState("palette-open", () => false);
+const route = useRoute();
+const { panels, activeId, horizontal } = useStageState();
 const index = ref(0);
 const paused = ref(false);
 let timer: ReturnType<typeof setInterval> | undefined;
 
-const current = computed(() => TICKER[index.value % TICKER.length]!);
+const activeIdx = computed(() => panels.value.findIndex((p) => p.id === activeId.value));
+const entries = computed(() => {
+  const onStage = route.path === "/" && horizontal.value && panels.value.length > 0;
+  return contextualTicker({
+    horizontal: onStage,
+    hasPrev: activeIdx.value > 0,
+    hasNext: activeIdx.value >= 0 && activeIdx.value < panels.value.length - 1,
+  });
+});
+const current = computed(() => entries.value[index.value % entries.value.length]!);
 
 function openPalette() {
   open.value = false;
@@ -55,7 +66,7 @@ onBeforeUnmount(() => {
       <!-- wide windows: the cycling binding -->
       <span class="key-ticker-window hidden xl:block" aria-hidden="true">
         <Transition name="tick" mode="out-in">
-          <span :key="index % TICKER.length" class="key-ticker-row">
+          <span :key="current.action" class="key-ticker-row">
             <span class="flex items-center gap-1"><UKbd v-for="k in current.keys" :key="k" :value="k" size="sm" /></span>
             <span class="text-sm text-toned">{{ current.action }}</span>
           </span>

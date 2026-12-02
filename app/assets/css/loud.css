@@ -315,8 +315,14 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: max(560px, calc(100svh - var(--footer-space)));
+  min-height: calc(100svh - var(--footer-space));
   overflow: hidden;
+}
+@media (max-height: 559px), (prefers-reduced-motion: reduce) {
+  .intro {
+    height: auto;
+    overflow: visible;
+  }
 }
 @media (min-height: 560px) and (prefers-reduced-motion: no-preference) {
   .intro {
@@ -760,10 +766,9 @@
   }
 }
 @media (max-width: 1023px), (orientation: portrait) and (max-width: 1100px) {
-  /* As much room under the scrolling words as over them. The navigation below already has blank space above its
-     content, so the strip's own blank bottom edge is tucked away. */
+  /* Keep the bottom marquee clear of the fixed footer bar on phones */
   .intro-marquee {
-    margin-bottom: -0.75rem;
+    margin-bottom: 0;
   }
   /* the picture carries on below its area, behind the job title, and blends out there */
   .intro-art {
@@ -796,20 +801,71 @@
   }
 }
 
-/* short phones: give the buttons their room by trimming the photo area and the intro paragraph */
+/* short phones: give the buttons and full bio room by tightening the photo area and spacing */
 @media (max-width: 1023px) and (max-height: 720px), (orientation: portrait) and (max-width: 1100px) and (max-height: 720px) {
   .intro-art {
-    min-height: 10rem;
+    min-height: 8.5rem;
   }
   .intro-bio {
-    -webkit-line-clamp: 3;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    -webkit-line-clamp: 5;
   }
   .intro-side,
   .intro-right {
-    gap: 0.35rem;
+    gap: 0.3rem;
   }
   .intro-right {
-    padding-top: 0.35rem;
+    padding-top: 0.3rem;
+  }
+  .intro-stat {
+    padding: 0.2rem 0.35rem;
+  }
+  .intro-btn {
+    min-height: 2.5rem;
+  }
+}
+
+/* short landscape screens (phones turned sideways, where vertical page mode is active): split art and info cleanly */
+@media (orientation: landscape) and (max-height: 559px) {
+  .intro-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 1.5rem;
+    padding: 0.5rem var(--edge) 0.25rem;
+  }
+  .intro-art {
+    grid-row: 1 / 3;
+    min-height: 11rem;
+    height: 100%;
+  }
+  .intro-side {
+    align-items: flex-start;
+    padding-inline: 0;
+    text-align: left;
+    gap: 0.35rem;
+  }
+  .intro-side .intro-role {
+    justify-content: flex-start;
+    font-size: 1.5rem;
+  }
+  .intro-bio {
+    -webkit-line-clamp: 4;
+  }
+  .intro-right {
+    padding: 0.35rem 0 0;
+    gap: 0.35rem;
+  }
+  .intro-stats {
+    gap: 0.3rem;
+  }
+  .intro-stat {
+    padding: 0.2rem 0.35rem;
+  }
+  .intro-btn {
+    min-height: 2.4rem;
   }
 }
 
@@ -1059,19 +1115,33 @@ h2.giant:not(.is-huge) {
 .pin:not(.stack-pin):focus-visible {
   box-shadow: 8px 8px 0 var(--ui-primary);
 }
-/* Stack tiles: one offset accent layer sits behind the icon, not the card.
-   The same two shadows at rest and pointed at (the logo's hairline edge, then the accent layer), so only the accent
-   layer fades and slides in. Otherwise the hairline itself would turn from white or black into the accent. */
+/* Stack tiles: stronger contrast backing + adaptive edge shadow so pale logos (SQL Server, Node) stay legible in
+   light mode and dark logos (.NET Core, Prisma) stay clear in dark mode. */
+.stack-pin {
+  background: color-mix(in srgb, var(--ui-bg-elevated) 82%, var(--ui-text) 6%);
+}
+.dark .stack-pin {
+  background: color-mix(in srgb, var(--ui-bg-elevated) 92%, #fff 4%);
+}
 .stack-pin .pin-logo {
   will-change: transform, filter; /* its own layer, so the shadow slides without stutter */
-  filter: drop-shadow(0 0 0.6px color-mix(in srgb, var(--ui-text-highlighted) 70%, transparent)) drop-shadow(0 0 0 color-mix(in srgb, var(--ui-primary) 0%, transparent));
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6)) drop-shadow(0 1px 2px rgb(0 0 0 / 0.2)) drop-shadow(0 0 0 color-mix(in srgb, var(--ui-primary) 0%, transparent));
   transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.1, 1), filter 0.55s cubic-bezier(0.2, 0.8, 0.1, 1);
+}
+.dark .stack-pin .pin-logo {
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.45)) drop-shadow(0 0 0 color-mix(in srgb, var(--ui-primary) 0%, transparent));
 }
 .stack-pin:hover .pin-logo,
 .stack-pin.is-peek .pin-logo,
 .stack-pin.is-on .pin-logo,
 .stack-pin:focus-visible .pin-logo {
   filter: drop-shadow(0 0 0.6px color-mix(in srgb, var(--ui-text-highlighted) 70%, transparent)) drop-shadow(4px 3px 0 var(--ui-primary));
+}
+.chip-logo {
+  filter: drop-shadow(0 0 0.6px rgb(0 0 0 / 0.45));
+}
+.dark .chip-logo {
+  filter: drop-shadow(0 0 0.6px rgb(255 255 255 / 0.35));
 }
 @media (prefers-reduced-motion: reduce) {
   .stack-pin .pin-logo {
@@ -1305,8 +1375,8 @@ h2.giant:not(.is-huge) {
 }
 .show-mark {
   display: grid;
-  width: 1.5rem;
-  min-height: 0.5rem;
+  width: 2rem;
+  min-height: 1.5rem;
   place-items: center;
   cursor: pointer;
 }
@@ -1978,15 +2048,25 @@ h2.giant:not(.is-huge) {
   .svc-detail:not(.is-back) {
     margin-top: -1.35rem;
   }
-  /* the front one takes the rest of the screen, its content spread over that height */
+  /* the front card sizes cleanly to its content without leaving an artificial vertical void */
   .svc-detail.is-on {
-    flex: 1 0 auto;
+    flex: 0 1 auto;
   }
   .svc-detail.is-on .svc-body {
-    flex: 1;
+    flex: 0 1 auto;
   }
   .svc-detail.is-on .svc-body > div {
-    justify-content: space-evenly;
+    justify-content: flex-start;
+  }
+  .svc-detail.is-on .svc-projects {
+    margin-top: 0.25rem;
+  }
+  .svc-detail.is-on .svc-project span {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.25;
   }
   /* nothing lies over it */
   .svc-detail.is-on {
@@ -2026,10 +2106,10 @@ h2.giant:not(.is-huge) {
   .svc-head-button {
     display: block;
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
     font-family: var(--font-giant);
-    font-size: 1.4rem;
-    line-height: 1.25;
+    font-size: clamp(1.05rem, 4.4vw, 1.35rem);
+    line-height: 1.2;
     text-align: left;
     text-transform: uppercase;
     color: var(--ui-text-highlighted);

@@ -4,21 +4,27 @@
 // in the page (one span per character, revealed by CSS delays), so readers and agents are not affected by the effect.
 const props = defineProps<{ items: { id: string; question: string; answer: string }[] }>();
 
-const Q_SPEED = 26; // ms per character
-const A_SPEED = 11;
-const GAP = 220; // between a question and its answer
-const PAUSE = 520; // after an answer
+const Q_SPEED = 16; // ms per character
+const A_SPEED = 6;
+const GAP = 140; // between a question and its answer
+const PAUSE = 360; // after an answer
 
 const root = ref<HTMLElement>();
 const viewport = ref<HTMLElement>();
 const itemEls = ref<HTMLElement[]>([]);
 const seen = useInView(root, { threshold: 0.25 });
-// Typing starts a moment after the section arrives, so it does not compete with the slide into place.
+// Start shortly after entering view so visitors do not sit looking at blank bars.
 const inView = ref(false);
-watch(seen, (s) => s && setTimeout(() => (inView.value = true), 1100));
+watch(seen, (s) => s && setTimeout(() => (inView.value = true), 150));
 const skipped = ref(false);
 // Only the pair being typed has running animations (hundreds of delayed per-character animations at once made the slide into this section stutter).
 const cur = ref(-1);
+const mobileIdx = ref(0);
+function onFaqScroll() {
+  const el = viewport.value;
+  if (!el || !el.clientHeight) return;
+  mobileIdx.value = Math.min(props.items.length - 1, Math.max(0, Math.round(el.scrollTop / el.clientHeight)));
+}
 
 interface Ch {
   ch: string;
@@ -81,8 +87,11 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
 <template>
   <div ref="root" class="faq-type min-w-0" :class="{ 'is-typing': inView && !skipped, 'faq-done': skipped }">
     <div class="mb-4 flex items-center justify-between gap-4">
-      <h3 id="faq-heading" class="font-display text-xl font-semibold text-highlighted">Common questions</h3>
-      <UButton v-if="!skipped" size="xs" color="neutral" variant="ghost" label="Skip animation" data-track="faq_skip" class="tap faq-skip" @click="skipped = true" />
+      <div class="flex items-center gap-2.5">
+        <h3 id="faq-heading" class="font-display text-xl font-semibold text-highlighted">Common questions</h3>
+        <span v-if="lines.length > 1" class="font-mono text-xs tabular-nums text-muted md:hidden">{{ mobileIdx + 1 }} / {{ lines.length }}</span>
+      </div>
+      <UButton v-if="!skipped" size="xs" color="neutral" variant="soft" label="Skip animation" data-track="faq_skip" class="tap faq-skip" @click="skipped = true" />
     </div>
     <div
       ref="viewport"
@@ -90,6 +99,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
       tabindex="0"
       role="region"
       aria-labelledby="faq-heading"
+      @scroll.passive="onFaqScroll"
       @wheel.passive="markManual"
       @touchmove.passive="markManual"
       @keydown="markManual"

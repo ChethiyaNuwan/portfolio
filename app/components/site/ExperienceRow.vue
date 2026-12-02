@@ -174,7 +174,7 @@ onBeforeUnmount(() => clearInterval(poll));
           @click="toggle(it.id)"
         >
           <div :ref="(el) => keepBody(it.id, el)" class="flex flex-col gap-2">
-            <div class="flex flex-wrap items-center gap-x-3 pr-6 text-sm">
+            <div class="flex flex-wrap items-center gap-x-3 pr-20 text-sm">
               <time class="font-medium text-toned">{{ byId[it.id]!.year }}</time>
               <span class="text-muted">{{ durationLabel(it.period) }}</span>
             </div>
@@ -195,7 +195,10 @@ onBeforeUnmount(() => clearInterval(poll));
             <!-- shown when the card is open: closed, there is no room for them -->
             <StackChips v-if="byId[it.id]!.stack?.length" v-show="full(it.id)" :ids="byId[it.id]!.stack" />
           </div>
-          <UIcon :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="absolute right-3 top-3 size-4 text-muted" aria-hidden="true" />
+          <span class="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-default bg-default/80 px-2 py-0.5 text-[11px] font-medium text-muted transition-colors" aria-hidden="true">
+            {{ openId === it.id ? "Close" : "Expand" }}
+            <UIcon :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="size-3" />
+          </span>
         </li>
       </DropGroup>
     </template>

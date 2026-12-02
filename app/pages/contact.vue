@@ -23,7 +23,7 @@ usePageMeta({
       <div class="panel-box grid gap-6 border border-default bg-muted/40 p-8 sm:grid-cols-[1fr_auto] sm:items-center sm:p-10">
         <div class="space-y-2">
           <p class="text-sm text-muted">Email</p>
-          <a :href="`mailto:${profile.email}`" class="break-all text-2xl font-semibold text-highlighted underline-offset-4 hover:underline">{{ profile.email }}</a>
+          <a :href="`mailto:${profile.email}`" class="inline-block max-w-full whitespace-nowrap text-[clamp(1rem,4.5vw,1.5rem)] font-semibold text-highlighted underline-offset-4 hover:underline">{{ profile.email }}</a>
           <p v-if="profile.phone || profile.location" class="text-muted">
             {{ [profile.location, profile.phone].filter(Boolean).join(" · ") }}
           </p>

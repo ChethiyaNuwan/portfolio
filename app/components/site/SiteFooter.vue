@@ -111,7 +111,7 @@ function goSection(e: MouseEvent, id: string) {
         <UButton icon="i-lucide-chevron-left" color="neutral" variant="ghost" size="sm" class="tap shrink-0" aria-label="Previous section" :disabled="activeIndex <= 0" @click="step(-1)" />
         <ul class="flex min-w-0 items-center justify-center">
           <li v-for="p in panels" :key="p.id" class="flex">
-            <a :href="`#${p.id}`" class="flex h-11 items-center justify-center transition-all duration-300" :class="activeId === p.id ? 'px-2' : 'w-4'" :aria-label="p.label" :aria-current="activeId === p.id ? 'true' : undefined" @click="goSection($event, p.id)">
+            <a :href="`#${p.id}`" class="flex h-11 items-center justify-center transition-all duration-300" :class="activeId === p.id ? 'px-2.5' : 'w-6'" :aria-label="p.label" :aria-current="activeId === p.id ? 'true' : undefined" @click="goSection($event, p.id)">
               <span v-if="activeId === p.id" class="footer-glow whitespace-nowrap text-sm font-medium text-highlighted" aria-live="polite">{{ p.label }}</span>
               <span v-else class="block size-1 rounded-full bg-[var(--ui-border-accented)]" />
             </a>

@@ -347,7 +347,10 @@ function connector(it: (typeof layout.value.items)[number]) {
                   <h3 class="font-display text-xl font-semibold leading-tight text-highlighted sm:text-2xl">{{ byId[it.id]!.title }}</h3>
                   <p class="text-toned">{{ byId[it.id]!.company }}</p>
                 </div>
-                <UIcon v-if="stacked" :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="size-4 shrink-0 self-start text-muted" aria-hidden="true" />
+                <span v-if="stacked" class="inline-flex shrink-0 items-center gap-1 self-start rounded-full border border-default bg-default/70 px-2 py-0.5 text-[11px] font-medium text-muted" aria-hidden="true">
+                  {{ openId === it.id ? "Close" : "Expand" }}
+                  <UIcon :name="openId === it.id ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" class="size-3" />
+                </span>
               </div>
             </component>
             <div v-if="byId[it.id]!.labels.length" class="flex flex-wrap gap-2">

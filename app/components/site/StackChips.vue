@@ -17,7 +17,7 @@ const { active, bind } = useCycle(root, () => items.value.length, { interval: 11
       class="chip-loop flex items-center gap-1.5 border border-default bg-default/60 text-muted"
       :class="[active === i && 'is-on', size === 'md' ? 'px-2.5 py-1.5 text-sm' : 'px-2 py-1 text-xs']"
     >
-      <img :src="s.logo" alt="" class="object-contain" :class="size === 'md' ? 'size-4' : 'size-3.5'" />
+      <img :src="s.logo" alt="" class="chip-logo object-contain" :class="size === 'md' ? 'size-4' : 'size-3.5'" />
       {{ s.title }}
     </li>
   </ul>

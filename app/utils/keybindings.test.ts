@@ -54,7 +54,7 @@ describe("sectionDigit", () => {
   });
 });
 
-import { BINDING_DOCS, TICKER, chordKeys } from "./keybindings";
+import { BINDING_DOCS, TICKER, chordKeys, contextualTicker } from "./keybindings";
 
 describe("chordKeys (how a chord is displayed)", () => {
   test("names keys the way the key caps expect", () => {
@@ -98,5 +98,23 @@ describe("BINDING_DOCS stays in sync with KEYMAP", () => {
     expect(TICKER.length).toBeGreaterThanOrEqual(5);
     expect(TICKER.every((t) => t.keys.length > 0 && t.action)).toBe(true);
     expect(TICKER.map((t) => t.action)).toContain("Next section");
+  });
+});
+
+describe("contextualTicker", () => {
+  test("hides Previous section on the first panel and Next section on the last panel", () => {
+    const first = contextualTicker({ horizontal: true, hasPrev: false, hasNext: true }).map((t) => t.action);
+    expect(first).toContain("Next section");
+    expect(first).not.toContain("Previous section");
+
+    const last = contextualTicker({ horizontal: true, hasPrev: true, hasNext: false }).map((t) => t.action);
+    expect(last).toContain("Previous section");
+    expect(last).not.toContain("Next section");
+  });
+  test("excludes section navigation hints outside horizontal stage mode", () => {
+    const page = contextualTicker({ horizontal: false, hasPrev: false, hasNext: false }).map((t) => t.action);
+    expect(page).not.toContain("Next section");
+    expect(page).not.toContain("Previous section");
+    expect(page.length).toBeGreaterThan(0);
   });
 });

@@ -91,4 +91,16 @@ export const BINDING_DOCS: BindingDoc[] = [
 const TICKER_MAX = 16;
 
 /** One chord per entry, for the rotating footer ticker. */
-export const TICKER = BINDING_DOCS.filter((d) => d.group !== "Image viewer" && !d.skipTicker && d.action.length <= TICKER_MAX).map((d) => ({ action: d.action, keys: d.keys[0]! }));
+export const TICKER = BINDING_DOCS.filter((d) => d.group !== "Image viewer" && !d.skipTicker && d.action.length <= TICKER_MAX).map((d) => ({ group: d.group, action: d.action, keys: d.keys[0]! }));
+
+/** Filter footer ticker hints so edge or non-stage views never advertise unreachable moves. */
+export function contextualTicker(opts: { horizontal: boolean; hasPrev: boolean; hasNext: boolean }) {
+  return TICKER.filter((t) => {
+    if (t.group === "Move between sections") {
+      if (!opts.horizontal) return false;
+      if (t.action === "Previous section" && !opts.hasPrev) return false;
+      if (t.action === "Next section" && !opts.hasNext) return false;
+    }
+    return true;
+  });
+}

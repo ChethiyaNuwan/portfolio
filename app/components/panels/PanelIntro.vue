@@ -144,7 +144,7 @@ onBeforeUnmount(() => ro?.disconnect());
           <dl v-if="counters.length" class="intro-stats">
             <div v-for="(c, i) in counters" :key="c.id" class="intro-stat" :class="{ 'intro-wait': waiting(i), 'is-lit': lit === i }" data-decode @click="replay[c.id] = (replay[c.id] ?? 0) + 1">
               <dd><CountUp :key="replay[c.id] ?? 0" :end="c.value" :hold="waiting(i)" />+</dd>
-              <dt><DecodeText :text="c.title" :run="lit === i" /></dt>
+              <dt><DecodeText :text="c.title" :duration="260" :run="lit === i" /></dt>
             </div>
           </dl>
           <p class="intro-status">Available for work</p>

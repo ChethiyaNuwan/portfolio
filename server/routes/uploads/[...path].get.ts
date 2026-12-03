@@ -1,25 +1,15 @@
-import { readFile } from "node:fs/promises";
-import { resolveUploadPath } from "../../lib/uploads";
-
-const TYPES: Record<string, string> = {
-  png: "image/png",
-  jpg: "image/jpeg",
-  webp: "image/webp",
-  avif: "image/avif",
-  gif: "image/gif",
-  pdf: "application/pdf",
-};
+import { contentTypeFor } from "../../lib/files";
+import { isUploadName } from "../../lib/uploads";
 
 export default defineEventHandler(async (event) => {
   const requested = decodeURIComponent(getRouterParam(event, "path") ?? "");
-  const file = resolveUploadPath(useStore().dataDir, requested);
-  if (!file) throw createError({ statusCode: 404, statusMessage: "Not found" });
+  if (!isUploadName(requested)) throw createError({ statusCode: 404, statusMessage: "Not found" });
 
-  const data = await readFile(file).catch(() => null);
+  const data = await useFiles().get(requested);
   if (!data) throw createError({ statusCode: 404, statusMessage: "Not found" });
 
   setHeaders(event, {
-    "Content-Type": TYPES[requested.split(".").pop()!] ?? "application/octet-stream",
+    "Content-Type": contentTypeFor(requested),
     "Cache-Control": "public, max-age=31536000, immutable",
     "Content-Security-Policy": "default-src 'none'; sandbox",
   });

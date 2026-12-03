@@ -1,6 +1,6 @@
 # Portfolio
 
-A Nuxt 4 portfolio with a loud look: near-black (dark) or white (light), huge condensed type, a cut-out portrait over your name, code rain, and a home page made of full-screen sections you move sideways through. It has a project carousel, Pinterest-style staggered gallery and tech-stack animations, and a built-in password-protected admin. All content is edited at `/admin` and stored locally in SQLite plus an uploads folder. Built with [Nuxt UI](https://ui.nuxt.com) and Tailwind 4.
+A Nuxt 4 portfolio with a loud look: near-black (dark) or white (light), huge condensed type, a cut-out portrait over your name, code rain, and a home page made of full-screen sections you move sideways through. It has a project carousel, Pinterest-style staggered gallery and tech-stack animations, and a built-in password-protected admin. All content is edited at `/admin` and stored in SQLite plus an uploads folder, optionally kept in an S3 bucket. Built with [Nuxt UI](https://ui.nuxt.com) and Tailwind 4.
 
 Pages: Home (horizontal sections), Work (project grid with details), Services, Contact (`mailto:` link and FAQ).
 
@@ -45,6 +45,7 @@ docker compose -f deploy/docker-compose.yml up -d --build
 | `TRUST_PROXY` | yes in production | `true` when behind your reverse proxy (see above). |
 | `COOKIE_SECURE` | no | `false` only for plain-HTTP testing. |
 | `DATA_DIR` | no | Data directory (default `./.data`, `/data` in Docker). |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION` | no | All four (region defaults to `us-east-1`) turn on S3 storage: uploads are written to `uploads/` in the bucket, and the database is restored from `db/portfolio.db` at startup and uploaded again a couple of seconds after every change (and on shutdown). Local uploads from before are copied over at startup. Run one server per bucket. |
 
 ## Search engines
 

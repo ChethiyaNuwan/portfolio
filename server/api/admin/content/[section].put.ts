@@ -1,6 +1,5 @@
-import { existsSync } from "node:fs";
 import { ZodError } from "zod";
-import { resolveUploadPath } from "../../../lib/uploads";
+import { isUploadName } from "../../../lib/uploads";
 import { sectionKeys, type SectionKey } from "../../../lib/schemas";
 
 export default defineEventHandler(async (event) => {
@@ -13,8 +12,8 @@ export default defineEventHandler(async (event) => {
   // The CV upload must point at a PDF we actually stored.
   const cvUrl = section === "settings" ? (body as { cvUploadUrl?: unknown } | undefined)?.cvUploadUrl : null;
   if (typeof cvUrl === "string") {
-    const file = cvUrl.startsWith("/uploads/") ? resolveUploadPath(store.dataDir, cvUrl.slice("/uploads/".length)) : null;
-    if (!file || !file.endsWith(".pdf") || !existsSync(file)) {
+    const name = cvUrl.startsWith("/uploads/") ? cvUrl.slice("/uploads/".length) : "";
+    if (!isUploadName(name) || !name.endsWith(".pdf") || !(await useFiles().has(name))) {
       throw createError({ statusCode: 400, statusMessage: "cvUploadUrl must reference an uploaded PDF" });
     }
   }

@@ -1,5 +1,6 @@
 import { optimizeUpload } from "../../lib/images";
-import { MAX_IMAGE_BYTES, MAX_PDF_BYTES, saveUpload, sniffType, UploadError, type UploadKind } from "../../lib/uploads";
+import { contentTypeFor } from "../../lib/files";
+import { checkUpload, MAX_IMAGE_BYTES, MAX_PDF_BYTES, sniffType, UploadError, type UploadKind } from "../../lib/uploads";
 
 // Admin-only (session + CSRF enforced by middleware/guard.ts).
 export default defineEventHandler(async (event) => {
@@ -19,7 +20,8 @@ export default defineEventHandler(async (event) => {
       if (data.byteLength > MAX_IMAGE_BYTES) throw new UploadError(`File too large (max ${MAX_IMAGE_BYTES / 1024 / 1024} MB)`, 413);
       data = (await optimizeUpload(data)).data;
     }
-    const { url } = saveUpload(useStore().dataDir, data, kind);
+    const { name, url } = checkUpload(data, kind);
+    await useFiles().put(name, data, contentTypeFor(name));
     return { url };
   } catch (err) {
     if (err instanceof UploadError) throw createError({ statusCode: err.status, statusMessage: err.message });

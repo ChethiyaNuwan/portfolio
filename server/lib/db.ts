@@ -31,10 +31,17 @@ export interface Store {
   version(): number;
   /** When content was last written, in ms since the epoch. */
   updatedAt(): number;
+  /** A consistent copy of the whole database file. */
+  snapshot(): Uint8Array;
   close(): void;
 }
 
-export function openStore(dataDir: string): Store {
+export interface StoreOptions {
+  /** Called after every write (content or passkeys). */
+  onWrite?: () => void;
+}
+
+export function openStore(dataDir: string, { onWrite = () => {} }: StoreOptions = {}): Store {
   mkdirSync(join(dataDir, "uploads"), { recursive: true });
   const db = new Database(join(dataDir, "portfolio.db"), { create: true });
   db.run("PRAGMA journal_mode = WAL");
@@ -123,20 +130,28 @@ export function openStore(dataDir: string): Store {
     },
     addPasskey: (p) => {
       db.prepare("INSERT INTO passkeys (id, name, public_key, counter, transports, created_at) VALUES (?, ?, ?, ?, ?, ?)").run(p.id, p.name, p.publicKey, p.counter, JSON.stringify(p.transports), Date.now());
+      onWrite();
     },
     touchPasskey: (id, counter) => {
       db.prepare("UPDATE passkeys SET counter = ?, last_used_at = ? WHERE id = ?").run(counter, Date.now(), id);
+      onWrite();
     },
-    deletePasskey: (id) => db.prepare("DELETE FROM passkeys WHERE id = ?").run(id).changes > 0,
+    deletePasskey: (id) => {
+      const deleted = db.prepare("DELETE FROM passkeys WHERE id = ?").run(id).changes > 0;
+      if (deleted) onWrite();
+      return deleted;
+    },
     getSection,
     getContent: () => Object.fromEntries(sectionKeys.map((k) => [k, getSection(k)])) as Content,
     saveSection(key, value) {
       const parsed = sectionSchemas[key].parse(value);
       save(key, JSON.stringify(parsed));
+      onWrite();
       return parsed as never;
     },
     version: () => (selectVersion.get() as { value: number }).value,
     updatedAt: () => (selectUpdatedAt.get() as { at: number }).at,
+    snapshot: () => new Uint8Array(db.serialize()),
     close: () => db.close(),
   };
 }

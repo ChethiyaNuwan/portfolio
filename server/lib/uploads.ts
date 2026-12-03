@@ -30,7 +30,8 @@ export function sniffType(b: Uint8Array): FileType | null {
 
 const EXT: Record<FileType, string> = { png: "png", jpeg: "jpg", webp: "webp", avif: "avif", gif: "gif", pdf: "pdf" };
 
-export function saveUpload(dataDir: string, buf: Uint8Array, kind: UploadKind): { url: string; type: FileType } {
+/** Checks type and size; returns the generated name to store it under. Throws UploadError when not acceptable. */
+export function checkUpload(buf: Uint8Array, kind: UploadKind): { name: string; url: string; type: FileType } {
   const type = sniffType(buf);
   if (!type || (kind === "pdf") !== (type === "pdf")) {
     throw new UploadError(kind === "pdf" ? "File must be a PDF" : "File must be a PNG, JPEG, WebP, AVIF or GIF image", 400);
@@ -39,11 +40,19 @@ export function saveUpload(dataDir: string, buf: Uint8Array, kind: UploadKind): 
   if (buf.byteLength > limit) throw new UploadError(`File too large (max ${limit / 1024 / 1024} MB)`, 413);
 
   const name = `${randomUUID()}.${EXT[type]}`;
+  return { name, url: `/uploads/${name}`, type };
+}
+
+export function saveUpload(dataDir: string, buf: Uint8Array, kind: UploadKind): { url: string; type: FileType } {
+  const { name, url, type } = checkUpload(buf, kind);
   writeFileSync(join(dataDir, "uploads", name), buf, { flag: "wx" });
-  return { url: `/uploads/${name}`, type };
+  return { url, type };
 }
 
 const NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp|avif|gif|pdf)$/;
+
+/** Whether a name is one we generated (and so safe to use as a file name or bucket key). */
+export const isUploadName = (name: string) => NAME.test(name);
 
 /** Maps a requested filename to a path inside uploads/, or null if it is not one we generated. */
 export function resolveUploadPath(dataDir: string, requested: string): string | null {

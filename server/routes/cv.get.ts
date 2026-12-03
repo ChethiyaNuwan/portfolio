@@ -1,7 +1,5 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { buildCvPdf, safeFileName } from "../lib/cv";
-import { resolveUploadPath } from "../lib/uploads";
+import { isUploadName } from "../lib/uploads";
 
 let cache: { version: number; bytes: Uint8Array } | undefined;
 
@@ -12,8 +10,8 @@ export default defineEventHandler(async (event) => {
 
   let bytes: Uint8Array | undefined;
   if (settings.cvMode === "uploaded" && settings.cvUploadUrl) {
-    const file = resolveUploadPath(store.dataDir, settings.cvUploadUrl.replace(/^\/uploads\//, ""));
-    if (file && existsSync(file)) bytes = await readFile(file);
+    const name = settings.cvUploadUrl.replace(/^\/uploads\//, "");
+    if (isUploadName(name)) bytes = (await useFiles().get(name)) ?? undefined;
   }
   if (!bytes) {
     const version = store.version();

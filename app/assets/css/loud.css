@@ -306,6 +306,13 @@
 .splash-leave-active .splash-term {
   animation: splash-rush 0.9s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
+/* the orbs rush forward with it, slower, as if further back. `scale`, not transform: they keep circling as they come */
+.splash-leave-active .splash-orbit {
+  transition: scale 0.9s cubic-bezier(0.42, 0, 1, 1);
+}
+.splash-leave-to .splash-orbit {
+  scale: 5;
+}
 /* the text clears as it rushes past (uses transition on opacity so child reveal animations stay intact) */
 .splash-leave-active .splash-term > * {
   transition: opacity 0.2s linear 0.7s;

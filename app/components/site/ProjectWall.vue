@@ -8,6 +8,7 @@ const columns = computed(() => drumColumns(wallImages(content.value.projects)));
 
 const picked = ref<{ project: string; src: string } | null>(null);
 const current = computed(() => content.value.projects.find((p) => p.id === picked.value?.project) ?? null);
+const badgesOf = (id: string) => content.value.projects.find((p) => p.id === id)?.badges;
 
 const DRIFT = 9; // degrees a second, on its own
 const DEG_PER_PX = 0.25;
@@ -123,6 +124,7 @@ onBeforeUnmount(() => {
         <li v-for="(s, i) in col" :key="i" class="wall-spot" :style="{ '--i': i }" :aria-hidden="s.repeat || undefined">
           <button type="button" class="wall-picture" :tabindex="s.repeat ? -1 : 0" :aria-label="`Open ${s.item.title}`" @click="open($event, s.item)" @focus="onFocus($event, i, col.length)" @dragstart.prevent>
             <img :src="s.item.src" alt="" />
+            <ProjectBadges :badges="badgesOf(s.item.project)" size="sm" />
             <span class="wall-name">{{ s.item.title }}</span>
           </button>
         </li>

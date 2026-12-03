@@ -6,6 +6,7 @@ const long = z.string().trim().max(4000);
 const url = z.string().trim().max(2000);
 const percent = (min: number, max: number) => z.number().int().min(min).max(max).default(100);
 const id = z.string().trim().min(1).max(64);
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #6f8bff");
 
 export const socialIcons = ["github", "linkedin", "instagram", "newspaper", "mail", "whatsapp"] as const;
 
@@ -91,20 +92,34 @@ export const sectionSchemas = {
     .max(50),
   projects: z
     .array(
-      z.object({
-        id,
-        title: short,
-        description: long,
-        link: url,
-        type: short,
-        theme: short,
-        pages: z.number().int().min(0).max(100_000),
-        image: url,
-        tags: z.array(short).max(20).default([]),
-        gallery: z.array(url).max(30).default([]),
-        /** ids of the stack items used in this project */
-        stack: z.array(id).max(40).default([]),
-      }),
+      z
+        .object({
+          id,
+          title: short,
+          description: long,
+          link: url,
+          type: short,
+          theme: short,
+          pages: z.number().int().min(0).max(100_000),
+          image: url,
+          tags: z.array(short).max(20).default([]),
+          gallery: z.array(url).max(30).default([]),
+          /** ids of the stack items used in this project */
+          stack: z.array(id).max(40).default([]),
+          /** coloured pills in the top right corner of the project's picture */
+          badges: z.array(z.object({ id, label: z.string().trim().min(1, "Give every badge a text").max(40), color: hexColor })).max(6).default([]),
+          /** the dates are optional: 0 = none picked. `period` is the text, derived from them */
+          period: short.default(""),
+          startYear: z.union([z.literal(0), z.number().int().min(1950).max(2100)]).default(0),
+          startMonth: z.number().int().min(0).max(12).default(0),
+          endYear: z.union([z.literal(0), z.number().int().min(1950).max(2100)]).default(0),
+          endMonth: z.number().int().min(0).max(12).default(0),
+          present: z.boolean().default(false),
+          showMonth: z.boolean().default(true),
+          /** false keeps the dates in the admin but off the site */
+          showPeriod: z.boolean().default(true),
+        })
+        .transform((p) => ({ ...p, period: p.startYear ? formatPeriod({ ...p, endYear: p.endYear || p.startYear }) : "" })),
     )
     .max(100),
   education: z
@@ -161,7 +176,7 @@ export const sectionSchemas = {
   ),
   /** how the site looks and moves (admin: Appearance). Speeds and sizes are percentages of normal; speed 0 = still */
   theme: z.object({
-    accentDark: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #6f8bff"),
+    accentDark: hexColor,
     accentLight: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #2447ff"),
     /** the big text on the home page, before the first name */
     greeting: short.default("Hi I’m"),

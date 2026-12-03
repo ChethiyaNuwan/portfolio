@@ -178,7 +178,7 @@ export async function buildCvPdf(c: Content): Promise<Uint8Array> {
     w.heading("Projects");
     for (const p of c.projects) {
       w.text(p.title, { bold: true, size: 10.5 });
-      const meta = [p.link, p.type].filter(Boolean).join(" | ");
+      const meta = [p.link, p.type, p.showPeriod && p.period].filter(Boolean).join(" | ");
       if (meta) w.text(meta);
       for (const b of toBullets(p.description)) w.bullet(b);
       w.y -= 6;

@@ -13,7 +13,7 @@ interface Period {
   period?: string;
 }
 // `optional`: studies rather than a job, where leaving the dates out is allowed (year 0)
-const props = defineProps<{ item: Period; optional?: boolean }>();
+const props = defineProps<{ item: Period; optional?: boolean; /** the words of the "still going" switch */ presentLabel?: string }>();
 // the parent owns the entry; its fields are edited in place
 const item = toRef(props, "item");
 
@@ -72,7 +72,7 @@ const backwards = computed(() => !!item.value.startYear && !item.value.present &
       </div>
     </div>
     <div class="flex flex-wrap gap-x-6 gap-y-2">
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" :checked="item.present" @change="set('present', ($event.target as HTMLInputElement).checked)" /> {{ props.optional ? "Still studying here (present)" : "Still working here (present)" }}</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" :checked="item.present" @change="set('present', ($event.target as HTMLInputElement).checked)" /> {{ props.presentLabel ?? (props.optional ? "Still studying here (present)" : "Still working here (present)") }}</label>
       <label class="flex items-center gap-2 text-sm"><input type="checkbox" :checked="item.showMonth" @change="set('showMonth', ($event.target as HTMLInputElement).checked)" /> Show months</label>
     </div>
     <p class="text-sm text-muted">Shown as <strong class="text-toned">{{ text }}</strong>.<template v-if="!props.optional"> The git tree on the site follows these dates{{ item.showMonth ? " to the month" : ", by whole years" }}.</template><template v-else-if="!item.startYear && item.period"> This was typed by hand: picking a year replaces it.</template></p>

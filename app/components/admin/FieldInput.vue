@@ -64,7 +64,8 @@ const asNumber = computed({
       <span class="inline-block h-8 w-24 rounded" :style="{ backgroundColor: asString }" aria-hidden="true" />
     </div>
   </div>
-  <PeriodField v-else-if="props.def.type === 'period' && props.item" :item="props.item as never" :optional="props.item.period !== undefined" />
+  <PeriodField v-else-if="props.def.type === 'period' && props.item" :item="props.item as never" :optional="props.item.period !== undefined" :present-label="props.def.presentLabel" />
+  <BadgeListField v-else-if="props.def.type === 'badges'" :label="props.def.label" :model-value="(Array.isArray(model) ? model : []) as never" @update:model-value="model = $event" />
   <div v-else-if="props.def.type === 'projectpick'" class="flex flex-col gap-1">
     <span class="text-sm text-muted">{{ props.def.label }}</span>
     <ItemPicker section="projects" :model-value="(Array.isArray(model) ? model : []) as string[]" @update:model-value="model = $event" />

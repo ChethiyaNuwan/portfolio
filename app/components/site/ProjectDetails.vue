@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The popup with everything about one project: its images, stack and live link.
 import type { PublicContent } from "../../../server/lib/schemas";
+import { projectPeriod } from "~/utils/projects";
 
 const props = defineProps<{ project: PublicContent["projects"][number] | null; /** open on this picture instead of the cover */ image?: string; /** no animation of its own: the opener animates it */ instant?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
@@ -27,7 +28,7 @@ watch(
 </script>
 
 <template>
-  <UModal v-model:open="isOpen" :transition="!instant" :title="current?.title ?? 'Project'" :description="current ? `${current.type} · ${current.pages} pages` : ''" :ui="{ content: 'max-w-3xl' }">
+  <UModal v-model:open="isOpen" :transition="!instant" :title="current?.title ?? 'Project'" :description="current ? [current.type, `${current.pages} pages`, projectPeriod(current)].filter(Boolean).join(' · ') : ''" :ui="{ content: 'max-w-3xl' }">
     <template #body>
       <div v-if="current" class="flex flex-col gap-5">
         <img data-project-shot :src="shown" :alt="`Screenshot of ${current.title}`" class="w-full border border-default object-cover object-top" />

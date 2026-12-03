@@ -4,6 +4,7 @@
 // down keys, changes project. It also moves on by itself, through a project's pictures and then to the next; it waits
 // while the words are pointed at or focused, and while the details are open.
 import { reelCards, reelSlides } from "~/utils/showcase";
+import { projectPeriod, projectPictures } from "~/utils/projects";
 
 const content = await useContent();
 const projects = computed(() => content.value.projects);
@@ -14,7 +15,7 @@ const at = ref(0); // position on the reel
 const cards = computed(() => reelCards(slides.value, at.value));
 const project = computed(() => projects.value[cards.value.find((c) => c.place === "current")?.slide.project ?? -1]);
 // the pictures of the project in the middle, shown one after another
-const pictures = computed(() => (project.value ? [project.value.image, ...project.value.gallery].filter(Boolean) : []));
+const pictures = computed(() => (project.value ? projectPictures(project.value) : []));
 const picture = ref(0);
 watch(at, () => (picture.value = 0));
 const shownPicture = computed(() => pictures.value[picture.value] ?? "");
@@ -23,7 +24,8 @@ const openId = ref<string | null>(null);
 const opened = computed(() => projects.value.find((p) => p.id === openId.value) ?? null);
 // the picture in the middle grows into the popup, and goes back when it closes
 const { morphs, moving, open: grow, close: shrink } = useProjectMorph();
-const middle = () => root.value?.querySelector<HTMLElement>(".show-card.is-current img") ?? null;
+// while two pictures cross-fade, the one arriving (not leaving) is the one that grows
+const middle = () => root.value?.querySelector<HTMLElement>(".show-card.is-current img:not(.fade-img-leave-active)") ?? null;
 const openProject = () => grow(middle(), () => (openId.value = project.value?.id ?? null));
 const closeProject = () => shrink(() => (openId.value = null));
 
@@ -91,7 +93,9 @@ onBeforeUnmount(() => {
             :aria-label="c.place === 'current' ? `Open ${projects[c.slide.project]?.title}` : `Show ${c.place === 'next' ? 'next' : 'previous'}: ${projects[c.slide.project]?.title}`"
             @click="onCard(c.place)"
           >
-            <img :src="c.place === 'current' ? shownPicture || c.slide.src : c.slide.src" alt="" />
+            <FadeImage v-if="c.place === 'current'" :src="shownPicture || c.slide.src" />
+            <img v-else :src="c.slide.src" alt="" />
+            <ProjectBadges :badges="projects[c.slide.project]?.badges" />
           </button>
         </TransitionGroup>
       </div>
@@ -100,11 +104,13 @@ onBeforeUnmount(() => {
         <Transition name="show-words" mode="out-in">
           <div :key="project.id" class="show-words">
             <h3 class="show-title">{{ project.title }}</h3>
+            <p v-if="projectPeriod(project)" class="proj-period">{{ projectPeriod(project) }}</p>
             <p class="show-about">{{ project.description }}</p>
             <StackChips v-if="project.stack?.length" :ids="project.stack" size="md" />
             <div class="flex flex-wrap items-center gap-2">
               <UButton :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" label="Visit" />
-              <UButton color="neutral" variant="outline" label="Details" @click="openProject" />            </div>
+              <UButton color="neutral" variant="outline" label="Details" @click="openProject" />
+            </div>
           </div>
         </Transition>
       </div>

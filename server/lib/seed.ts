@@ -297,7 +297,16 @@ export const seedContent: Content = {
       "image": "/business-admin.png",
         "tags": ["Business", "Dashboard"],
         "gallery": [],
-        "stack": ["7", "6", "9", "18"]
+        "stack": ["7", "6", "9", "18"],
+        "badges": [],
+        "period": "",
+        "startYear": 0,
+        "startMonth": 0,
+        "endYear": 0,
+        "endMonth": 0,
+        "present": false,
+        "showMonth": true,
+        "showPeriod": true
     },
     {
       "id": "2",
@@ -310,7 +319,16 @@ export const seedContent: Content = {
       "image": "/dtuk.png",
         "tags": ["Booking", "Travel"],
         "gallery": [],
-        "stack": ["8", "6", "15", "18"]
+        "stack": ["8", "6", "15", "18"],
+        "badges": [],
+        "period": "",
+        "startYear": 0,
+        "startMonth": 0,
+        "endYear": 0,
+        "endMonth": 0,
+        "present": false,
+        "showMonth": true,
+        "showPeriod": true
     },
     {
       "id": "3",
@@ -323,7 +341,16 @@ export const seedContent: Content = {
       "image": "/ssimpex.png",
         "tags": ["E-Commerce", "Retail"],
         "gallery": [],
-        "stack": ["7", "5", "9", "19"]
+        "stack": ["7", "5", "9", "19"],
+        "badges": [],
+        "period": "",
+        "startYear": 0,
+        "startMonth": 0,
+        "endYear": 0,
+        "endMonth": 0,
+        "present": false,
+        "showMonth": true,
+        "showPeriod": true
     }
   ],
   "sections": [

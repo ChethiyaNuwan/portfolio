@@ -7,6 +7,9 @@ const { logout } = useAdminApi();
 const active = ref<string>("profile");
 // the saved section names (filled and kept current by the editor)
 const sections = useState<{ id: string; label: string }[]>("admin-sections", () => []);
+// a mark on CV while the published JSON résumé is behind the content
+const { status: resume, refresh: checkResume } = useResumeStatus();
+onMounted(checkResume);
 const tabs = computed(() => [...sectionOrder.map((k) => ({ key: k, label: adminLabel(k, sections.value) })), { key: "cv", label: "CV" }, { key: "security", label: "Security" }]);
 </script>
 
@@ -28,6 +31,7 @@ const tabs = computed(() => [...sectionOrder.map((k) => ({ key: k, label: adminL
           @click="active = t.key"
         >
           {{ t.label }}
+          <span v-if="t.key === 'cv' && resume?.built && !resume.upToDate" class="ml-1.5 inline-block size-2 rounded-full bg-amber-500 align-middle" title="The JSON résumé is out of date" aria-label="(JSON résumé out of date)" />
         </button>
       </nav>
     </aside>

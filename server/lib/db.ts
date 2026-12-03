@@ -29,6 +29,9 @@ export interface Store {
   /** Validates against the section schema; throws ZodError and changes nothing when invalid. */
   saveSection<K extends SectionKey>(key: K, value: unknown): Content[K];
   version(): number;
+  /** A file built from the content and kept as it was built (the JSON résumé); not part of the content version. */
+  getDocument(key: string): { value: string; builtAt: number } | undefined;
+  saveDocument(key: string, value: string): void;
   /** When content was last written, in ms since the epoch. */
   updatedAt(): number;
   /** A consistent copy of the whole database file. */
@@ -47,6 +50,7 @@ export function openStore(dataDir: string, { onWrite = () => {} }: StoreOptions 
   db.run("PRAGMA journal_mode = WAL");
   db.run("CREATE TABLE IF NOT EXISTS sections (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)");
   db.run("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL)");
+  db.run("CREATE TABLE IF NOT EXISTS documents (key TEXT PRIMARY KEY, value TEXT NOT NULL, built_at INTEGER NOT NULL)");
   db.run("INSERT OR IGNORE INTO meta (key, value) VALUES ('version', 0)");
   db.run(
     "CREATE TABLE IF NOT EXISTS passkeys (id TEXT PRIMARY KEY, name TEXT NOT NULL, public_key TEXT NOT NULL, counter INTEGER NOT NULL, transports TEXT NOT NULL, created_at INTEGER NOT NULL, last_used_at INTEGER)",
@@ -150,6 +154,14 @@ export function openStore(dataDir: string, { onWrite = () => {} }: StoreOptions 
       return parsed as never;
     },
     version: () => (selectVersion.get() as { value: number }).value,
+    getDocument: (key) => {
+      const r = db.prepare("SELECT value, built_at FROM documents WHERE key = ?").get(key) as { value: string; built_at: number } | null;
+      return r ? { value: r.value, builtAt: r.built_at } : undefined;
+    },
+    saveDocument: (key, value) => {
+      db.prepare("INSERT INTO documents (key, value, built_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, built_at = excluded.built_at").run(key, value, Date.now());
+      onWrite();
+    },
     updatedAt: () => (selectUpdatedAt.get() as { at: number }).at,
     snapshot: () => new Uint8Array(db.serialize()),
     close: () => db.close(),

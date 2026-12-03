@@ -3,6 +3,7 @@ import { adminLabel, blankItem, sectionConfigs } from "../../utils/adminFields";
 
 const props = defineProps<{ section: string }>();
 const { api } = useAdminApi();
+const { refresh: checkResume } = useResumeStatus();
 
 const config = computed(() => sectionConfigs[props.section]!);
 const data = ref<any>(null);
@@ -36,6 +37,7 @@ async function save() {
     data.value = await api(`/api/admin/content/${props.section}`, { method: "PUT", body: data.value });
     if (props.section === "sections") sections.value = JSON.parse(JSON.stringify(data.value));
     saved.value = true;
+    checkResume();
   } catch (err) {
     error.value = errorMessage(err);
   } finally {

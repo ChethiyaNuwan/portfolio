@@ -81,5 +81,7 @@ async function onPick(e: Event) {
         <a href="/cv" target="_blank" class="admin-btn">Preview /cv</a>
       </div>
     </div>
+
+    <ResumeJsonBox />
   </section>
 </template>

@@ -29,7 +29,7 @@ const { site } = usePageMeta({
   title: `${content.value.profile.name} • ${content.value.profile.title}`,
   description: content.value.profile.intro,
   path: "/",
-  image: content.value.profile.avatar,
+  image: "/og/home.png",
 });
 useHead({ script: [profilePageJsonLd(site), projectsJsonLd(content.value, site)].map((o) => ({ type: "application/ld+json", innerHTML: jsonLdScript(o) })) });
 </script>

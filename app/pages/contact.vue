@@ -12,7 +12,7 @@ usePageMeta({
   title: `Contact • ${content.value.profile.name}`,
   description: `Contact ${content.value.profile.name} about a project, a role, or just to say hello.`,
   path: "/contact",
-  image: content.value.profile.avatar,
+  image: "/og/home.png",
   jsonLd: [faqJsonLd(content.value)],
 });
 </script>

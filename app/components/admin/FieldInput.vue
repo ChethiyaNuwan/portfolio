@@ -89,6 +89,14 @@ const asNumber = computed({
     </div>
     <p v-if="bulkError" class="text-sm text-red-500">{{ bulkError }}</p>
   </div>
+  <div v-else-if="props.def.type === 'urllist'" class="flex flex-col gap-2">
+    <span class="text-sm text-muted">{{ props.def.label }}</span>
+    <div v-for="(_, i) in images" :key="i" class="flex items-center gap-2">
+      <input v-model="images[i]" type="url" class="admin-input flex-1" placeholder="https://github.com/you/repo" :aria-label="`Link ${i + 1}`" />
+      <button type="button" class="admin-btn text-red-500" @click="images = images.filter((__, j) => j !== i)">Remove</button>
+    </div>
+    <button v-if="images.length < 6" type="button" class="admin-btn w-max" @click="images = [...images, '']">+ Add link</button>
+  </div>
   <div v-else-if="props.def.type === 'range'" class="flex flex-col gap-1">
     <span class="text-sm text-muted">{{ props.def.label }}</span>
     <div class="flex items-center gap-3">

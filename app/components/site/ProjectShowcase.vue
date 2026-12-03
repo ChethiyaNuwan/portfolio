@@ -110,6 +110,7 @@ onBeforeUnmount(() => {
             <div class="flex flex-wrap items-center gap-2">
               <UButton :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" label="Visit" />
               <UButton color="neutral" variant="outline" label="Details" @click="openProject" />
+              <ProjectSources :sources="project.sources" />
             </div>
           </div>
         </Transition>

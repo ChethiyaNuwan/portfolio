@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { projectPeriod, projectPictures } from "./projects";
+import { projectPeriod, projectPictures, sourceLinks } from "./projects";
 import { badgeStyle } from "./badges";
 
 describe("projects", () => {
@@ -16,5 +16,15 @@ describe("projects", () => {
     expect(badgeStyle("#f59e0b").color).toBe("#000000");
     expect(badgeStyle("#111111").color).toBe("#ffffff");
     expect(badgeStyle("#12").backgroundColor).toBe("#475569");
+  });
+});
+
+describe("source links", () => {
+  test("one link is just Source, with its host", () => {
+    expect(sourceLinks(["github.com/me/site"])).toEqual([{ href: "https://github.com/me/site", label: "Source", host: "github" }]);
+  });
+  test("several are named after their repositories", () => {
+    const l = sourceLinks(["https://github.com/me/site-web.git", "https://gitlab.com/me/site-api", " ", "https://example.com/code"]);
+    expect(l.map((x) => [x.label, x.host])).toEqual([["site-web", "github"], ["site-api", "gitlab"], ["code", "other"]]);
   });
 });

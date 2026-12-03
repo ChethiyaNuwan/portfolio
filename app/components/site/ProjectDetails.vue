@@ -51,8 +51,9 @@ watch(
           <UBadge v-for="t in current.tags" :key="t" :label="t" color="neutral" variant="subtle" />
           <UBadge :label="`${current.theme} theme`" color="neutral" variant="outline" />
         </div>
-        <div>
+        <div class="flex flex-wrap items-center gap-2">
           <UButton :to="externalUrl(current.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" :label="`Visit ${current.link}`" />
+          <ProjectSources :sources="current.sources" />
         </div>
       </div>
     </template>

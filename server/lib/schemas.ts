@@ -106,6 +106,8 @@ export const sectionSchemas = {
           gallery: z.array(url).max(30).default([]),
           /** ids of the stack items used in this project */
           stack: z.array(id).max(40).default([]),
+          /** links to the source code (repositories); blank rows are dropped */
+          sources: z.array(url).max(6).default([]).transform((a) => a.filter(Boolean)),
           /** coloured pills in the top right corner of the project's picture */
           badges: z.array(z.object({ id, label: z.string().trim().min(1, "Give every badge a text").max(40), color: hexColor })).max(6).default([]),
           /** the dates are optional: 0 = none picked. `period` is the text, derived from them */

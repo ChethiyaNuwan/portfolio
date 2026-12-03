@@ -180,6 +180,7 @@ export async function buildCvPdf(c: Content): Promise<Uint8Array> {
       w.text(p.title, { bold: true, size: 10.5 });
       const meta = [p.link, p.type, p.showPeriod && p.period].filter(Boolean).join(" | ");
       if (meta) w.text(meta);
+      if (p.sources.length) w.text(`Source: ${p.sources.join(" | ")}`);
       for (const b of toBullets(p.description)) w.bullet(b);
       w.y -= 6;
     }

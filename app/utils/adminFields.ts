@@ -1,4 +1,4 @@
-export type FieldType = "toggle" | "text" | "textarea" | "number" | "image" | "imagelist" | "select" | "tags" | "period" | "stackpick" | "projectpick" | "color" | "range" | "badges";
+export type FieldType = "toggle" | "text" | "textarea" | "number" | "image" | "imagelist" | "select" | "tags" | "period" | "stackpick" | "projectpick" | "color" | "range" | "badges" | "urllist";
 export interface FieldDef {
   key: string;
   label: string;
@@ -66,7 +66,7 @@ export const sectionConfigs: Record<string, SectionConfig> = {
   services: { label: "Services", kind: "list", itemLabel: "title", fields: [t("title", "Title"), area("description", "Description"), img("icon", "Icon"), t("link", "Link"), t("completedWorks", "Completed works (for example 20+; empty = not shown)"), t("experience", "Experience in years (for example 4+; empty = not shown)"), { key: "projects", label: "Projects for this service (pick from your projects)", type: "projectpick" }] },
   projects: {
     label: "Projects", kind: "list", itemLabel: "title",
-    fields: [t("title", "Title"), area("description", "Description"), t("link", "Domain (without https://)"), t("type", "Type"), t("theme", "Theme"), { key: "pages", label: "Pages", type: "number" }, { key: "startYear", label: "Dates", type: "period", presentLabel: "Still ongoing (present)" }, { key: "showPeriod", label: "Show the dates on the site", type: "toggle" }, { key: "tags", label: "Tags", type: "tags" }, { key: "badges", label: "Badges (coloured pills in the top right corner of the picture, at most 6)", type: "badges" }, img("image", "Cover screenshot"), { key: "gallery", label: "More images (they take turns with the cover in the gallery, and show when the project is opened)", type: "imagelist" }, { key: "stack", label: "Built with (pick from your stack)", type: "stackpick" }],
+    fields: [t("title", "Title"), area("description", "Description"), t("link", "Domain (without https://)"), { key: "sources", label: "Source code links (repositories, for example https://github.com/you/repo; empty = not shown)", type: "urllist" }, t("type", "Type"), t("theme", "Theme"), { key: "pages", label: "Pages", type: "number" }, { key: "startYear", label: "Dates", type: "period", presentLabel: "Still ongoing (present)" }, { key: "showPeriod", label: "Show the dates on the site", type: "toggle" }, { key: "tags", label: "Tags", type: "tags" }, { key: "badges", label: "Badges (coloured pills in the top right corner of the picture, at most 6)", type: "badges" }, img("image", "Cover screenshot"), { key: "gallery", label: "More images (they take turns with the cover in the gallery, and show when the project is opened)", type: "imagelist" }, { key: "stack", label: "Built with (pick from your stack)", type: "stackpick" }],
   },
   education: {
     label: "Education", kind: "list", itemLabel: "school",
@@ -116,7 +116,7 @@ export function blankItem(section: string): Record<string, unknown> {
       item[f.key] = true;
       continue;
     }
-    item[f.key] = f.type === "number" ? 0 : f.type === "tags" || f.type === "imagelist" || f.type === "badges" || f.type === "stackpick" || f.type === "projectpick" ? [] : f.type === "select" ? f.options![0] : "";
+    item[f.key] = f.type === "number" ? 0 : f.type === "tags" || f.type === "imagelist" || f.type === "badges" || f.type === "urllist" || f.type === "stackpick" || f.type === "projectpick" ? [] : f.type === "select" ? f.options![0] : "";
   }
   return item;
 }

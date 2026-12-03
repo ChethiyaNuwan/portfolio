@@ -91,7 +91,7 @@ export function llmsFullTxt(c: Content, site: string): string {
   if (c.projects.length) {
     out.push("## Projects");
     for (const pr of c.projects) {
-      out.push(`### ${pr.title}`, `- Link: ${externalUrl(pr.link)}`, `- Type: ${pr.type}${pr.tags.length ? ` (${pr.tags.join(", ")})` : ""}`, ...(pr.showPeriod && pr.period ? [`- When: ${pr.period}`] : []), oneLine(pr.description), "");
+      out.push(`### ${pr.title}`, `- Link: ${externalUrl(pr.link)}`, `- Type: ${pr.type}${pr.tags.length ? ` (${pr.tags.join(", ")})` : ""}`, ...(pr.showPeriod && pr.period ? [`- When: ${pr.period}`] : []), ...(pr.sources.length ? [`- Source: ${pr.sources.map(externalUrl).join(", ")}`] : []), oneLine(pr.description), "");
     }
   }
   if (c.services.length) {

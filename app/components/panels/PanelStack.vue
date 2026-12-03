@@ -5,6 +5,8 @@ const content = await useContent();
 // Tiles of different heights in columns, like pins. This section scrolls vertically if it does not fit.
 const ASPECTS = ["aspect-square", "aspect-[4/5]", "aspect-[5/6]", "aspect-[3/4]", "aspect-[6/7]"];
 const aspect = (i: number) => ASPECTS[(i * 3 + Math.floor(i / 5)) % ASPECTS.length];
+// the name, with the years of experience when they are set (admin: Stack)
+const nameOf = (s: { title: string; years?: number }) => (s.years ? `${s.title} · ${s.years} yr${s.years === 1 ? "" : "s"}` : s.title);
 const tilt = (i: number) => `${((i * 37) % 9) - 4}deg`;
 
 // The loop shows each tile's hover look in turn; pointing at the grid stops it so only the hovered tile reacts.
@@ -49,9 +51,9 @@ function onTile(id: string) {
         v-bind="bind"
       >
         <li v-for="(s, i) in content.stack" :key="s.id" class="drop mb-3 break-inside-avoid" :style="{ '--i': i % 12, '--r': tilt(i) }">
-          <div tabindex="0" role="img" data-decode class="pin stack-pin flex items-center justify-center" :class="[aspect(i), peek === s.id && 'is-peek', active === i && 'is-on']" :aria-label="s.title" @click="onTile(s.id)" @blur="peek === s.id && (peek = null)">
+          <div tabindex="0" role="img" data-decode class="pin stack-pin flex items-center justify-center" :class="[aspect(i), peek === s.id && 'is-peek', active === i && 'is-on']" :aria-label="nameOf(s)" @click="onTile(s.id)" @blur="peek === s.id && (peek = null)">
             <img :src="s.logo" alt="" class="pin-media pin-logo size-[44%] max-w-20 object-contain" />
-            <span class="pin-label"><DecodeText :text="s.title" /></span>
+            <span class="pin-label"><DecodeText :text="nameOf(s)" /></span>
           </div>
         </li>
       </DropGroup>

@@ -161,7 +161,7 @@ export async function buildCvPdf(c: Content): Promise<Uint8Array> {
 
   if (c.stack.length) {
     w.heading("Skills");
-    w.text(c.stack.map((s) => s.title).join(", "), { gap: 2 });
+    w.text(c.stack.map((s) => (s.years ? `${s.title} (${s.years} yr${s.years === 1 ? "" : "s"})` : s.title)).join(", "), { gap: 2 });
   }
 
   if (c.education.length) {

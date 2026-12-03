@@ -147,7 +147,7 @@ onBeforeUnmount(() => ro?.disconnect());
               <dt><DecodeText :text="c.title" :duration="260" :run="lit === i" /></dt>
             </div>
           </dl>
-          <p class="intro-status">Available for work</p>
+          <p v-if="profile.available && profile.availability" class="intro-status">{{ profile.availability }}</p>
           <div class="intro-actions">
             <a class="intro-btn is-main" data-track="contact_click" data-track-from="hero" :href="`mailto:${profile.email}`"><DecodeText text="Contact me" /></a>
             <a class="intro-btn" href="/cv" target="_blank" :download="`${profile.name.replace(/\s+/g, '_')}_Resume.pdf`"><DecodeText text="Download CV" /></a>

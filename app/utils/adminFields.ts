@@ -36,6 +36,8 @@ export const sectionConfigs: Record<string, SectionConfig> = {
       { group: "Home page", key: "avatarSizeMobile", label: "Image size on phones (100 = the whole cropped picture)", type: "range", min: 50, max: 160 },
       { group: "Home page", key: "marqueeSpeed", label: "Scrolling words speed (0 = still)", type: "range", min: 0, max: 500 },
       { group: "Experience", key: "experienceWidth", label: "Width of the tree on landscape screens", type: "range", min: 50, max: 100 },
+      { group: "Stack", key: "stackColumns", label: "Columns on landscape screens, such as laptops (0 = automatic, by screen width)", type: "number", max: 12 },
+      { group: "Stack", key: "stackColumnsPortrait", label: "Columns on portrait screens, such as phones (0 = automatic, by screen width)", type: "number", max: 12 },
       { group: "Projects gallery", key: "gallerySize", label: "Picture size on desktop and tablet", type: "range", min: 50, max: 160 },
       { group: "Projects gallery", key: "gallerySizeMobile", label: "Picture size on phones", type: "range", min: 50, max: 160 },
       { group: "Projects gallery", key: "gallerySpeed", label: "Changing speed on desktop and tablet (0 = only by hand)", type: "range", min: 0, max: 300 },

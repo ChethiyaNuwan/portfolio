@@ -104,7 +104,7 @@ const asNumber = computed({
     <span class="text-sm text-muted">{{ props.def.label }}</span>
     <ImageField v-if="props.def.type === 'image'" v-model="asString" />
     <textarea v-else-if="props.def.type === 'textarea'" v-model="asString" rows="5" class="admin-input" />
-    <input v-else-if="props.def.type === 'number'" v-model="asNumber" type="number" min="0" class="admin-input" />
+    <input v-else-if="props.def.type === 'number'" v-model="asNumber" type="number" min="0" :max="props.def.max" class="admin-input" />
     <input v-else-if="props.def.type === 'tags'" v-model="tags" type="text" class="admin-input" placeholder="comma, separated" />
     <select v-else-if="props.def.type === 'select'" v-model="asString" class="admin-input">
       <option v-for="o in props.def.options" :key="o" :value="o">{{ o }}</option>

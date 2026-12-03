@@ -173,6 +173,9 @@ export const sectionSchemas = {
     marqueeSpeed: percent(0, 500),
     /** how much of the section's width the experience tree takes in landscape */
     experienceWidth: percent(50, 100),
+    /** columns of stack tiles on landscape and on portrait screens; 0 = by the screen's width */
+    stackColumns: z.number().int().min(0).max(12).default(0),
+    stackColumnsPortrait: z.number().int().min(0).max(12).default(0),
     gallerySize: percent(50, 160),
     gallerySizeMobile: percent(50, 160),
     gallerySpeed: percent(0, 300),

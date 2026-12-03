@@ -1169,6 +1169,17 @@ h2.giant:not(.is-huge) {
 .pin:not(.stack-pin):focus-visible {
   box-shadow: 8px 8px 0 var(--ui-primary);
 }
+/* column counts set in the admin (Appearance, Stack); unset = the widths' own counts */
+@media (orientation: landscape) {
+  .stack-grid.has-cols-land {
+    column-count: var(--cols-land);
+  }
+}
+@media (orientation: portrait) {
+  .stack-grid.has-cols-port {
+    column-count: var(--cols-port);
+  }
+}
 /* Stack tiles: stronger contrast backing + adaptive edge shadow so pale logos (SQL Server, Node) stay legible in
    light mode and dark logos (.NET Core, Prisma) stay clear in dark mode. */
 .stack-pin {

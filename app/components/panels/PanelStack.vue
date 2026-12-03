@@ -39,7 +39,15 @@ function onTile(id: string) {
       <PanelHead id="stack" :title="label">
         <p class="max-w-sm text-lg text-muted"><span class="hidden [@media(hover:hover)]:inline">Languages, frameworks and tools I use day to day. Hover a tile for its name.</span><span class="[@media(hover:hover)]:hidden">Languages, frameworks and tools I use day to day. Tap a tile for its name.</span></p>
       </PanelHead>
-      <DropGroup ref="grid" as="ul" class="columns-3 gap-3 sm:columns-4 md:columns-5 lg:columns-6" role="list" v-bind="bind">
+      <DropGroup
+        ref="grid"
+        as="ul"
+        class="stack-grid columns-3 gap-3 sm:columns-4 md:columns-5 lg:columns-6"
+        :class="{ 'has-cols-land': content.theme.stackColumns, 'has-cols-port': content.theme.stackColumnsPortrait }"
+        :style="{ '--cols-land': content.theme.stackColumns || undefined, '--cols-port': content.theme.stackColumnsPortrait || undefined }"
+        role="list"
+        v-bind="bind"
+      >
         <li v-for="(s, i) in content.stack" :key="s.id" class="drop mb-3 break-inside-avoid" :style="{ '--i': i % 12, '--r': tilt(i) }">
           <div tabindex="0" role="img" data-decode class="pin stack-pin flex items-center justify-center" :class="[aspect(i), peek === s.id && 'is-peek', active === i && 'is-on']" :aria-label="s.title" @click="onTile(s.id)" @blur="peek === s.id && (peek = null)">
             <img :src="s.logo" alt="" class="pin-media pin-logo size-[44%] max-w-20 object-contain" />

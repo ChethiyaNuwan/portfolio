@@ -360,7 +360,9 @@ export const seedContent: Content = {
     "splash": true,
     "splashSpeed": 100,
     "clickBurst": true,
-    "loopSpeed": 100
+    "loopSpeed": 100,
+    "stackColumns": 0,
+    "stackColumnsPortrait": 0
   },
   "education": [],
   "faq": [

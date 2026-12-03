@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Component } from "vue";
 import { jsonLdScript, projectsJsonLd } from "../../server/lib/seo";
+import type { Post } from "../../server/lib/blog";
 
 const content = await useContent();
 const { activeId } = useStageState();
@@ -9,12 +10,20 @@ const { activeId } = useStageState();
 const panelComponents: Record<string, Component> = {
   intro: resolveComponent("PanelIntro") as Component,
   work: resolveComponent("PanelWork") as Component,
+  testimonials: resolveComponent("PanelTestimonials") as Component,
   experience: resolveComponent("PanelExperience") as Component,
   stack: resolveComponent("PanelStack") as Component,
   services: resolveComponent("PanelServices") as Component,
+  blog: resolveComponent("PanelBlog") as Component,
   contact: resolveComponent("PanelContact") as Component,
 };
-const shown = computed(() => content.value.sections.filter((s) => s.visible && panelComponents[s.id]));
+// the blog's posts are read here too, so a blog with none (or no feed set) is left out like an empty section
+const { data: posts } = await useFetch<Post[]>("/api/blog", { key: "blog", default: () => [] });
+const empty: Record<string, () => boolean> = {
+  testimonials: () => !content.value.testimonials.length,
+  blog: () => !posts.value?.length,
+};
+const shown = computed(() => content.value.sections.filter((s) => s.visible && panelComponents[s.id] && !empty[s.id]?.()));
 
 const { site } = usePageMeta({
   title: `${content.value.profile.name} • ${content.value.profile.title}`,

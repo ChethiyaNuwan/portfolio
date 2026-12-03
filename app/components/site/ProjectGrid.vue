@@ -52,6 +52,7 @@ onBeforeUnmount(stop);
             </span>
             <span class="text-xl font-semibold text-highlighted">{{ p.title }}</span>
             <span v-if="projectPeriod(p)" class="proj-period -mt-2">{{ projectPeriod(p) }}</span>
+            <ProjectEmployer :id="p.employer" plain />
             <span class="line-clamp-3 text-muted">{{ p.description }}</span>
             <StackChips v-if="p.stack?.length" :ids="p.stack" />
             <span class="mt-auto inline-flex min-w-0 items-center gap-1.5 pt-1 text-sm font-medium text-primary">

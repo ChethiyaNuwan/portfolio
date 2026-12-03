@@ -45,6 +45,7 @@ watch(
             <img :src="img" alt="" class="size-full object-cover" />
           </button>
         </div>
+        <ProjectEmployer :id="current.employer" />
         <p class="leading-relaxed text-muted">{{ current.description }}</p>
         <StackChips v-if="current.stack?.length" :ids="current.stack" size="md" />
         <div class="flex flex-wrap items-center gap-2">

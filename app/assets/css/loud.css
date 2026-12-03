@@ -1487,6 +1487,41 @@ h2.giant:not(.is-huge) {
     transition: none;
   }
 }
+.proj-employer {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ui-text-highlighted);
+}
+a.proj-employer:hover .proj-employer-name {
+  text-decoration: underline;
+  text-decoration-color: var(--ui-primary);
+  text-underline-offset: 3px;
+}
+.proj-employer-for {
+  font: 700 0.6875rem "JetBrains Mono", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ui-text-muted);
+}
+.proj-employer-logo {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  padding: 0.125rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 0.375rem;
+  background: var(--ui-bg-elevated);
+  object-fit: contain;
+}
+.proj-employer-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .proj-period {
   font: 600 0.8125rem/1.4 "JetBrains Mono", monospace;
   letter-spacing: 0.02em;

@@ -104,7 +104,10 @@ onBeforeUnmount(() => {
         <Transition name="show-words" mode="out-in">
           <div :key="project.id" class="show-words">
             <h3 class="show-title">{{ project.title }}</h3>
-            <p v-if="projectPeriod(project)" class="proj-period">{{ projectPeriod(project) }}</p>
+            <div v-if="projectPeriod(project) || project.employer" class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <ProjectEmployer :id="project.employer" />
+              <p v-if="projectPeriod(project)" class="proj-period">{{ projectPeriod(project) }}</p>
+            </div>
             <p class="show-about">{{ project.description }}</p>
             <StackChips v-if="project.stack?.length" :ids="project.stack" size="md" />
             <div class="flex flex-wrap items-center gap-2">

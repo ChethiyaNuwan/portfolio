@@ -31,6 +31,7 @@
 /* The two offset layers used wherever big type is pointed at */
 .layered:hover,
 .intro-name:hover,
+.intro-art:has(.intro-portrait.is-pointed) .intro-name,
 .big-marquee-word:hover,
 .giant:hover {
   text-shadow:
@@ -438,7 +439,9 @@
   background: var(--ui-primary);
   animation: blink 0.8s steps(2) infinite;
 }
-.intro-name:hover {
+/* pointing at the photo lights the name the same way */
+.intro-name:hover,
+.intro-art:has(.intro-portrait.is-pointed) .intro-name {
   color: var(--ui-text-highlighted);
   -webkit-mask-size: 100% 400%;
   mask-size: 100% 400%;

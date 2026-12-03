@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { sectionSchemas } from "./schemas";
+import { panelDefaults, sectionSchemas } from "./schemas";
 import { seedContent } from "./seed";
 
 describe("content schemas", () => {
@@ -91,15 +91,21 @@ describe("theme accent", () => {
 describe("sections", () => {
   test("old data without sections gets every section in the default order", () => {
     const parsed = sectionSchemas.sections.parse(undefined);
-    expect(parsed.map((s) => s.id)).toEqual(["intro", "work", "experience", "stack", "services", "contact"]);
+    expect(parsed.map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "stack", "services", "blog", "contact"]);
   });
   test("keeps the saved order, adds missing sections, drops unknown ones", () => {
     const parsed = sectionSchemas.sections.parse([{ id: "contact", label: "Hire me", visible: true }, { id: "nope", label: "x", visible: true }, { id: "intro", label: "Hi", visible: false }]);
     expect(parsed.map((s) => s.id).slice(0, 2)).toEqual(["contact", "intro"]);
-    expect(parsed).toHaveLength(6);
+    expect(parsed).toHaveLength(8);
+  });
+  test("a section added later goes after the one before it in the default order, not at the end", () => {
+    const saved = ["intro", "work", "experience", "stack", "services", "contact"].map((id) => ({ id, label: id, visible: true }));
+    expect(sectionSchemas.sections.parse(saved).map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "stack", "services", "blog", "contact"]);
+    const moved = ["contact", "services", "intro", "work", "experience", "stack"].map((id) => ({ id, label: id, visible: true }));
+    expect(sectionSchemas.sections.parse(moved).map((s) => s.id)).toEqual(["contact", "services", "blog", "intro", "work", "testimonials", "experience", "stack"]);
   });
   test("at least one section must stay shown", () => {
-    const hidden = ["intro", "work", "experience", "stack", "services", "contact"].map((id) => ({ id, label: id, visible: false }));
+    const hidden = panelDefaults.map(({ id }) => ({ id, label: id, visible: false }));
     expect(sectionSchemas.sections.safeParse(hidden).success).toBe(false);
   });
 });

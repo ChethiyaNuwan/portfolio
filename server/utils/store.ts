@@ -1,5 +1,6 @@
 import { loadAdminConfig, type AdminConfig } from "../lib/auth";
 import { openStore, type Store } from "../lib/db";
+import { withEmployers } from "../lib/employers";
 import { copyLocalUploads, databaseBackup, localFiles, restoreDatabase, s3Client, s3Files, s3SettingsFromEnv, type FileStore } from "../lib/files";
 
 let store: Store | undefined;
@@ -55,3 +56,6 @@ export function useAdminConfig(): AdminConfig {
   if (!adminConfig) throw new Error("Admin config not initialised");
   return adminConfig;
 }
+
+/** The content as the public site shows it: experience entries filled in from their employers. */
+export const usePublicContent = () => withEmployers(useStore().getContent());

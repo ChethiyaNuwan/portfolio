@@ -1,4 +1,4 @@
-export type FieldType = "toggle" | "text" | "textarea" | "number" | "image" | "imagelist" | "select" | "tags" | "period" | "stackpick" | "projectpick" | "color" | "range" | "badges" | "urllist";
+export type FieldType = "toggle" | "text" | "textarea" | "number" | "image" | "imagelist" | "select" | "tags" | "period" | "stackpick" | "projectpick" | "color" | "range" | "badges" | "urllist" | "employerpick";
 export interface FieldDef {
   key: string;
   label: string;
@@ -10,6 +10,10 @@ export interface FieldDef {
   max?: number;
   /** period fields: the words of the "still going" switch */
   presentLabel?: string;
+  /** image fields: the field of the same entry holding a website, whose icon can be fetched into this one */
+  fetchFrom?: string;
+  /** the field is left out of the form while this is true of the entry */
+  hideIf?: (item: Record<string, unknown>) => boolean;
 }
 export interface SectionConfig {
   label: string;
@@ -24,7 +28,14 @@ const area = (key: string, label: string): FieldDef => ({ key, label, type: "tex
 const img = (key: string, label: string): FieldDef => ({ key, label, type: "image" });
 
 export const sectionConfigs: Record<string, SectionConfig> = {
-  profile: { label: "Profile", kind: "object", fields: [t("name", "Name"), t("title", "Job title"), area("intro", "Intro"), t("email", "Email (used for mailto: links)"), t("phone", "Phone (shown on CV)"), t("location", "Location (shown on CV)"), img("avatar", "Avatar"), img("avatarCutout", "Desktop image on the home page (best as a transparent cut-out; empty = Avatar)"), img("avatarMobile", "Mobile image on the home page, for phones (empty = Desktop image)"), { key: "marquee", label: "Scrolling words at the bottom of the home page (comma separated; empty = job title and service names)", type: "tags" }] },
+  profile: { label: "Profile", kind: "object", fields: [t("name", "Name"), t("title", "Job title"), area("intro", "Intro"), t("email", "Email (used for mailto: links)"), t("phone", "Phone (shown on CV)"), t("location", "Location (shown on CV)"), img("avatar", "Avatar"), img("avatarCutout", "Desktop image on the home page (best as a transparent cut-out; empty = Avatar)"), img("avatarMobile", "Mobile image on the home page, for phones (empty = Desktop image)"), { key: "marquee", label: "Scrolling words at the bottom of the home page (comma separated; empty = job title and service names)", type: "tags" },
+    { group: "Availability (what recruiters look for; also given to search engines and AI tools)", key: "available", label: "Open to work (off hides all of this)", type: "toggle" },
+    { group: "Availability (what recruiters look for; also given to search engines and AI tools)", key: "availability", label: "Status line on the home page, for example Available for work", type: "text" },
+    { group: "Availability (what recruiters look for; also given to search engines and AI tools)", key: "workTypes", label: "Open to (comma separated, for example Full-time, Contract, Freelance)", type: "tags" },
+    { group: "Availability (what recruiters look for; also given to search engines and AI tools)", key: "workplace", label: "Where (for example Remote, or Hybrid in Colombo)", type: "text" },
+    { group: "Availability (what recruiters look for; also given to search engines and AI tools)", key: "timezone", label: "Time zone (for example UTC+5:30)", type: "text" },
+    { group: "Availability (what recruiters look for; also given to search engines and AI tools)", key: "notice", label: "Notice period (for example 1 month)", type: "text" },
+    { group: "Availability (what recruiters look for; also given to search engines and AI tools)", key: "relocation", label: "Relocation (for example Open to relocating to the EU)", type: "text" }] },
   sections: { label: "Sections", kind: "list", fixed: true, itemLabel: "label", fields: [t("label", "Name in the navigation (and the section title)"), { key: "visible", label: "Show this section on the home page", type: "toggle" }] },
   theme: {
     label: "Appearance", kind: "object",
@@ -60,13 +71,25 @@ export const sectionConfigs: Record<string, SectionConfig> = {
   counters: { label: "Counters", kind: "list", itemLabel: "title", fields: [t("title", "Title"), { key: "value", label: "Value", type: "number" }] },
   experience: {
     label: "Experience", kind: "list", itemLabel: "company",
-    fields: [t("company", "Company"), t("title", "Role"), { key: "startYear", label: "Dates", type: "period" }, { key: "labels", label: "Labels", type: "tags" }, area("description", "Description"), t("link", "Link"), img("logo", "Logo"), { key: "stack", label: "Built with (pick from your stack)", type: "stackpick" }],
+    fields: [{ key: "employer", label: "Employer (pick from your employers: its name, logo and link are used)", type: "employerpick" }, { key: "company", label: "Company", type: "text", hideIf: (i) => !!i.employer }, t("title", "Role"), { key: "startYear", label: "Dates", type: "period" }, { key: "labels", label: "Labels", type: "tags" }, area("description", "Description"), { key: "link", label: "Link", type: "text", hideIf: (i) => !!i.employer }, { key: "logo", label: "Logo", type: "image", fetchFrom: "link", hideIf: (i) => !!i.employer }, { key: "stack", label: "Built with (pick from your stack)", type: "stackpick" }],
   },
-  stack: { label: "Stack", kind: "list", itemLabel: "title", fields: [t("title", "Title"), area("description", "Description"), img("logo", "Logo"), t("link", "Link")] },
+  employers: {
+    label: "Employers", kind: "list", itemLabel: "name",
+    fields: [t("name", "Name"), t("link", "Website (its icon can be fetched as the logo)"), { key: "logo", label: "Logo", type: "image", fetchFrom: "link" }],
+  },
+  stack: { label: "Stack", kind: "list", itemLabel: "title", fields: [t("title", "Title"), { key: "years", label: "Years of experience (shown with the name; 0 = not shown)", type: "number", max: 60 }, area("description", "Description"), img("logo", "Logo"), t("link", "Link")] },
   services: { label: "Services", kind: "list", itemLabel: "title", fields: [t("title", "Title"), area("description", "Description"), img("icon", "Icon"), t("link", "Link"), t("completedWorks", "Completed works (for example 20+; empty = not shown)"), t("experience", "Experience in years (for example 4+; empty = not shown)"), { key: "projects", label: "Projects for this service (pick from your projects)", type: "projectpick" }] },
   projects: {
     label: "Projects", kind: "list", itemLabel: "title",
-    fields: [t("title", "Title"), area("description", "Description"), t("link", "Domain (without https://)"), { key: "sources", label: "Source code links (repositories, for example https://github.com/you/repo; empty = not shown)", type: "urllist" }, t("type", "Type"), t("theme", "Theme"), { key: "pages", label: "Pages", type: "number" }, { key: "startYear", label: "Dates", type: "period", presentLabel: "Still ongoing (present)" }, { key: "showPeriod", label: "Show the dates on the site", type: "toggle" }, { key: "tags", label: "Tags", type: "tags" }, { key: "badges", label: "Badges (coloured pills in the top right corner of the picture, at most 6)", type: "badges" }, img("image", "Cover screenshot"), { key: "gallery", label: "More images (they take turns with the cover in the gallery, and show when the project is opened)", type: "imagelist" }, { key: "stack", label: "Built with (pick from your stack)", type: "stackpick" }],
+    fields: [t("title", "Title"), { key: "employer", label: "Built for (pick from your employers; optional)", type: "employerpick" }, area("description", "Description"), t("link", "Domain (without https://)"), t("slug", "Page address: /work/… (letters, numbers and dashes; empty = made from the title. Changing it breaks links already shared)"), { key: "sources", label: "Source code links (repositories, for example https://github.com/you/repo; empty = not shown)", type: "urllist" }, t("type", "Type"), t("theme", "Theme"), { key: "pages", label: "Pages", type: "number" }, { key: "startYear", label: "Dates", type: "period", presentLabel: "Still ongoing (present)" }, { key: "showPeriod", label: "Show the dates on the site", type: "toggle" }, { key: "tags", label: "Tags", type: "tags" }, { key: "badges", label: "Badges (coloured pills in the top right corner of the picture, at most 6)", type: "badges" }, img("image", "Cover screenshot"), { key: "gallery", label: "More images (they take turns with the cover in the gallery, and show when the project is opened)", type: "imagelist" }, { key: "stack", label: "Built with (pick from your stack)", type: "stackpick" }],
+  },
+  testimonials: {
+    label: "Testimonials", kind: "list", itemLabel: "name",
+    fields: [area("quote", "What they said"), t("name", "Name"), t("role", "Role (for example Engineering Manager)"), t("company", "Company"), img("avatar", "Photo (optional)"), t("link", "Where it can be checked, such as the LinkedIn recommendation (optional)")],
+  },
+  blog: {
+    label: "Blog", kind: "object",
+    fields: [t("medium", "Medium username (for example @yourname), or the address of any RSS feed. Empty = no blog section"), { key: "count", label: "How many of the latest posts to show (1 to 12)", type: "number", max: 12 }],
   },
   education: {
     label: "Education", kind: "list", itemLabel: "school",
@@ -82,7 +105,7 @@ export const sectionConfigs: Record<string, SectionConfig> = {
 export const sectionOrder = Object.keys(sectionConfigs);
 
 /** admin menu entries that edit the content of a home page section: entry -> section id */
-const panelOf: Record<string, string> = { projects: "work", experience: "experience", stack: "stack", services: "services" };
+const panelOf: Record<string, string> = { projects: "work", experience: "experience", stack: "stack", services: "services", testimonials: "testimonials", blog: "blog" };
 
 /** the name of a menu entry: the section's name as set under Sections, else the entry's own */
 export function adminLabel(key: string, sections: { id: string; label: string }[]): string {
@@ -116,7 +139,7 @@ export function blankItem(section: string): Record<string, unknown> {
       item[f.key] = true;
       continue;
     }
-    item[f.key] = f.type === "number" ? 0 : f.type === "tags" || f.type === "imagelist" || f.type === "badges" || f.type === "urllist" || f.type === "stackpick" || f.type === "projectpick" ? [] : f.type === "select" ? f.options![0] : "";
+    item[f.key] = f.type === "number" ? 0 : f.type === "employerpick" ? "" : f.type === "tags" || f.type === "imagelist" || f.type === "badges" || f.type === "urllist" || f.type === "stackpick" || f.type === "projectpick" ? [] : f.type === "select" ? f.options![0] : "";
   }
   return item;
 }

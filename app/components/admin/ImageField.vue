@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const model = defineModel<string>({ default: "" });
-const { upload } = useAdminApi();
+// the website of the same entry (an employer's): its icon can be fetched into this field
+const props = defineProps<{ site?: string }>();
+const { upload, api } = useAdminApi();
 const busy = ref(false);
 const error = ref("");
 
@@ -38,6 +40,31 @@ function onPick(e: Event) {
   reader.readAsDataURL(file);
 }
 
+// a website address that looks complete enough to ask for its icon
+const siteOk = computed(() => !!props.site && /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/.*)?$/i.test(props.site.trim()));
+async function fetchIcon() {
+  if (!siteOk.value) return;
+  busy.value = true;
+  error.value = "";
+  try {
+    model.value = (await api<{ url: string }>("/api/admin/favicon", { method: "POST", body: { link: props.site } })).url;
+  } catch (err) {
+    error.value = errorMessage(err);
+  } finally {
+    busy.value = false;
+  }
+}
+// typing a website into an entry with no logo yet fetches its icon by itself, once the typing stops
+let typing: ReturnType<typeof setTimeout> | undefined;
+watch(
+  () => props.site,
+  () => {
+    clearTimeout(typing);
+    if (!model.value && siteOk.value) typing = setTimeout(fetchIcon, 900);
+  },
+);
+onBeforeUnmount(() => clearTimeout(typing));
+
 const cropCurrent = () => (cropping.value = { src: model.value, type: typeOf(model.value) });
 
 // a pasted link: spaces around it are dropped, and the preview says whether it really loads
@@ -61,6 +88,7 @@ const insecure = computed(() => /^http:\/\//i.test(model.value));
         <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" class="hidden" :disabled="busy" @change="onPick" />
       </label>
       <button v-if="canCrop" type="button" class="admin-btn w-max" :disabled="busy" @click="cropCurrent">Crop</button>
+      <button v-if="props.site !== undefined" type="button" class="admin-btn w-max" :disabled="busy || !siteOk" :title="siteOk ? '' : 'Enter the website first'" @click="fetchIcon">Get icon from website</button>
     </div>
     <p v-if="error" class="text-sm text-red-500 whitespace-pre-line">{{ error }}</p>
     <p v-else-if="insecure" class="text-sm text-red-500">Use an https:// link: the live site cannot show pictures from http:// addresses.</p>

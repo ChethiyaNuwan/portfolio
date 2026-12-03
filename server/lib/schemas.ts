@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { formatPeriod, parsePeriodText, isPeriodText } from "./period";
+import { assignSlugs } from "./slugs";
 
 const short = z.string().trim().max(200);
 const long = z.string().trim().max(4000);
@@ -10,13 +11,18 @@ const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #6f8bf
 
 export const socialIcons = ["github", "linkedin", "instagram", "newspaper", "mail", "whatsapp"] as const;
 
+/** an employer, or "" for none: the id of an entry under Employers */
+const employerRef = z.string().trim().max(64).default("");
+
 /** the sections of the home page, in their default order, with their default names in the navigation */
 export const panelDefaults = [
   { id: "intro", label: "Intro" },
   { id: "work", label: "Projects" },
+  { id: "testimonials", label: "Testimonials" },
   { id: "experience", label: "Experience" },
   { id: "stack", label: "Stack" },
   { id: "services", label: "Services" },
+  { id: "blog", label: "Blog" },
   { id: "contact", label: "Contact" },
 ] as const;
 const panelIds = panelDefaults.map((p) => p.id) as [string, ...string[]];
@@ -36,6 +42,14 @@ export const sectionSchemas = {
     marquee: z.array(short).max(20).default([]),
     phone: short.default(""),
     location: short.default(""),
+    /** what recruiters screen on; an empty field is left out */
+    available: z.boolean().default(true),
+    availability: short.default("Available for work"),
+    workTypes: z.array(short).max(10).default([]),
+    workplace: short.default(""),
+    timezone: short.default(""),
+    notice: short.default(""),
+    relocation: short.default(""),
   }),
   counters: z.array(z.object({ id, title: short, value: z.number().int().min(0).max(1_000_000) })).max(20),
   experience: z
@@ -65,6 +79,8 @@ export const sectionSchemas = {
         logo: url,
         /** ids of the stack items used in this role */
         stack: z.array(id).max(40).default([]),
+        /** the employer under Employers; when set, its name, logo and link are used */
+        employer: employerRef,
           }),
         )
         // the readable text is always derived from the dates
@@ -72,7 +88,7 @@ export const sectionSchemas = {
     )
     .max(100),
   stack: z
-    .array(z.object({ id, title: short, description: long, logo: url, link: url }))
+    .array(z.object({ id, title: short, description: long, logo: url, link: url, /** 0 = not shown */ years: z.number().min(0).max(60).default(0) }))
     .max(100),
   services: z
     .array(
@@ -106,6 +122,10 @@ export const sectionSchemas = {
           gallery: z.array(url).max(30).default([]),
           /** ids of the stack items used in this project */
           stack: z.array(id).max(40).default([]),
+          /** the address of the project's own page, /work/<slug>; empty = made from the title */
+          slug: z.string().trim().toLowerCase().max(80).regex(/^[a-z0-9-]*$/, "Use only letters, numbers and dashes").default(""),
+          /** who it was built for or at: an entry under Employers */
+          employer: employerRef,
           /** links to the source code (repositories); blank rows are dropped */
           sources: z.array(url).max(6).default([]).transform((a) => a.filter(Boolean)),
           /** coloured pills in the top right corner of the project's picture */
@@ -123,7 +143,36 @@ export const sectionSchemas = {
         })
         .transform((p) => ({ ...p, period: p.startYear ? formatPeriod({ ...p, endYear: p.endYear || p.startYear }) : "" })),
     )
-    .max(100),
+    .max(100)
+    .transform(assignSlugs),
+  /** companies and clients, which projects and experience entries point at */
+  employers: z
+    .array(z.object({ id, name: short.min(1, "Give every employer a name"), link: url.default(""), logo: url.default("") }))
+    .max(100)
+    .default([]),
+  testimonials: z
+    .array(
+      z.object({
+        id,
+        quote: long.min(1, "Write the quote"),
+        name: short.min(1, "Give the name of the person"),
+        role: short.default(""),
+        company: short.default(""),
+        avatar: url.default(""),
+        /** where the quote can be checked, such as a LinkedIn recommendation */
+        link: url.default(""),
+      }),
+    )
+    .max(30)
+    .default([]),
+  /** posts pulled from Medium */
+  blog: z
+    .object({
+      /** a Medium username (@name) or the address of any RSS feed; empty = no blog section */
+      medium: short.default(""),
+      count: z.number().int().min(1).max(12).default(6),
+    })
+    .default({ medium: "", count: 6 }),
   education: z
     .array(
       z
@@ -169,7 +218,14 @@ export const sectionSchemas = {
         seen.add((s as { id: string }).id);
         out.push(s as (typeof out)[number]);
       }
-      for (const d of panelDefaults) if (!seen.has(d.id)) out.push({ id: d.id, label: d.label, visible: true });
+      // a section added in a later version goes after the one before it in the default order, not at the very end
+      panelDefaults.forEach((d, i) => {
+        if (seen.has(d.id)) return;
+        const before = panelDefaults.slice(0, i).map((x) => x.id).reverse().find((x) => seen.has(x));
+        const at = before ? out.findIndex((s) => s.id === before) + 1 : 0;
+        out.splice(at, 0, { id: d.id, label: d.label, visible: true });
+        seen.add(d.id);
+      });
       return out;
     },
     z

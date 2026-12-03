@@ -65,6 +65,7 @@ const asNumber = computed({
     </div>
   </div>
   <PeriodField v-else-if="props.def.type === 'period' && props.item" :item="props.item as never" :optional="props.item.period !== undefined" :present-label="props.def.presentLabel" />
+  <EmployerPicker v-else-if="props.def.type === 'employerpick'" :label="props.def.label" :model-value="(model as string) ?? ''" @update:model-value="model = $event" @picked="(e) => e && props.item && 'company' in props.item && (props.item.company = e.name)" />
   <BadgeListField v-else-if="props.def.type === 'badges'" :label="props.def.label" :model-value="(Array.isArray(model) ? model : []) as never" @update:model-value="model = $event" />
   <div v-else-if="props.def.type === 'projectpick'" class="flex flex-col gap-1">
     <span class="text-sm text-muted">{{ props.def.label }}</span>
@@ -111,7 +112,7 @@ const asNumber = computed({
   </label>
   <label v-else class="flex flex-col gap-1">
     <span class="text-sm text-muted">{{ props.def.label }}</span>
-    <ImageField v-if="props.def.type === 'image'" v-model="asString" />
+    <ImageField v-if="props.def.type === 'image'" v-model="asString" :site="props.def.fetchFrom ? String(props.item?.[props.def.fetchFrom] ?? '') : undefined" />
     <textarea v-else-if="props.def.type === 'textarea'" v-model="asString" rows="5" class="admin-input" />
     <input v-else-if="props.def.type === 'number'" v-model="asNumber" type="number" min="0" :max="props.def.max" class="admin-input" />
     <input v-else-if="props.def.type === 'tags'" v-model="tags" type="text" class="admin-input" placeholder="comma, separated" />

@@ -12,7 +12,14 @@ export const seedContent: Content = {
     "avatarCutout": "/profile-cutout.webp",
     "marquee": [],
     "phone": "",
-    "location": ""
+    "location": "",
+    "available": true,
+    "availability": "Available for work",
+    "workTypes": [],
+    "workplace": "",
+    "timezone": "",
+    "notice": "",
+    "relocation": ""
   },
   "counters": [
     {
@@ -54,7 +61,8 @@ export const seedContent: Content = {
       "description": "I am employed as a fullstack engineer, developing and maintaining both frontend and backend components of the Invadraw investment planning platform. My responsibilities include designing user interfaces, implementing server-side logic, and ensuring seamless integration between various system components. I work closely with cross-functional teams to deliver high-quality software solutions that meet user needs and business objectives.",
       "link": "invadraw.com",
       "logo": "/invadraw.svg",
-      "stack": []
+      "stack": [],
+      "employer": ""
     },
     {
       "id": "2",
@@ -75,7 +83,8 @@ export const seedContent: Content = {
       "description": "I contribute as a lead developer in architecting and developing multiple projects, consistently delivering scalable, efficient, and user-friendly applications tailored to client needs. My role involved overseeing end-to-end development processes, including requirements gathering, system design and development, infrastructure management, and deployment to production environments. By following Agile methodologies and leveraging expertise in SQL and NoSQL databases, I provided robust and maintainable solutions that effectively addressed complex technical challenges and delivered significant business value.",
       "link": "/services#showcase",
       "logo": "/freelancer.png",
-      "stack": []
+      "stack": [],
+      "employer": ""
     },
     {
       "id": "3",
@@ -94,7 +103,8 @@ export const seedContent: Content = {
       "description": "Developed two key projects from ground up as part of the Market Data Backend team: (1) MarketData Update Checker – an internal testing tool using React, Redux, and WebSocket to visualize DirectFN's market data streams; and (2) MBE API Portal – a role-based API documentation platform built with Docusaurus and React, featuring a Bun.js backend with Prisma ORM and PostgreSQL, session management via cookies, and Dockerized deployment.",
       "link": "directfn.lk",
       "logo": "/dfn-logo.jpg",
-      "stack": []
+      "stack": [],
+      "employer": ""
     }
   ],
   "stack": [
@@ -103,154 +113,176 @@ export const seedContent: Content = {
       "title": "C, C++",
       "description": "Programming Language",
       "logo": "/cpp.png",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "2",
       "title": "C#",
       "description": "Programming Language",
       "logo": "/cs.png",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "3",
       "title": "Java",
       "description": "Programming Language",
       "logo": "/java.png",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "4",
       "title": "Python",
       "description": "Programming Language",
       "logo": "/python.png",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "5",
       "title": "JS",
       "description": "Programming Language",
       "logo": "/js.png",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "6",
       "title": "TS",
       "description": "Programming Language",
       "logo": "/ts.png",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "7",
       "title": "React",
       "description": "Frontend Development",
       "logo": "/react.png",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "8",
       "title": "Next",
       "description": "Frontend Development",
       "logo": "/next.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "9",
       "title": "Node",
       "description": "Backend Development",
       "logo": "/node.png",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "10",
       "title": "Express",
       "description": "Backend Development",
       "logo": "/express.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "11",
       "title": "Bun",
       "description": "Backend Development",
       "logo": "/bun.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "12",
       "title": "Hono",
       "description": "Backend Development",
       "logo": "/hono.png",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "13",
       "title": ".Net",
       "description": "Backend Development",
       "logo": "/net.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "14",
       "title": "Spring Boot",
       "description": "Backend Development",
       "logo": "/spring.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "15",
       "title": "Prisma",
       "description": "ORM",
       "logo": "/prisma.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "16",
       "title": "Mongoose",
       "description": "ORM",
       "logo": "/mongoose.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "17",
       "title": "MSSQL",
       "description": "Database",
       "logo": "/mssql.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "18",
       "title": "PostgreSQL",
       "description": "Database",
       "logo": "/postgres.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "19",
       "title": "MongoDB",
       "description": "Database",
       "logo": "/mongo.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "20",
       "title": "Docker",
       "description": "Containerization",
       "logo": "/docker.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "21",
       "title": "Firebase",
       "description": "Cloud Services",
       "logo": "/firebase.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     },
     {
       "id": "22",
       "title": "Figma",
       "description": "Design Tool",
       "logo": "/figma.svg",
-      "link": "#"
+      "link": "#",
+      "years": 0
     }
   ],
   "services": [
@@ -298,6 +330,8 @@ export const seedContent: Content = {
         "tags": ["Business", "Dashboard"],
         "gallery": [],
         "stack": ["7", "6", "9", "18"],
+        "slug": "cloud-pos-system-admin-panel",
+        "employer": "",
         "sources": [],
         "badges": [],
         "period": "",
@@ -321,6 +355,8 @@ export const seedContent: Content = {
         "tags": ["Booking", "Travel"],
         "gallery": [],
         "stack": ["8", "6", "15", "18"],
+        "slug": "tour-booking-web-app",
+        "employer": "",
         "sources": [],
         "badges": [],
         "period": "",
@@ -344,6 +380,8 @@ export const seedContent: Content = {
         "tags": ["E-Commerce", "Retail"],
         "gallery": [],
         "stack": ["7", "5", "9", "19"],
+        "slug": "supermarket-e-commerce-web-app",
+        "employer": "",
         "sources": [],
         "badges": [],
         "period": "",
@@ -356,12 +394,17 @@ export const seedContent: Content = {
         "showPeriod": true
     }
   ],
+  "employers": [],
+  "testimonials": [],
+  "blog": { "medium": "", "count": 6 },
   "sections": [
     { "id": "intro", "label": "Intro", "visible": true },
     { "id": "work", "label": "Projects", "visible": true },
+    { "id": "testimonials", "label": "Testimonials", "visible": true },
     { "id": "experience", "label": "Experience", "visible": true },
     { "id": "stack", "label": "Stack", "visible": true },
     { "id": "services", "label": "Services", "visible": true },
+    { "id": "blog", "label": "Blog", "visible": true },
     { "id": "contact", "label": "Contact", "visible": true }
   ],
   "splash": {

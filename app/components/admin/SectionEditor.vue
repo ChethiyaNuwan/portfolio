@@ -96,9 +96,12 @@ const heading = (item: Record<string, unknown>, i: number) => String(item[config
               <button v-if="!config.fixed" class="admin-btn text-red-400" @click="remove(i)">Delete</button>
             </div>
           </div>
-          <FieldInput v-for="f in config.fields" :key="f.key" v-model="item[f.key]" :def="f" :item="item" />
+          <template v-for="f in config.fields" :key="f.key">
+            <FieldInput v-if="!f.hideIf?.(item)" v-model="item[f.key]" :def="f" :item="item" />
+          </template>
         </div>
         <button v-if="!config.fixed" class="admin-btn w-max" @click="add">+ Add item</button>
+        <EmployerImport v-if="section === 'employers'" @done="load" />
       </template>
     </template>
   </section>

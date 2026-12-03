@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   }
   if (!bytes) {
     const version = store.version();
-    if (!cache || cache.version !== version) cache = { version, bytes: await buildCvPdf(store.getContent()) };
+    if (!cache || cache.version !== version) cache = { version, bytes: await buildCvPdf(usePublicContent()) };
     bytes = cache.bytes;
   }
 

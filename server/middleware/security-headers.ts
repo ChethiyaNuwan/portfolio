@@ -15,7 +15,8 @@ const csp = () => [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com ${posthogHosts()}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com",
+  // images may also be linked from other sites (any https address pasted in the admin)
+  "img-src 'self' data: https:",
   `connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com ${posthogHosts()}`,
   "worker-src 'self' blob:",
   "font-src 'self' data:",

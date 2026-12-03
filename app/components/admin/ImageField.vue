@@ -39,13 +39,21 @@ function onPick(e: Event) {
 }
 
 const cropCurrent = () => (cropping.value = { src: model.value, type: typeOf(model.value) });
+
+// a pasted link: spaces around it are dropped, and the preview says whether it really loads
+const broken = ref(false);
+watch(model, () => (broken.value = false));
+const tidy = () => (model.value = model.value.trim());
+// a page served over https cannot show pictures from plain http addresses
+const insecure = computed(() => /^http:\/\//i.test(model.value));
 </script>
 
 <template>
   <div class="flex flex-col gap-2">
     <div class="flex items-center gap-3">
-      <img v-if="model" :src="model" alt="" class="h-14 w-14 rounded-lg object-cover border border-default bg-muted" />
-      <input v-model="model" type="text" class="admin-input flex-1" placeholder="/uploads/… or /file.png" />
+      <img v-if="model && !broken" :src="model" alt="" class="h-14 w-14 rounded-lg object-cover border border-default bg-muted" @error="broken = true" />
+      <span v-else-if="model" class="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-red-500/50 bg-muted text-xs text-red-500">No image</span>
+      <input v-model="model" type="text" inputmode="url" class="admin-input flex-1" placeholder="Paste an image link (https://…) or upload one" aria-label="Image link" @change="tidy" />
     </div>
     <div class="flex flex-wrap gap-2">
       <label class="admin-btn w-max cursor-pointer">
@@ -55,6 +63,8 @@ const cropCurrent = () => (cropping.value = { src: model.value, type: typeOf(mod
       <button v-if="canCrop" type="button" class="admin-btn w-max" :disabled="busy" @click="cropCurrent">Crop</button>
     </div>
     <p v-if="error" class="text-sm text-red-500 whitespace-pre-line">{{ error }}</p>
+    <p v-else-if="insecure" class="text-sm text-red-500">Use an https:// link: the live site cannot show pictures from http:// addresses.</p>
+    <p v-else-if="broken" class="text-sm text-red-500">This link does not open as a picture. Use the address of the image itself (right-click the picture, then "Copy image address").</p>
     <ImageCropper v-if="cropping" :src="cropping.src" :type="cropping.type" :busy="busy" :whole="!!cropping.file" @crop="send" @whole="cropping.file && send(cropping.file)" @cancel="cropping = null" />
   </div>
 </template>

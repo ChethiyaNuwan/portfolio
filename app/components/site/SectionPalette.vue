@@ -43,6 +43,13 @@ const groups = computed(() => {
     label: "Pages",
     items: PAGES.map((p) => ({ label: p.label, icon: p.icon, onSelect: run(() => navigateTo(p.to)) })),
   });
+  if (content.value.projects.length) {
+    list.push({
+      id: "projects",
+      label: "Projects",
+      items: content.value.projects.map((p) => ({ label: p.title, icon: "i-lucide-file-text", onSelect: run(() => navigateTo(`/work/${p.slug}`)) })),
+    });
+  }
   list.push({
     id: "actions",
     label: "Actions",

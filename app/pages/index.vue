@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Component } from "vue";
-import { jsonLdScript, projectsJsonLd } from "../../server/lib/seo";
+import { jsonLdScript, profilePageJsonLd, projectsJsonLd } from "../../server/lib/seo";
 import type { Post } from "../../server/lib/blog";
 
 const content = await useContent();
@@ -31,7 +31,7 @@ const { site } = usePageMeta({
   path: "/",
   image: content.value.profile.avatar,
 });
-useHead({ script: [{ type: "application/ld+json", innerHTML: jsonLdScript(projectsJsonLd(content.value, site)) }] });
+useHead({ script: [profilePageJsonLd(site), projectsJsonLd(content.value, site)].map((o) => ({ type: "application/ld+json", innerHTML: jsonLdScript(o) })) });
 </script>
 
 <template>

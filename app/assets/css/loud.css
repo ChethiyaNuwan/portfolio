@@ -1684,6 +1684,76 @@ a.proj-employer:hover .proj-employer-name {
   }
 }
 
+/* ---------- A project's own page ---------- */
+.work-shot {
+  border-radius: 1.5rem;
+}
+.work-facts {
+  display: grid;
+  gap: 0.9rem;
+  padding-block: 1.1rem;
+  border-block: 1px solid var(--ui-border);
+}
+.work-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.work-facts dt,
+.work-facts-title {
+  font: 700 0.6875rem/1.6 "JetBrains Mono", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ui-text-muted);
+}
+.work-facts dd {
+  font-weight: 600;
+  text-align: right;
+  color: var(--ui-text-highlighted);
+}
+.work-around {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ui-border);
+}
+.work-around-link {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 1rem;
+  transition: border-color 0.25s, background-color 0.25s;
+}
+.work-around-link:hover,
+.work-around-link:focus-visible {
+  border-color: var(--ui-primary);
+  background: color-mix(in srgb, var(--ui-primary) 8%, transparent);
+}
+.work-around-link.is-next {
+  align-items: flex-end;
+  text-align: right;
+}
+.work-around-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font: 700 0.6875rem "JetBrains Mono", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ui-primary);
+}
+.work-around-title {
+  overflow: hidden;
+  max-width: 100%;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ui-text-highlighted);
+}
 .proj-period {
   font: 600 0.8125rem/1.4 "JetBrains Mono", monospace;
   letter-spacing: 0.02em;

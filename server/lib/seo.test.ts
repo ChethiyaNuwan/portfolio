@@ -34,7 +34,9 @@ describe("llms.txt", () => {
     expect(t).toMatch(/\n> .+/);
     expect(t).toContain("[Contact](https://example.com/contact)");
     expect(t).not.toContain("example.com/services");
-    expect(t).not.toContain("example.com/work");
+    // the old Work page only redirects; each project has a page of its own
+    expect(t).not.toContain("example.com/work)");
+    for (const p of c.projects) expect(t).toContain(`(https://example.com/work/${p.slug})`);
     expect(t).toContain("[Full content](https://example.com/llms-full.txt)");
   });
   test("lists every project title", () => {

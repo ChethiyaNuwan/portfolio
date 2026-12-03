@@ -55,6 +55,7 @@ watch(
         <div class="flex flex-wrap items-center gap-2">
           <UButton :to="externalUrl(current.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" :label="`Visit ${current.link}`" />
           <ProjectSources :sources="current.sources" />
+          <UButton color="neutral" variant="ghost" :to="`/work/${current.slug}`" trailing-icon="i-lucide-arrow-right" label="Full page" @click="emit('close')" />
         </div>
       </div>
     </template>

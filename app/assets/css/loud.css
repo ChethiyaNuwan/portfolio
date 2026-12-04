@@ -264,7 +264,9 @@
 }
 .splash-orb {
   --orb: clamp(16rem, max(34svw, 34svh), 30rem); /* small-viewport units: they hold still as a phone's address bar shows or hides */
-  --reach: max(24svw, 24svh); /* how far each orb sits from the centre */
+  /* how far each orb sits from the centre: a quarter of the longer side, but never so far that it reaches the edge of
+     a narrow screen (a phone held either way) and swings out into a corner */
+  --reach: min(max(24svw, 24svh), 36svw, 36svh);
   position: absolute;
   top: calc(var(--orb) / -2);
   left: calc(var(--orb) / -2);

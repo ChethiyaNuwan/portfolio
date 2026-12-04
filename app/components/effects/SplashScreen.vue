@@ -74,8 +74,8 @@ onBeforeUnmount(() => {
   <Transition name="splash" type="transition">
     <div v-if="!done && content.theme.splash" ref="root" class="splash" aria-hidden="true" @click="finish">
       <div class="splash-bg">
-        <!-- two faint orbs of accent light circling the centre, always the same way -->
-        <span v-for="n in 2" :key="n" class="splash-orbit"><i class="splash-orb" /></span>
+        <!-- two faint orbs of accent light on opposite sides of the centre, on a wheel that turns round it -->
+        <span class="splash-orbit"><i class="splash-orb" /><i class="splash-orb" /></span>
       </div>
       <div ref="term" class="splash-term" :style="{ '--splash-total': `${schedule.totalMs}ms` }">
         <div class="splash-term-bar"><i /><i /><i /><span>{{ command.replace(/^\.\//, "") }}</span></div>

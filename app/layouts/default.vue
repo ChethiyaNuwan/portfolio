@@ -28,7 +28,8 @@ if (/^G-[A-Z0-9]+$/i.test(GA_ID)) {
 // the page zooms into view as the splash screen leaves (once: not again when this layout is shown later)
 const splashDone = useState("splash-done", () => false);
 const arriving = ref(false);
-watch(splashDone, (done) => (arriving.value = done && content.value.theme.splash));
+const footerArriving = ref(false); // the bottom bar follows once the page has arrived
+watch(splashDone, (done) => (arriving.value = footerArriving.value = done && content.value.theme.splash));
 </script>
 
 <template>
@@ -52,7 +53,7 @@ watch(splashDone, (done) => (arriving.value = done && content.value.theme.splash
     <slot />
   </UMain>
 
-  <SiteFooter />
+  <SiteFooter :class="{ 'footer-arrive': footerArriving }" @animationend.self="footerArriving = false" />
   <SectionPalette />
   <ClickBurst v-if="content.theme.clickBurst" />
 </template>

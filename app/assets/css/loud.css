@@ -262,7 +262,8 @@
   position: absolute;
   top: calc(50% - var(--orb) / 2);
   left: calc(50% - var(--orb) / 2);
-  --orb: clamp(16rem, 34vmax, 30rem);
+  --orb: clamp(16rem, max(34svw, 34svh), 30rem); /* small-viewport units: on a phone held upright the longer side is the height, which
+     grows as the address bar slides away; these hold still, so the orbs do not swell as the page arrives */
   width: var(--orb);
   height: var(--orb);
   border-radius: 50%;

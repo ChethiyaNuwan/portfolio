@@ -1265,7 +1265,6 @@ h2.giant:not(.is-huge) {
 }
 .copy-btn.is-copied {
   color: var(--ui-primary);
-  border-color: var(--ui-primary);
 }
 .contact-detail {
   font-size: clamp(1.6rem, 3.6vw, 2.25rem);

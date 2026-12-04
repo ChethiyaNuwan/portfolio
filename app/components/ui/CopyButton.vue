@@ -30,7 +30,7 @@ onBeforeUnmount(() => clearTimeout(timer));
     <UButton
       type="button"
       color="neutral"
-      variant="outline"
+      variant="link"
       :size="props.size ?? 'lg'"
       square
       :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"

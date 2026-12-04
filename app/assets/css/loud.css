@@ -220,17 +220,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* portrait screens: the terminal covers nearly all of the screen, so it lets the orbs behind it glow through, and they
-   glow a little stronger, since none of their light falls beside it */
-@media (orientation: portrait) {
-  .splash-term {
-    background: color-mix(in srgb, var(--ui-bg-muted) 30%, transparent);
-  }
-  .splash-orbit .splash-orb {
-    /* (more specific than the orb's own rule, which comes later in this file) */
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--ui-primary) 48%, transparent), color-mix(in srgb, var(--ui-primary) 18%, transparent) 55%, transparent);
-  }
-}
 /* phones: the level and the message are enough */
 @media (max-width: 639px) {
   .splash-term {
@@ -262,6 +251,8 @@
 .splash-orbit {
   --half: 4.5s;
   --turn: 0s;
+  --sway-x: 14%; /* how far it swings each way, across and up and down */
+  --sway-y: 14svh;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -282,20 +273,28 @@
 .splash-orbit + .splash-orbit {
   --turn: -4.5s;
 }
+/* portrait screens: the terminal covers nearly all of the screen, so the orbs swing wider and further apart,
+   out past its edges, where they can be seen */
+@media (orientation: portrait) {
+  .splash-orbit {
+    --sway-x: 30%;
+    --sway-y: 36svh;
+  }
+}
 @keyframes splash-across {
   from {
-    transform: translateX(-14%);
+    transform: translateX(calc(var(--sway-x) * -1));
   }
   to {
-    transform: translateX(14%);
+    transform: translateX(var(--sway-x));
   }
 }
 @keyframes splash-updown {
   from {
-    transform: translateY(-14svh);
+    transform: translateY(calc(var(--sway-y) * -1));
   }
   to {
-    transform: translateY(14svh);
+    transform: translateY(var(--sway-y));
   }
 }
 @keyframes splash-gone {
@@ -305,14 +304,13 @@
 }
 /* Leaving (1.1s), as the success message prints: one unbroken acceleration. The terminal creeps forward, gathers
    speed and rushes past; the page follows through behind it and settles. */
-/* sets how long the splash stays while leaving. visibility stays visible for the whole transition and only ends it,
-   unlike an opacity trick, which would make the whole screen one extra layer to blend on every frame of the zoom */
+/* sets how long the splash stays while leaving (the opacity barely changes; it only times the leave) */
 .splash-leave-active {
   pointer-events: none;
-  transition: visibility 1.1s linear;
+  transition: opacity 1.1s linear;
 }
 .splash-leave-to {
-  visibility: hidden;
+  opacity: 0.99;
 }
 .splash-leave-active .splash-bg {
   animation: splash-fade 0.3s ease-in 0.65s forwards;
@@ -320,21 +318,13 @@
 /* the terminal has its own GPU layer from the start, so the zoom does not wait for one to be made on its first frames */
 .splash-term {
   will-change: transform;
-  backface-visibility: hidden;
 }
-/* the zoom and the fade run on their own clocks: the outline fades out gently while it is still on screen, instead of
-   staying solid until its edges fly off it */
+/* the whole terminal (window, title bar and text together) zooms as one and fades as one, over the stretch where it
+   visibly grows */
 .splash-leave-active .splash-term {
   animation:
     splash-rush 0.9s cubic-bezier(0.5, 0, 0.75, 0) forwards,
-    splash-fade 0.45s cubic-bezier(0.3, 0, 0.6, 1) 0.38s forwards; /* fades over the stretch where it visibly grows, not before */
-}
-/* the text clears as it rushes past (uses transition on opacity so child reveal animations stay intact) */
-.splash-leave-active .splash-term > * {
-  transition: opacity 0.2s linear 0.7s;
-}
-.splash-leave-to .splash-term > * {
-  opacity: 0;
+    splash-fade 0.45s cubic-bezier(0.3, 0, 0.6, 1) 0.38s forwards;
 }
 @keyframes splash-rush {
   from {

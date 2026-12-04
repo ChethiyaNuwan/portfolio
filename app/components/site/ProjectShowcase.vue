@@ -2,7 +2,7 @@
 // The desktop Projects section: a big picture with the project's story beside it. The previous project shows above it
 // and the next below, tilted away in depth. Scrolling (or swiping) up or down anywhere in the section, or the up and
 // down keys, changes project. It also moves on by itself, through a project's pictures and then to the next; it waits
-// while the words are pointed at or focused, and while the details are open.
+// while the words are pointed at or focused. The picture in the middle, like Details, opens the project's own page.
 import { reelCards, reelSlides } from "~/utils/showcase";
 import { projectPeriod, projectPictures } from "~/utils/projects";
 
@@ -20,14 +20,10 @@ const picture = ref(0);
 watch(at, () => (picture.value = 0));
 const shownPicture = computed(() => pictures.value[picture.value] ?? "");
 
-const openId = ref<string | null>(null);
-const opened = computed(() => projects.value.find((p) => p.id === openId.value) ?? null);
-// the picture in the middle grows into the popup, and goes back when it closes
-const { morphs, moving, open: grow, close: shrink } = useProjectMorph();
-// while two pictures cross-fade, the one arriving (not leaving) is the one that grows
-const middle = () => root.value?.querySelector<HTMLElement>(".show-card.is-current img:not(.fade-img-leave-active)") ?? null;
-const openProject = () => grow(middle(), () => (openId.value = project.value?.id ?? null));
-const closeProject = () => shrink(() => (openId.value = null));
+// the words beside the picture already say what the popup would, so the picture opens the project's own page
+const openProject = () => {
+  if (project.value) navigateTo(`/work/${project.value.slug}`);
+};
 
 const TURN_MS = 3500;
 const root = ref<HTMLElement>();
@@ -39,7 +35,7 @@ function restart() {
   clearInterval(timer);
   const speed = content.value.theme.gallerySpeed; // 0: only by hand
   if (speed) timer = setInterval(() => {
-    if (!visible || held.value || openId.value || moving.value) return;
+    if (!visible || held.value) return;
     if (picture.value + 1 < pictures.value.length) picture.value++;
     else at.value++;
   }, (TURN_MS * 100) / speed);
@@ -112,14 +108,11 @@ onBeforeUnmount(() => {
             <StackChips v-if="project.stack?.length" :ids="project.stack" size="md" />
             <div class="flex flex-wrap items-center gap-2">
               <UButton :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" label="Visit" />
-              <UButton color="neutral" variant="outline" label="Details" @click="openProject" />
-              <UButton color="neutral" variant="ghost" :to="`/work/${project.slug}`" trailing-icon="i-lucide-arrow-right" label="Full page" />
+              <UButton color="neutral" variant="outline" :to="`/work/${project.slug}`" trailing-icon="i-lucide-arrow-right" label="Details" />
               <ProjectSources :sources="project.sources" />
             </div>
           </div>
         </Transition>
       </div>
-    </div>
-    <ProjectDetails :project="opened" :image="shownPicture" :instant="morphs" @close="closeProject" />
-  </div>
+    </div>  </div>
 </template>

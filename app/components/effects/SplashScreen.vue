@@ -24,6 +24,14 @@ const skipped = useState("splash-skipped", () => false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 let cancelled = false;
 
+// The zoom waits for the page to be ready: hydrated, with its sections measured and laid out. On a slower phone the
+// typing can finish while that start-up work is still running, and a zoom started then would stutter until it ends.
+let markReady = () => {};
+const pageReady = new Promise<void>((resolve) => (markReady = resolve));
+onNuxtReady(() => markReady());
+const wait = (ms: number) => new Promise<void>((resolve) => (timer = setTimeout(resolve, ms)));
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
 function close() {
   cancelled = true;
   clearTimeout(timer);
@@ -51,16 +59,17 @@ onMounted(async () => {
 
   // Sync with the CSS clock that has been running since first HTML paint
   const clock = term.value?.getAnimations().find((a): a is CSSAnimation => "animationName" in a && a.animationName === "splash-clock");
-  if (clock) {
-    try {
-      await clock.finished;
-      if (!cancelled) finish();
-      return;
-    } catch {
-      // cancelled before completion
-    }
+  try {
+    if (!clock) throw new Error("no clock");
+    await clock.finished;
+  } catch {
+    await wait(schedule.value.totalMs); // no clock to follow, or it was cancelled: time it instead
   }
-  if (!cancelled) timer = setTimeout(finish, schedule.value.totalMs);
+  // then the page's start-up work (at most 3s more), and two frames drawn since, so the zoom starts on a quiet thread
+  await Promise.race([pageReady, wait(3000)]);
+  await nextFrame();
+  await nextFrame();
+  if (!cancelled) finish();
 });
 onBeforeUnmount(() => {
   cancelled = true;

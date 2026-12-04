@@ -77,6 +77,17 @@ export default defineNuxtPlugin(() => {
 
   // start when the browser is idle; the page has often finished loading by the time this plugin runs, so do not wait for "load"
   const later = () => ("requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 3000 }) : setTimeout(start, 1500));
-  if (document.readyState === "complete") later();
-  else window.addEventListener("load", later, { once: true });
+  const begin = () => (document.readyState === "complete" ? later() : window.addEventListener("load", later, { once: true }));
+
+  // ...but not while the splash screen is up or zooming away: the session recorder starts with a full snapshot of the
+  // page, heavy work that would land on the zoom and make it stutter. It starts once the page has arrived (or after
+  // 15s whatever happens, for pages without the splash screen).
+  const splashDone = useState("splash-done", () => false);
+  let started = false;
+  const once = () => !started && ((started = true), begin());
+  if (splashDone.value) once();
+  else {
+    watch(splashDone, (done) => done && setTimeout(once, 1500), { once: true });
+    setTimeout(once, 15000);
+  }
 });

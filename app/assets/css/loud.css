@@ -254,8 +254,8 @@
 .splash-orbit {
   --half: 4.5s;
   --turn: 0s;
-  --sway-x: 14%; /* how far it swings each way, across and up and down */
-  --sway-y: 14svh;
+  --sway-x: 24%; /* how far it swings each way, across and up and down */
+  --sway-y: 24svh;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -275,18 +275,6 @@
 /* the second orb starts on the opposite side of the same orbit */
 .splash-orbit + .splash-orbit {
   --turn: -4.5s;
-}
-/* portrait screens: the terminal covers nearly all of the screen, so the orbs swing wider and further apart,
-   out past its edges, where they can be seen */
-@media (orientation: portrait) {
-  .splash-orbit {
-    --sway-x: 10%;
-    --sway-y: 40svh;
-  }
-  /* and they are bigger, so their glow still spills past the terminal */
-  .splash-orbit .splash-orb {
-    --orb: clamp(24rem, 72svh, 50rem);
-  }
 }
 @keyframes splash-across {
   from {

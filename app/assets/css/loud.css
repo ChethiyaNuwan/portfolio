@@ -241,7 +241,8 @@
 }
 .splash-bg {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100lvh; /* the largest viewport: its size, and the orbs centred in it, hold still as a phone's address bar shows or hides */
   overflow: hidden;
   background: var(--ui-bg);
   clip-path: inset(0 0 round 0);
@@ -262,7 +263,7 @@
   position: absolute;
   top: calc(50% - var(--orb) / 2);
   left: calc(50% - var(--orb) / 2);
-  --orb: clamp(16rem, 34vmax, 30rem);
+  --orb: clamp(16rem, max(34svw, 34svh), 30rem); /* small-viewport units: they hold still as a phone's address bar shows or hides */
   width: var(--orb);
   height: var(--orb);
   border-radius: 50%;
@@ -282,7 +283,7 @@
   }
   /* and they are bigger, so their glow still spills past the terminal */
   .splash-orbit .splash-orb {
-    --orb: clamp(24rem, 72vmax, 50rem);
+    --orb: clamp(24rem, 72svh, 50rem);
   }
 }
 @keyframes splash-across {

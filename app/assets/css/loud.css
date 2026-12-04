@@ -277,8 +277,12 @@
    out past its edges, where they can be seen */
 @media (orientation: portrait) {
   .splash-orbit {
-    --sway-x: 30%;
-    --sway-y: 36svh;
+    --sway-x: 10%;
+    --sway-y: 40svh;
+  }
+  /* and they are bigger, so their glow still spills past the terminal */
+  .splash-orbit .splash-orb {
+    --orb: clamp(24rem, 72vmax, 50rem);
   }
 }
 @keyframes splash-across {

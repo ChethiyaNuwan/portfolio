@@ -243,45 +243,50 @@
 }
 .splash-bg {
   position: absolute;
-  inset: 0 0 auto;
-  height: 100lvh; /* the largest viewport: its size, and the orbs centred in it, hold still as a phone's address bar shows or hides */
+  inset: 0;
   overflow: hidden;
   background: var(--ui-bg);
   clip-path: inset(0 0 round 0);
 }
-/* The orbs: two faint lights fixed on opposite sides of the centre, on a wheel that turns round it at a steady pace.
-   Only the wheel moves, and only by turning, so the orbs are always the same distance apart and the browser can run
-   it entirely on the GPU. */
+/* An orbit: the track sways across and the orb up and down, both as sine waves a quarter turn apart,
+   which together trace an ellipse that always turns the same way. --half is half a revolution. */
 .splash-orbit {
+  --half: 4.5s;
+  --turn: 0s;
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
+  inset: 0;
   pointer-events: none;
-  will-change: transform;
-  animation: splash-spin 9s linear infinite;
+  animation: splash-across var(--half) cubic-bezier(0.37, 0, 0.63, 1) var(--turn) infinite alternate both;
 }
 .splash-orb {
-  --orb: clamp(16rem, max(34svw, 34svh), 30rem); /* small-viewport units: they hold still as a phone's address bar shows or hides */
-  /* how far each orb sits from the centre: a quarter of the longer side, but never so far that it reaches the edge of
-     a narrow screen (a phone held either way) and swings out into a corner */
-  --reach: min(max(24svw, 24svh), 36svw, 36svh);
   position: absolute;
-  top: calc(var(--orb) / -2);
-  left: calc(var(--orb) / -2);
+  top: calc(50% - var(--orb) / 2);
+  left: calc(50% - var(--orb) / 2);
+  --orb: clamp(16rem, 34vmax, 30rem);
   width: var(--orb);
   height: var(--orb);
   border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--ui-primary) 34%, transparent), color-mix(in srgb, var(--ui-primary) 12%, transparent) 55%, transparent);
-  transform: translateX(calc(var(--reach) * -1));
+  animation: splash-updown var(--half) cubic-bezier(0.37, 0, 0.63, 1) calc(var(--turn) - var(--half) / 2) infinite alternate both;
 }
-.splash-orb + .splash-orb {
-  transform: translateX(var(--reach));
+/* the second orb starts on the opposite side of the same orbit */
+.splash-orbit + .splash-orbit {
+  --turn: -4.5s;
 }
-@keyframes splash-spin {
+@keyframes splash-across {
+  from {
+    transform: translateX(-14%);
+  }
   to {
-    transform: rotate(1turn);
+    transform: translateX(14%);
+  }
+}
+@keyframes splash-updown {
+  from {
+    transform: translateY(-14svh);
+  }
+  to {
+    transform: translateY(14svh);
   }
 }
 @keyframes splash-gone {

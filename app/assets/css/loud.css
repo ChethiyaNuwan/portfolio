@@ -250,12 +250,12 @@
   clip-path: inset(0 0 round 0);
 }
 /* An orbit: the track sways across and the orb up and down, both as sine waves a quarter turn apart,
-   which together trace an ellipse that always turns the same way. --half is half a revolution. */
+   which together trace a circle that always turns the same way. --half is half a revolution. */
 .splash-orbit {
   --half: 4.5s;
   --turn: 0s;
-  --sway-x: 24%; /* how far it swings each way, across and up and down */
-  --sway-y: 24svh;
+  --sway: max(24svw, 24svh); /* the circle's radius: the same across as up and down, so the two orbs (opposite each
+     other on it) always stay the same distance apart */
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -278,18 +278,18 @@
 }
 @keyframes splash-across {
   from {
-    transform: translateX(calc(var(--sway-x) * -1));
+    transform: translateX(calc(var(--sway) * -1));
   }
   to {
-    transform: translateX(var(--sway-x));
+    transform: translateX(var(--sway));
   }
 }
 @keyframes splash-updown {
   from {
-    transform: translateY(calc(var(--sway-y) * -1));
+    transform: translateY(calc(var(--sway) * -1));
   }
   to {
-    transform: translateY(var(--sway-y));
+    transform: translateY(var(--sway));
   }
 }
 @keyframes splash-gone {

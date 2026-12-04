@@ -17,7 +17,10 @@ const success = computed(() => fillSplash(splash.value.success, content.value.pr
 const log = computed(() => bootLog(splash.value.lines, content.value.profile.name, content.value.projects.length, content.value.stack.length));
 const schedule = computed(() => splashSchedule(commandChars.value.length, log.value.length, content.value.theme.splashSpeed));
 
+const root = ref<HTMLElement>();
 const term = ref<HTMLElement>();
+// set when the CSS fallback (scripts very slow) has already faded the splash out: then it leaves without its zoom
+const skipped = useState("splash-skipped", () => false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 let cancelled = false;
 
@@ -36,6 +39,14 @@ function finish() {
 onMounted(async () => {
   if (done.value) return;
   if (!content.value.theme.splash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return close();
+
+  // the scripts are running: they take over from the CSS fallback, or, if it has already faded the splash out, end it quietly
+  const fallback = root.value?.getAnimations().find((a): a is CSSAnimation => "animationName" in a && a.animationName === "splash-gone");
+  if (fallback && Number(fallback.currentTime ?? 0) > 12000) {
+    skipped.value = true;
+    return close();
+  }
+  fallback?.cancel();
   window.addEventListener("keydown", finish);
 
   // Sync with the CSS clock that has been running since first HTML paint
@@ -59,9 +70,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- type: or Vue would wait for the 8s no-script fallback animation before removing the splash -->
+  <!-- type: or Vue would wait for the 12s no-script fallback animation before removing the splash -->
   <Transition name="splash" type="transition">
-    <div v-if="!done && content.theme.splash" class="splash" aria-hidden="true" @click="finish">
+    <div v-if="!done && content.theme.splash" ref="root" class="splash" aria-hidden="true" @click="finish">
       <div class="splash-bg">
         <!-- two faint orbs of accent light circling the centre, always the same way -->
         <span v-for="n in 2" :key="n" class="splash-orbit"><i class="splash-orb" /></span>

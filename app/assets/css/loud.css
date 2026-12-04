@@ -97,7 +97,9 @@
   padding: 1rem;
   overflow: hidden;
   cursor: pointer;
-  animation: splash-gone 0s 8s forwards; /* lifts by itself if scripts never run */
+  /* lifts by itself if scripts never run (or are very slow). Opacity, not visibility: the log lines are made visible
+     one by one, which would leave them behind */
+  animation: splash-gone 0.4s linear 12s forwards;
 }
 @property --splash-p {
   syntax: "<number>";
@@ -304,7 +306,8 @@
 }
 @keyframes splash-gone {
   to {
-    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
   }
 }
 /* Leaving (1.1s), as the success message prints: one unbroken acceleration. The terminal creeps forward, gathers

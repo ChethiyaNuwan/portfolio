@@ -29,7 +29,9 @@ if (/^G-[A-Z0-9]+$/i.test(GA_ID)) {
 const splashDone = useState("splash-done", () => false);
 const arriving = ref(false);
 const footerArriving = ref(false); // the bottom bar follows once the page has arrived
-watch(splashDone, (done) => (arriving.value = footerArriving.value = done && content.value.theme.splash));
+// not when the splash already faded out by itself (scripts very slow): the page is already showing
+const splashSkipped = useState("splash-skipped", () => false);
+watch(splashDone, (done) => (arriving.value = footerArriving.value = done && content.value.theme.splash && !splashSkipped.value));
 </script>
 
 <template>

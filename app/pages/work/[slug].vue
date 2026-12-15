@@ -91,9 +91,7 @@ if (project.value) {
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div class="flex flex-col gap-5">
             <p v-for="(para, i) in paragraphs" :key="i" class="text-lg leading-relaxed text-toned">{{ para }}</p>
-            <div v-if="project.tags.length" class="flex flex-wrap gap-2">
-              <UBadge v-for="t in project.tags" :key="t" :label="t" color="neutral" variant="subtle" />
-            </div>
+            <TagPills :tags="project.tags" />
           </div>
 
           <aside class="flex flex-col gap-6">

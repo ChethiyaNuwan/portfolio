@@ -47,9 +47,7 @@ onBeforeUnmount(stop);
             <ProjectBadges :badges="p.badges" />
           </span>
           <span class="flex flex-1 flex-col gap-3 p-5">
-            <span class="flex flex-wrap gap-2">
-              <UBadge v-for="t in p.tags" :key="t" :label="t" color="neutral" variant="subtle" />
-            </span>
+            <TagPills :tags="p.tags" />
             <span class="text-xl font-semibold text-highlighted">{{ p.title }}</span>
             <span v-if="projectPeriod(p)" class="proj-period -mt-2">{{ projectPeriod(p) }}</span>
             <ProjectEmployer :id="p.employer" plain />

@@ -18,14 +18,12 @@ onBeforeUnmount(() => query?.removeEventListener("change", sync));
 </script>
 
 <template>
-  <StagePanel id="work" :label="label" :fit="spatial">
-    <div class="flex flex-col gap-8" :class="spatial ? 'proj-fit' : 'min-h-full'">
-      <PanelHead id="work" :title="label">
-        <p class="max-w-sm text-lg text-muted" :class="spatial && 'max-md:text-sm'">{{ spatial ? (phone ? "Swipe up and down to turn the gallery. Open a picture for the project's details." : "Scroll up or down to change project, or watch them go by.") : "Everything I have built. Open one for its details and live link." }}</p>
-      </PanelHead>
-      <ProjectGrid v-if="!spatial" />
-      <ProjectWall v-else-if="phone" />
-      <ProjectShowcase v-else />
-    </div>
-  </StagePanel>
+  <PanelSection id="work" :label="label" :fit="spatial" :body-class="spatial ? 'proj-fit' : 'min-h-full'">
+    <template #lead>
+      <p class="max-w-sm text-lg text-muted" :class="spatial && 'max-md:text-sm'">{{ spatial ? (phone ? "Swipe up and down to turn the gallery. Open a picture for the project's details." : "Scroll up or down to change project, or watch them go by.") : "Everything I have built. Open one for its details and live link." }}</p>
+    </template>
+    <ProjectGrid v-if="!spatial" />
+    <ProjectWall v-else-if="phone" />
+    <ProjectShowcase v-else />
+  </PanelSection>
 </template>

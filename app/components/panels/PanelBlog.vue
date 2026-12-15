@@ -16,31 +16,26 @@ const dateOf = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en-GB",
 </script>
 
 <template>
-  <StagePanel id="blog" :label="label">
-    <div class="flex min-h-full flex-col gap-8">
-      <PanelHead id="blog" :title="label">
-        <p class="max-w-sm text-lg text-muted">Things I have written about building software.</p>
-        <UButton v-if="profile" :to="profile" target="_blank" rel="noopener noreferrer" color="neutral" variant="outline" icon="i-simple-icons-medium" trailing-icon="i-lucide-arrow-up-right" label="All posts" />
-      </PanelHead>
-      <ul class="post-grid" role="list">
-        <li v-for="p in posts" :key="p.link">
-          <a :href="p.link" target="_blank" rel="noopener noreferrer" class="post-card" data-track="post_open" :data-track-post="p.title">
-            <span class="post-media">
-              <img v-if="p.image" :src="p.image" alt="" loading="lazy" referrerpolicy="no-referrer" />
-              <span v-else class="post-media-empty" aria-hidden="true">{{ p.title.slice(0, 1) }}</span>
-            </span>
-            <span class="post-body">
-              <time v-if="p.date" :datetime="p.date" class="post-date">{{ dateOf(p.date) }}</time>
-              <span class="post-title">{{ p.title }}</span>
-              <span v-if="p.excerpt" class="post-excerpt">{{ p.excerpt }}</span>
-              <span v-if="p.tags.length" class="flex flex-wrap gap-1.5 pt-1">
-                <UBadge v-for="t in p.tags" :key="t" :label="t" color="neutral" variant="subtle" size="sm" />
-              </span>
-              <span class="post-read">Read on {{ /medium\.com/.test(p.link) ? "Medium" : new URL(p.link).hostname.replace(/^www\./, "") }} <UIcon name="i-lucide-arrow-up-right" class="size-4" aria-hidden="true" /></span>
-            </span>
-          </a>
-        </li>
-      </ul>
-    </div>
-  </StagePanel>
+  <PanelSection id="blog" :label="label" description="Things I have written about building software.">
+    <template #actions>
+      <UButton v-if="profile" :to="profile" target="_blank" rel="noopener noreferrer" color="neutral" variant="outline" icon="i-simple-icons-medium" trailing-icon="i-lucide-arrow-up-right" label="All posts" />
+    </template>
+    <ul class="post-grid" role="list">
+      <li v-for="p in posts" :key="p.link">
+        <a :href="p.link" target="_blank" rel="noopener noreferrer" class="post-card" data-track="post_open" :data-track-post="p.title">
+          <span class="post-media">
+            <img v-if="p.image" :src="p.image" alt="" loading="lazy" referrerpolicy="no-referrer" />
+            <span v-else class="post-media-empty" aria-hidden="true">{{ p.title.slice(0, 1) }}</span>
+          </span>
+          <span class="post-body">
+            <time v-if="p.date" :datetime="p.date" class="post-date">{{ dateOf(p.date) }}</time>
+            <span class="post-title">{{ p.title }}</span>
+            <span v-if="p.excerpt" class="post-excerpt">{{ p.excerpt }}</span>
+            <TagPills :tags="p.tags" size="sm" class="pt-1" />
+            <span class="post-read">Read on {{ /medium\.com/.test(p.link) ? "Medium" : new URL(p.link).hostname.replace(/^www\./, "") }} <UIcon name="i-lucide-arrow-up-right" class="size-4" aria-hidden="true" /></span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </PanelSection>
 </template>

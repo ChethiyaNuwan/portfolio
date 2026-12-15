@@ -48,10 +48,9 @@ watch(
         <ProjectEmployer :id="current.employer" />
         <p class="leading-relaxed text-muted">{{ current.description }}</p>
         <StackChips v-if="current.stack?.length" :ids="current.stack" size="md" />
-        <div class="flex flex-wrap items-center gap-2">
-          <UBadge v-for="t in current.tags" :key="t" :label="t" color="neutral" variant="subtle" />
+        <TagPills :tags="current.tags">
           <UBadge :label="`${current.theme} theme`" color="neutral" variant="outline" />
-        </div>
+        </TagPills>
         <div class="flex flex-wrap items-center gap-2">
           <UButton :to="externalUrl(current.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" :label="`Visit ${current.link}`" />
           <UButton color="neutral" variant="outline" :to="`/work/${current.slug}`" trailing-icon="i-lucide-arrow-right" label="Details" @click="emit('close')" />

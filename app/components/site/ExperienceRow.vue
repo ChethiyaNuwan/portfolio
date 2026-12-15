@@ -195,9 +195,7 @@ onBeforeUnmount(() => clearInterval(poll));
               </span>
             </div>
             </div>
-            <div v-if="byId[it.id]!.labels.length && (full(it.id) || cardHeight >= 175)" class="flex shrink-0 flex-wrap gap-2" :class="!full(it.id) && 'h-6 overflow-hidden'">
-              <UBadge v-for="l in byId[it.id]!.labels" :key="l" :label="l" color="neutral" variant="outline" />
-            </div>
+            <TagPills v-if="full(it.id) || cardHeight >= 175" :tags="byId[it.id]!.labels" variant="outline" class="shrink-0" :class="!full(it.id) && 'h-6 overflow-hidden'" />
             <p class="text-sm leading-relaxed text-muted" :style="full(it.id) ? undefined : { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }">{{ byId[it.id]!.description }}</p>
             <!-- shown when the card is open: closed, there is no room for them -->
             <StackChips v-if="byId[it.id]!.stack?.length" v-show="full(it.id)" :ids="byId[it.id]!.stack" />

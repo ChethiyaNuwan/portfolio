@@ -91,18 +91,18 @@ describe("theme accent", () => {
 describe("sections", () => {
   test("old data without sections gets every section in the default order", () => {
     const parsed = sectionSchemas.sections.parse(undefined);
-    expect(parsed.map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "stack", "services", "blog", "contact"]);
+    expect(parsed.map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "achievements", "stack", "services", "blog", "contact"]);
   });
   test("keeps the saved order, adds missing sections, drops unknown ones", () => {
     const parsed = sectionSchemas.sections.parse([{ id: "contact", label: "Hire me", visible: true }, { id: "nope", label: "x", visible: true }, { id: "intro", label: "Hi", visible: false }]);
     expect(parsed.map((s) => s.id).slice(0, 2)).toEqual(["contact", "intro"]);
-    expect(parsed).toHaveLength(8);
+    expect(parsed).toHaveLength(9);
   });
   test("a section added later goes after the one before it in the default order, not at the end", () => {
     const saved = ["intro", "work", "experience", "stack", "services", "contact"].map((id) => ({ id, label: id, visible: true }));
-    expect(sectionSchemas.sections.parse(saved).map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "stack", "services", "blog", "contact"]);
+    expect(sectionSchemas.sections.parse(saved).map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "achievements", "stack", "services", "blog", "contact"]);
     const moved = ["contact", "services", "intro", "work", "experience", "stack"].map((id) => ({ id, label: id, visible: true }));
-    expect(sectionSchemas.sections.parse(moved).map((s) => s.id)).toEqual(["contact", "services", "blog", "intro", "work", "testimonials", "experience", "stack"]);
+    expect(sectionSchemas.sections.parse(moved).map((s) => s.id)).toEqual(["contact", "services", "blog", "intro", "work", "testimonials", "experience", "achievements", "stack"]);
   });
   test("at least one section must stay shown", () => {
     const hidden = panelDefaults.map(({ id }) => ({ id, label: id, visible: false }));
@@ -115,5 +115,21 @@ describe("job title size", () => {
     const { roleSize: _r, ...old } = seedContent.theme;
     expect(sectionSchemas.theme.parse(old).roleSize).toBe(100);
     expect(sectionSchemas.theme.safeParse({ ...old, roleSize: 400 }).success).toBe(false);
+  });
+});
+
+describe("achievements", () => {
+  const base = { id: "a1", title: "Best Paper" };
+  test("an entry needs only a heading; the dates, picture and tags are optional", () => {
+    const [a] = sectionSchemas.achievements.parse([base]);
+    expect(a).toMatchObject({ description: "", image: "", tags: [], startYear: 0, period: "" });
+  });
+  test("the readable date is made from the picked dates", () => {
+    const [a] = sectionSchemas.achievements.parse([{ ...base, startYear: 2024, startMonth: 3, showMonth: true }]);
+    expect(a!.period).toBe("Mar 2024");
+  });
+  test("a heading is required, and old data without achievements reads as none", () => {
+    expect(sectionSchemas.achievements.safeParse([{ id: "a1", title: "" }]).success).toBe(false);
+    expect(sectionSchemas.achievements.parse(undefined)).toEqual([]);
   });
 });

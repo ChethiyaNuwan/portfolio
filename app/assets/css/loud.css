@@ -1607,6 +1607,110 @@ a.proj-employer:hover .proj-employer-name {
   color: var(--ui-text-muted);
 }
 
+/* ---------- Achievements ---------- */
+/* --win-size is the card size set in the admin (Appearance): the column width and, through em, the text and spacing */
+.win-wall {
+  --win-size: 1;
+  columns: auto calc(10.5rem * var(--win-size));
+  column-gap: calc(0.875rem * var(--win-size));
+  max-width: 100%;
+  margin-inline: auto;
+}
+.win-item {
+  margin-bottom: calc(0.875rem * var(--win-size));
+  break-inside: avoid;
+}
+.win-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ui-border-accented);
+  border-radius: 1.4em;
+  background: var(--ui-bg-elevated);
+  font-size: calc(0.8125rem * var(--win-size));
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.3s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* the shade that keeps the year and heading readable on any picture (light on dark in both colour modes) */
+.win-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.82) 0%, rgb(0 0 0 / 0.5) 34%, rgb(0 0 0 / 0) 62%);
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.win-card:hover,
+.win-card:focus-visible {
+  translate: 0 -4px;
+  border-color: var(--ui-primary);
+}
+/* the picture keeps its own shape, which is what makes the columns uneven */
+.win-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: scale 0.5s ease;
+}
+.win-card:hover .win-image {
+  scale: 1.04;
+}
+/* no picture: the year (or a trophy) stands in for it */
+.win-empty {
+  display: grid;
+  aspect-ratio: 4 / 5;
+  place-items: center;
+  background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--ui-primary) 28%, transparent), color-mix(in srgb, var(--ui-primary) 6%, transparent) 70%);
+}
+.win-year {
+  font: 400 4.2em / 1 var(--font-giant);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ui-primary);
+  transition: color 0.3s;
+}
+.win-card:hover .win-year {
+  color: var(--ui-primary);
+}
+.win-trophy {
+  width: 3.2em;
+  height: 3.2em;
+  color: var(--ui-primary);
+}
+.win-caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  padding: 1em 1.1em 1.05em;
+}
+.win-when {
+  font: 700 0.85em "JetBrains Mono", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.78);
+}
+.win-title {
+  font-size: 1.15em;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: reduce) {
+  .win-card,
+  .win-image,
+  .win-year {
+    transition: none;
+  }
+  .win-card:hover .win-image {
+    scale: 1;
+  }
+}
+
 /* ---------- Blog ---------- */
 .post-grid {
   display: grid;

@@ -130,6 +130,11 @@ export function llmsFullTxt(c: Content, site: string, extras: SeoExtras = {}): s
     }
     out.push("");
   }
+  if (c.achievements.length) {
+    out.push("## Achievements");
+    for (const a of c.achievements) out.push(`- ${a.title}${a.period ? ` (${a.period})` : ""}${a.description ? `: ${oneLine(a.description)}` : ""}${a.tags.length ? ` [${a.tags.join(", ")}]` : ""}`);
+    out.push("");
+  }
   if (c.testimonials.length) {
     out.push("## Testimonials");
     for (const t of c.testimonials) out.push(`> ${oneLine(t.quote)}`, `— ${[t.name, t.role, t.company].filter(Boolean).join(", ")}`, "");

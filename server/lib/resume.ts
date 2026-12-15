@@ -102,6 +102,7 @@ export function buildResume(c: Content, site: string) {
         repositories: pr.sources.map(externalUrl).filter(Boolean),
       }),
     ),
+    awards: c.achievements.map((a) => compact({ title: a.title, date: isoDate(a.startYear, a.startMonth, a.showMonth), summary: oneLine(a.description) })),
     references: c.testimonials.map((t) => compact({ name: [t.name, [t.role, t.company].filter(Boolean).join(", ")].filter(Boolean).join(" — "), reference: oneLine(t.quote) })),
     meta: { canonical: `${site}/resume.json`, version: "v1.0.0" },
   };

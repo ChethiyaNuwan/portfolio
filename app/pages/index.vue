@@ -12,6 +12,7 @@ const panelComponents: Record<string, Component> = {
   work: resolveComponent("PanelWork") as Component,
   testimonials: resolveComponent("PanelTestimonials") as Component,
   experience: resolveComponent("PanelExperience") as Component,
+  achievements: resolveComponent("PanelAchievements") as Component,
   stack: resolveComponent("PanelStack") as Component,
   services: resolveComponent("PanelServices") as Component,
   blog: resolveComponent("PanelBlog") as Component,
@@ -21,6 +22,7 @@ const panelComponents: Record<string, Component> = {
 const { data: posts } = await useFetch<Post[]>("/api/blog", { key: "blog", default: () => [] });
 const empty: Record<string, () => boolean> = {
   testimonials: () => !content.value.testimonials.length,
+  achievements: () => !content.value.achievements.length,
   blog: () => !posts.value?.length,
 };
 const shown = computed(() => content.value.sections.filter((s) => s.visible && panelComponents[s.id] && !empty[s.id]?.()));

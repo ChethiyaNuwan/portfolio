@@ -55,6 +55,8 @@ export const sectionConfigs: Record<string, SectionConfig> = {
       { group: "Projects gallery", key: "gallerySizeMobile", label: "Picture size on phones", type: "range", min: 50, max: 160 },
       { group: "Projects gallery", key: "gallerySpeed", label: "Changing speed on desktop and tablet (0 = only by hand)", type: "range", min: 0, max: 300 },
       { group: "Projects gallery", key: "gallerySpeedMobile", label: "Rotating speed on phones (0 = only by hand)", type: "range", min: 0, max: 300 },
+      { group: "Achievements", key: "achievementsSize", label: "Card size on desktop and tablet (100 = normal; smaller shows more cards per row, larger fewer)", type: "range", min: 50, max: 160 },
+      { group: "Achievements", key: "achievementsSizeMobile", label: "Card size on phones", type: "range", min: 50, max: 160 },
       { group: "Code rain", key: "rain", label: "Show the code rain on the home page", type: "toggle" },
       { group: "Code rain", key: "rainStrength", label: "Brightness", type: "range", min: 10, max: 250 },
       { group: "Code rain", key: "rainSpeed", label: "Falling speed", type: "range", min: 25, max: 300 },
@@ -87,6 +89,10 @@ export const sectionConfigs: Record<string, SectionConfig> = {
     label: "Testimonials", kind: "list", itemLabel: "name",
     fields: [area("quote", "What they said"), t("name", "Name"), t("role", "Role (for example Engineering Manager)"), t("company", "Company"), img("avatar", "Photo (optional)"), t("link", "Where it can be checked, such as the LinkedIn recommendation (optional)")],
   },
+  achievements: {
+    label: "Achievements", kind: "list", itemLabel: "title",
+    fields: [t("title", "Heading"), area("description", "Description"), img("image", "Picture (optional; upload one or paste its link)"), { key: "tags", label: "Tags (comma separated; shown as pills)", type: "tags" }, { key: "startYear", label: "Dates (optional)", type: "period", presentLabel: "Still ongoing (present)" }],
+  },
   blog: {
     label: "Blog", kind: "object",
     fields: [t("medium", "Medium username (for example @yourname), or the address of any RSS feed. Empty = no blog section"), { key: "count", label: "How many of the latest posts to show (1 to 12)", type: "number", max: 12 }],
@@ -105,7 +111,7 @@ export const sectionConfigs: Record<string, SectionConfig> = {
 export const sectionOrder = Object.keys(sectionConfigs);
 
 /** admin menu entries that edit the content of a home page section: entry -> section id */
-const panelOf: Record<string, string> = { projects: "work", experience: "experience", stack: "stack", services: "services", testimonials: "testimonials", blog: "blog" };
+const panelOf: Record<string, string> = { projects: "work", experience: "experience", stack: "stack", services: "services", testimonials: "testimonials", achievements: "achievements", blog: "blog" };
 
 /** the name of a menu entry: the section's name as set under Sections, else the entry's own */
 export function adminLabel(key: string, sections: { id: string; label: string }[]): string {
@@ -132,7 +138,7 @@ export function blankItem(section: string): Record<string, unknown> {
   // education may have no dates at all, so none are filled in
   if (section === "education") Object.assign(item, { period: "", startYear: 0, startMonth: 0, endYear: 0, endMonth: 0, present: false, showMonth: false });
   // a project's dates are optional too; months are offered from the start
-  if (section === "projects") Object.assign(item, { period: "", startYear: 0, startMonth: 0, endYear: 0, endMonth: 0, present: false, showMonth: true });
+  if (section === "projects" || section === "achievements") Object.assign(item, { period: "", startYear: 0, startMonth: 0, endYear: 0, endMonth: 0, present: false, showMonth: true });
   for (const f of sectionConfigs[section]!.fields) {
     if (f.type === "period") continue;
     if (f.type === "toggle") {

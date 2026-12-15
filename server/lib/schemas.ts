@@ -20,6 +20,7 @@ export const panelDefaults = [
   { id: "work", label: "Projects" },
   { id: "testimonials", label: "Testimonials" },
   { id: "experience", label: "Experience" },
+  { id: "achievements", label: "Achievements" },
   { id: "stack", label: "Stack" },
   { id: "services", label: "Services" },
   { id: "blog", label: "Blog" },
@@ -165,6 +166,35 @@ export const sectionSchemas = {
     )
     .max(30)
     .default([]),
+  /** awards, certificates and milestones; the dates are optional, like a project's */
+  achievements: z
+    .array(
+      z
+        .object({
+          id,
+          title: short.min(1, "Give every achievement a heading"),
+          description: long.default(""),
+          /** an uploaded picture or the address of one; empty = none */
+          image: url.default(""),
+          tags: z.array(short).max(12).default([]),
+          /** 0 = no date picked. `period` is the text, derived from the dates */
+          period: short.default(""),
+          startYear: z.union([z.literal(0), z.number().int().min(1950).max(2100)]).default(0),
+          startMonth: z.number().int().min(0).max(12).default(0),
+          endYear: z.union([z.literal(0), z.number().int().min(1950).max(2100)]).default(0),
+          endMonth: z.number().int().min(0).max(12).default(0),
+          present: z.boolean().default(false),
+          showMonth: z.boolean().default(true),
+        })
+        // most achievements are a single date: an end in the same year with no month picked means the same month
+        .transform((a) => {
+          const endYear = a.endYear || a.startYear;
+          const endMonth = !a.present && endYear === a.startYear && !a.endMonth ? a.startMonth : a.endMonth;
+          return { ...a, endYear, endMonth, period: a.startYear ? formatPeriod({ ...a, endYear, endMonth }) : "" };
+        }),
+    )
+    .max(60)
+    .default([]),
   /** posts pulled from Medium */
   blog: z
     .object({
@@ -251,6 +281,9 @@ export const sectionSchemas = {
     stackColumnsPortrait: z.number().int().min(0).max(12).default(0),
     gallerySize: percent(50, 160),
     gallerySizeMobile: percent(50, 160),
+    /** the cards of the achievements wall: column width and text scale together */
+    achievementsSize: percent(50, 160),
+    achievementsSizeMobile: percent(50, 160),
     gallerySpeed: percent(0, 300),
     gallerySpeedMobile: percent(0, 300),
     rain: z.boolean().default(true),

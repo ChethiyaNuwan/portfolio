@@ -17,7 +17,35 @@ export interface PasskeyRecord {
   lastUsedAt: number | null;
 }
 
+/** an access key for the MCP server; only its hash is stored */
+export interface McpKey {
+  id: string;
+  name: string;
+  createdAt: number;
+  lastUsedAt: number | null;
+}
+
+/** one change made through MCP, with the whole section before and after it, so it can be undone */
+export interface Change {
+  id: number;
+  section: SectionKey;
+  summary: string;
+  before: string;
+  after: string;
+  at: number;
+}
+
+const KEPT_CHANGES = 50;
+
 export interface Store {
+  listKeys(): McpKey[];
+  addKey(k: { id: string; name: string; hash: string }): void;
+  deleteKey(id: string): boolean;
+  /** Whether a key with this hash exists; notes that it was used. */
+  useKey(hash: string): boolean;
+  addChange(c: Omit<Change, "id" | "at">): void;
+  /** Newest first. */
+  listChanges(): Change[];
   listPasskeys(): PasskeyRecord[];
   getPasskey(id: string): PasskeyRecord | undefined;
   addPasskey(p: Omit<PasskeyRecord, "createdAt" | "lastUsedAt">): void;
@@ -54,6 +82,10 @@ export function openStore(dataDir: string, { onWrite = () => {} }: StoreOptions 
   db.run("INSERT OR IGNORE INTO meta (key, value) VALUES ('version', 0)");
   db.run(
     "CREATE TABLE IF NOT EXISTS passkeys (id TEXT PRIMARY KEY, name TEXT NOT NULL, public_key TEXT NOT NULL, counter INTEGER NOT NULL, transports TEXT NOT NULL, created_at INTEGER NOT NULL, last_used_at INTEGER)",
+  );
+  db.run("CREATE TABLE IF NOT EXISTS mcp_keys (id TEXT PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, last_used_at INTEGER)");
+  db.run(
+    "CREATE TABLE IF NOT EXISTS mcp_history (id INTEGER PRIMARY KEY AUTOINCREMENT, section TEXT NOT NULL, summary TEXT NOT NULL, before TEXT NOT NULL, after TEXT NOT NULL, at INTEGER NOT NULL)",
   );
   const toPasskey = (r: { id: string; name: string; public_key: string; counter: number; transports: string; created_at: number; last_used_at: number | null }): PasskeyRecord => ({
     id: r.id,
@@ -127,6 +159,32 @@ export function openStore(dataDir: string, { onWrite = () => {} }: StoreOptions 
 
   return {
     dataDir,
+    listKeys: () => db.prepare("SELECT id, name, created_at AS createdAt, last_used_at AS lastUsedAt FROM mcp_keys ORDER BY created_at").all() as McpKey[],
+    addKey: (k) => {
+      db.prepare("INSERT INTO mcp_keys (id, name, hash, created_at) VALUES (?, ?, ?, ?)").run(k.id, k.name, k.hash, Date.now());
+      onWrite();
+    },
+    deleteKey: (id) => {
+      const deleted = db.prepare("DELETE FROM mcp_keys WHERE id = ?").run(id).changes > 0;
+      if (deleted) onWrite();
+      return deleted;
+    },
+    useKey: (hash) => {
+      const row = db.prepare("SELECT id, last_used_at AS at FROM mcp_keys WHERE hash = ?").get(hash) as { id: string; at: number | null } | null;
+      if (!row) return false;
+      // at most once a minute, so that not every request is a database write (and a backup)
+      if (Date.now() - (row.at ?? 0) > 60_000) {
+        db.prepare("UPDATE mcp_keys SET last_used_at = ? WHERE id = ?").run(Date.now(), row.id);
+        onWrite();
+      }
+      return true;
+    },
+    addChange: (c) => {
+      db.prepare("INSERT INTO mcp_history (section, summary, before, after, at) VALUES (?, ?, ?, ?, ?)").run(c.section, c.summary, c.before, c.after, Date.now());
+      db.prepare("DELETE FROM mcp_history WHERE id NOT IN (SELECT id FROM mcp_history ORDER BY id DESC LIMIT ?)").run(KEPT_CHANGES);
+      onWrite();
+    },
+    listChanges: () => db.prepare("SELECT * FROM mcp_history ORDER BY id DESC").all() as Change[],
     listPasskeys: () => (db.prepare("SELECT * FROM passkeys ORDER BY created_at").all() as Parameters<typeof toPasskey>[0][]).map(toPasskey),
     getPasskey: (id) => {
       const r = db.prepare("SELECT * FROM passkeys WHERE id = ?").get(id) as Parameters<typeof toPasskey>[0] | null;

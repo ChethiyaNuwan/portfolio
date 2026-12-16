@@ -37,7 +37,10 @@ const tabs = computed(() => [...sectionOrder.map((k) => ({ key: k, label: adminL
     </aside>
     <main class="min-w-0 flex-1">
       <CvPanel v-if="active === 'cv'" />
-      <PasskeyPanel v-else-if="active === 'security'" />
+      <div v-else-if="active === 'security'" class="flex flex-col gap-10">
+        <PasskeyPanel />
+        <McpKeyPanel />
+      </div>
       <SectionEditor v-else :key="active" :section="active" />
     </main>
   </div>

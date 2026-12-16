@@ -36,6 +36,8 @@ onBeforeUnmount(stop);
         <button
           type="button"
           class="proj-card group flex h-full w-full flex-col overflow-hidden border border-default bg-muted/40 text-left hover:border-accented focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          data-hover="project"
+          :data-hover-name="p.title"
           @click="openId = p.id"
           @pointerenter="start(p.id)"
           @pointerleave="stop"

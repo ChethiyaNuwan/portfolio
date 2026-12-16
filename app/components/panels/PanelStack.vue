@@ -50,7 +50,7 @@ function onTile(id: string) {
       v-bind="bind"
     >
       <li v-for="(s, i) in content.stack" :key="s.id" class="drop mb-3 break-inside-avoid" :style="{ '--i': i % 12, '--r': tilt(i) }">
-        <div tabindex="0" role="img" data-decode class="pin stack-pin flex items-center justify-center" :class="[aspect(i), peek === s.id && 'is-peek', active === i && 'is-on']" :aria-label="nameOf(s)" @click="onTile(s.id)" @blur="peek === s.id && (peek = null)">
+        <div tabindex="0" role="img" data-decode class="pin stack-pin flex items-center justify-center" :class="[aspect(i), peek === s.id && 'is-peek', active === i && 'is-on']" :aria-label="nameOf(s)" data-hover="stack" :data-hover-name="s.title" @click="onTile(s.id)" @blur="peek === s.id && (peek = null)">
           <img :src="s.logo" alt="" class="pin-media pin-logo size-[44%] max-w-20 object-contain" />
           <span class="pin-label"><DecodeText :text="nameOf(s)" /></span>
         </div>

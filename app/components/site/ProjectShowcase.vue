@@ -87,6 +87,8 @@ onBeforeUnmount(() => {
             :class="`is-${c.place}`"
             :tabindex="c.place === 'current' ? 0 : -1"
             :aria-label="c.place === 'current' ? `Open ${projects[c.slide.project]?.title}` : `Show ${c.place === 'next' ? 'next' : 'previous'}: ${projects[c.slide.project]?.title}`"
+            data-hover="project"
+            :data-hover-name="c.place === 'current' ? projects[c.slide.project]?.title : undefined"
             @click="onCard(c.place)"
           >
             <FadeImage v-if="c.place === 'current'" :src="shownPicture || c.slide.src" />

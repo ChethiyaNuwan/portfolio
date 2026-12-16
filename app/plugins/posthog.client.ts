@@ -1,13 +1,14 @@
 // PostHog: page views, session replay, and the events that show what visitors care about.
 //  - session replay (inputs masked), autocapture, page views and GeoIP location (PostHog enriches each event from the
 //    visitor's IP: country, region and city) are PostHog's own;
-//  - clicks on the CV, mail links, social/outbound links and anything marked data-track are sent as named events;
+//  - clicks on the CV, held hovers, mail links, social/outbound links and anything marked data-track are sent as named events;
 //  - section_view / section_dwell record which sections hold attention and for how long (time only counts while the
 //    tab is visible).
 // Production builds only: nothing loads on the dev server, without NUXT_PUBLIC_POSTHOG_KEY, on /admin, or for browsers
 // that ask not to be tracked. Events carry environment: production, which tells them from older dev recordings. Open the site
 // once with ?notrack to exclude your own browser (?track turns it back on).
 import { createDwell } from "~/utils/dwell";
+import { createHover } from "~/utils/hover";
 import { setTrackSink, track } from "~/utils/track";
 
 const OPT_OUT = "ph-opt-out";
@@ -53,8 +54,22 @@ export default defineNuxtPlugin(() => {
     document.addEventListener("visibilitychange", dwell.visibility);
     window.addEventListener("pagehide", dwell.flush);
 
+    // What visitors stop on with a mouse (see utils/hover.ts): elements marked data-hover="kind" data-hover-name="…"
+    const hover = createHover({
+      send: (item) => track("item_hover", { ...item, section: dwell.current() }),
+      wait: (fn, ms) => {
+        const t = setTimeout(fn, ms);
+        return () => clearTimeout(t);
+      },
+    });
+    document.addEventListener("pointerover", (e) => {
+      const el = e.pointerType === "touch" ? null : (e.target as Element | null)?.closest<HTMLElement>("[data-hover]");
+      hover.over(el?.dataset.hoverName ? { kind: el.dataset.hover!, name: el.dataset.hoverName } : null);
+    });
+    document.documentElement.addEventListener("pointerleave", () => hover.over(null));
+
     // Clicks that matter. data-track="name" on an element names the event (data-track-xyz="…" adds a property xyz);
-    // otherwise CV downloads, mail links and links to other sites are recognised from the link itself.
+    // otherwise opening the CV, mail links and links to other sites are recognised from the link itself.
     document.addEventListener(
       "click",
       (e) => {
@@ -67,7 +82,7 @@ export default defineNuxtPlugin(() => {
         if (!(el instanceof HTMLAnchorElement)) return;
         const href = el.getAttribute("href") ?? "";
         if (href.startsWith("mailto:")) return track("email_click", props);
-        if (href === "/cv" || href.startsWith("/cv?")) return track("cv_download", props);
+        if (href === "/cv" || href.startsWith("/cv?")) return track("cv_open", props);
         if (href.startsWith("tel:")) return track("phone_click", props);
         if (el.host && el.host !== location.host) track("outbound_click", { ...props, host: el.host, label: el.getAttribute("aria-label") ?? el.textContent?.trim().slice(0, 40) ?? "" });
       },

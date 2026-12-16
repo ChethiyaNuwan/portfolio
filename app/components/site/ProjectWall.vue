@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
     <div class="wall-columns" :style="{ '--columns': columns.length }">
       <ul v-for="(col, c) in columns" :key="c" class="wall-drum" :style="{ '--step': `${360 / col.length}deg`, '--half': `${180 / col.length}deg`, '--spin': `${spin + (c * 180) / col.length}deg` }">
         <li v-for="(s, i) in col" :key="i" class="wall-spot" :style="{ '--i': i }" :aria-hidden="s.repeat || undefined">
-          <button type="button" class="wall-picture" :tabindex="s.repeat ? -1 : 0" :aria-label="`Open ${s.item.title}`" @click="open($event, s.item)" @focus="onFocus($event, i, col.length)" @dragstart.prevent>
+          <button type="button" class="wall-picture" :tabindex="s.repeat ? -1 : 0" :aria-label="`Open ${s.item.title}`" data-hover="project" :data-hover-name="s.item.title" @click="open($event, s.item)" @focus="onFocus($event, i, col.length)" @dragstart.prevent>
             <img :src="s.item.src" alt="" />
             <ProjectBadges :badges="badgesOf(s.item.project)" size="sm" />
             <span class="wall-name">{{ s.item.title }}</span>

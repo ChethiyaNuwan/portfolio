@@ -108,6 +108,8 @@ onBeforeUnmount(() => {
           :aria-selected="chosen === i"
           :aria-controls="`svc-${s.id}`"
           :tabindex="chosen === i ? 0 : -1"
+          data-hover="service"
+          :data-hover-name="s.title"
           @click="choose(i)"
           @pointerenter="onEnter($event, i)"
           @pointerleave="onLeave"

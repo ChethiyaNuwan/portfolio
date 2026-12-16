@@ -49,6 +49,7 @@ export const sectionConfigs: Record<string, SectionConfig> = {
       { group: "Home page", key: "roleSize", label: "Job title size", type: "range", min: 50, max: 160 },
       { group: "Home page", key: "avatarSize", label: "Image size on desktop", type: "range", min: 50, max: 160 },
       { group: "Home page", key: "avatarSizeMobile", label: "Image size on phones (100 = the whole cropped picture)", type: "range", min: 50, max: 160 },
+      { group: "Home page", key: "heroGlow", label: "Glow behind your picture", type: "toggle" },
       { group: "Home page", key: "marqueeSpeed", label: "Scrolling words speed (0 = still)", type: "range", min: 0, max: 500 },
       { group: "Experience", key: "experienceWidth", label: "Width of the tree on landscape screens", type: "range", min: 50, max: 100 },
       { group: "Stack", key: "stackColumns", label: "Columns on landscape screens, such as laptops (0 = automatic, by screen width)", type: "number", max: 12 },

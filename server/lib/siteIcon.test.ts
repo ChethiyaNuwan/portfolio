@@ -10,6 +10,11 @@ const pixel = async (png: Uint8Array, x: number, y: number) => {
   return [...data.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 4)];
 };
 
+test("the hero glow is on unless switched off", () => {
+  const { heroGlow: _g, ...old } = seedContent.theme;
+  expect(sectionSchemas.theme.parse(old).heroGlow).toBe(true);
+});
+
 describe("site icon", () => {
   test("is a square PNG of the size asked, with the whole picture in it", async () => {
     const out = await renderIcon(await red(), 180, false);

@@ -292,6 +292,8 @@ export const sectionSchemas = {
     splash: z.boolean().default(true),
     splashSpeed: percent(50, 300),
     clickBurst: z.boolean().default(true),
+    /** a soft light in the accent colour behind the picture on the home page */
+    heroGlow: z.boolean().default(true),
     loopSpeed: percent(25, 300),
     /** the icon of the browser tab and the installed app; empty = the built-in one */
     favicon: url.default(""),

@@ -441,7 +441,8 @@ export const seedContent: Content = {
     "stackColumns": 0,
     "stackColumnsPortrait": 0,
     "favicon": "",
-    "logo": ""
+    "logo": "",
+    "heroGlow": true
   },
   "education": [],
   "faq": [

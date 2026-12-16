@@ -408,6 +408,19 @@
   min-height: 15rem;
   overflow: hidden;
 }
+/* a soft light in the accent colour behind the person (admin: Appearance). It comes first in the box, so the name and
+   the picture are drawn over it */
+.intro-art.has-glow::before {
+  content: "";
+  position: absolute;
+  bottom: var(--pb, 0px);
+  left: 50%;
+  translate: -50% 0;
+  height: var(--ph, 90%);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ui-primary) 55%, transparent), color-mix(in srgb, var(--ui-primary) 22%, transparent) 55%, transparent);
+  pointer-events: none;
+}
 .intro-name {
   position: absolute;
   top: var(--nt, 3%);

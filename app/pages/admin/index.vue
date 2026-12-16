@@ -10,7 +10,7 @@ const sections = useState<{ id: string; label: string }[]>("admin-sections", () 
 // a mark on CV while the published JSON résumé is behind the content
 const { status: resume, refresh: checkResume } = useResumeStatus();
 onMounted(checkResume);
-const tabs = computed(() => [...sectionOrder.map((k) => ({ key: k, label: adminLabel(k, sections.value) })), { key: "cv", label: "CV" }, { key: "security", label: "Security" }]);
+const tabs = computed(() => [...sectionOrder.map((k) => ({ key: k, label: adminLabel(k, sections.value) })), { key: "cv", label: "CV" }, { key: "analytics", label: "Analytics" }, { key: "security", label: "Security" }]);
 </script>
 
 <template>
@@ -37,6 +37,7 @@ const tabs = computed(() => [...sectionOrder.map((k) => ({ key: k, label: adminL
     </aside>
     <main class="min-w-0 flex-1">
       <CvPanel v-if="active === 'cv'" />
+      <AnalyticsPanel v-else-if="active === 'analytics'" />
       <div v-else-if="active === 'security'" class="flex flex-col gap-10">
         <PasskeyPanel />
         <McpKeyPanel />

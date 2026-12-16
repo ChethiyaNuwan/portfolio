@@ -67,7 +67,7 @@ The site can be installed from the browser (Chrome and Edge show an install butt
 - Sign in at `/admin`. Edit any section and press **Save**; the public site updates immediately.
 - Sections: Profile (including phone and location, used on the CV), Counters, Experience, Stack, Services, Service plans, Projects (tags, cover and extra screenshots), Education, FAQ, Social links, CV.
 - **Images**: upload from any image field (PNG, JPEG, WebP, AVIF, GIF, up to 5 MB).
-- **CV**: choose between an uploaded PDF and one generated live from your details. The generated CV is ATS-friendly: a single column of plain text with the standard headings Summary, Experience, Skills, Education and Projects, and one bullet per line of each description (a long paragraph is split into sentences). Fill in Education, phone and location for a complete CV. The home-page *Download CV* button serves `/cv` either way.
+- **CV**: choose between an uploaded PDF and one generated live from your details. The generated CV is ATS-friendly: a single column of plain text with the standard headings Summary, Experience, Skills, Education and Projects, and one bullet per line of each description (a long paragraph is split into sentences). Fill in Education, phone and location for a complete CV. The home-page *View CV* button opens `/cv` in a new tab either way, where the browser shows it and offers the download. Claude can read it, and fetch the file, with `get_cv`.
 - Contact is a plain `mailto:` link to the profile email.
 - **Experience dates** are picked with year and month selects, a *still working here* switch and a *show months* switch. The text on the site (and the CV) is generated from them, and the git tree follows them: to the month when months are shown, by whole years when hidden.
 - **Projects** can list the stack items they were built with (picked from your Stack list) and carry as many extra images as you like (upload several at once). The home page **Projects** section is, on desktop and tablet, a showcase (one large picture, the previous and next showing above and below it, with the project's description, stack and link beside it; it moves on by itself, and scrolling, swiping or pressing up and down anywhere in the section changes project); on phones, a wheel of every project picture that turns up and down. A picture opens its project's details. Very short windows and reduced motion get a plain grid. There is no separate Work page (`/work` redirects to the section). The stack tiles, service cards, stack chips and the git tree (your avatar rides up the trunk, a coloured ball follows each branch, years light up as it passes) have similar loops that stop while you point at them (and for reduced motion).
@@ -84,7 +84,7 @@ The site can be installed from the browser (Chrome and Edge show an install butt
 
 ## Connect Claude (MCP)
 
-The site has an MCP server at `/mcp`, so Claude can read, add, change and delete its content, for example "add my latest project from GitHub". Claude reads GitHub with its own connection; the site has no GitHub access.
+The site has an MCP server at `/mcp`, so Claude can read, add, change and delete its content and every admin setting except Security: CV (including uploading a PDF from a public link and publishing `/resume.json`), appearance, images and website icons. For example, "add my latest project from GitHub". Cropping and uploading files from your own device stay in `/admin`. Claude reads GitHub with its own connection; the site has no GitHub access.
 
 1. In `/admin`, open **Security** and create a key. Copy it: it is shown once.
 2. Add the server to Claude:
@@ -96,10 +96,12 @@ Changes are public as soon as they are saved, and the site cannot tell whether y
 
 ## Analytics (PostHog)
 
+**Analytics page.** `/admin` → **Analytics** shows visitors, CV opens, contact clicks, time on each section, what was opened and pointed at, referrers, countries and devices, and Claude can read the same numbers (`get_analytics`). It needs `POSTHOG_PERSONAL_API_KEY` (a PostHog personal API key with the `query:read` scope) and `POSTHOG_PROJECT_ID` on the server. With `NUXT_PUBLIC_SITE_URL` set, only events from that address are counted.
+
 Optional. Set `NUXT_PUBLIC_POSTHOG_KEY` (and `NUXT_PUBLIC_POSTHOG_HOST`, `https://us.i.posthog.com` or `https://eu.i.posthog.com`) in the server's environment (`deploy/.env` with Docker) and restart; with no key nothing loads. The `NUXT_PUBLIC_*` settings can also be given as Docker build arguments (the compose file passes them), then rebuild. It runs in production builds only (never on the dev server), and is skipped on `/admin` and for browsers with Do Not Track. Events are marked `environment: production`; filter on that to hide older dev recordings. Open the site once with `?notrack` to exclude your own browser (`?track` undoes it).
 
 - **Session replay** with all inputs masked, page views, autocapture, and PostHog's GeoIP location (country, region, city) on every event, plus the visitor's time zone and languages.
-- **Events:** `cv_download`, `contact_click` (hero button, footer, command palette), `email_click` (any mail link), `phone_click`, `outbound_click`, `project_open`, `experience_open`, `faq_skip`.
+- **Events:** `cv_open` (the CV opens in a new tab; called `cv_download` before), `item_hover` (a mouse held a second on a project, stack item or service, once per visit), `contact_click` (hero button, footer, command palette), `email_click` (any mail link), `phone_click`, `outbound_click`, `project_open`, `experience_open`, `faq_skip`.
 - **What people focus on:** `section_view` and `section_dwell` (seconds the section was on screen, tab visible). In PostHog, build an Insight of `section_dwell` summed by `section`, a funnel `section_view` to `contact_click`, and a trend of `project_open` by `project`.
 
 The location is the IP lookup, which is city-level. Exact positions would need the browser's location prompt, which this site does not ask for.

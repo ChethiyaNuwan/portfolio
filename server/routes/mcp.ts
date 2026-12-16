@@ -1,5 +1,6 @@
 // The MCP endpoint Claude connects to. Needs an access key made in the admin (Security tab).
 import { clientKey } from "../lib/clientKey";
+import { cvFile } from "../lib/cvFile";
 import { verifyKey } from "../lib/mcpKeys";
 import { handleMcp } from "../lib/mcpServer";
 import { fetchImage } from "../lib/remoteImage";
@@ -26,5 +27,13 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
   }
 
-  return handleMcp(toWebRequest(event), { store: useStore(), files: useFiles(), fetchImage });
+  return handleMcp(toWebRequest(event), {
+    store: useStore(),
+    analytics: (days) => analytics.load(days),
+    cv: () => cvFile(useStore(), useFiles()),
+    cvUrl: `${siteUrlFor(event)}/cv`,
+    files: useFiles(),
+    fetchFile: (url, maxBytes) => fetchImage(url, undefined, maxBytes),
+    resume: { status: () => resumeStatus(event), publish: () => rebuildResume(event) },
+  });
 });

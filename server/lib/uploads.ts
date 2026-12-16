@@ -9,7 +9,7 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
 export class UploadError extends Error {
-  constructor(message: string, public status: 400 | 413) {
+  constructor(message: string, public status: 400 | 404 | 413 | 502) {
     super(message);
   }
 }

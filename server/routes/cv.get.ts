@@ -1,27 +1,11 @@
-import { buildCvPdf, safeFileName } from "../lib/cv";
-import { isUploadName } from "../lib/uploads";
+import { cvFile } from "../lib/cvFile";
 
-let cache: { version: number; bytes: Uint8Array } | undefined;
-
-// Serves the uploaded PDF, or one generated from the current content (cached until content changes).
+// Serves the CV (see lib/cvFile.ts). Inline, so that the browser shows it first and offers the download.
 export default defineEventHandler(async (event) => {
-  const store = useStore();
-  const { settings, profile } = store.getContent();
-
-  let bytes: Uint8Array | undefined;
-  if (settings.cvMode === "uploaded" && settings.cvUploadUrl) {
-    const name = settings.cvUploadUrl.replace(/^\/uploads\//, "");
-    if (isUploadName(name)) bytes = (await useFiles().get(name)) ?? undefined;
-  }
-  if (!bytes) {
-    const version = store.version();
-    if (!cache || cache.version !== version) cache = { version, bytes: await buildCvPdf(usePublicContent()) };
-    bytes = cache.bytes;
-  }
-
+  const { bytes, fileName } = await cvFile(useStore(), useFiles());
   setHeaders(event, {
     "Content-Type": "application/pdf",
-    "Content-Disposition": `inline; filename="${safeFileName(profile.name)}_Resume.pdf"`,
+    "Content-Disposition": `inline; filename="${fileName}"`,
     "Cache-Control": "no-cache",
   });
   return bytes;

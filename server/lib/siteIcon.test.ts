@@ -15,6 +15,13 @@ test("the hero glow is on unless switched off", () => {
   expect(sectionSchemas.theme.parse(old).heroGlow).toBe(true);
 });
 
+test("the glow pulses at normal speed unless told otherwise, and can be still", () => {
+  const { glowSpeed: _s, ...old } = seedContent.theme;
+  expect(sectionSchemas.theme.parse(old).glowSpeed).toBe(100);
+  expect(sectionSchemas.theme.parse({ ...old, glowSpeed: 0 }).glowSpeed).toBe(0);
+  expect(() => sectionSchemas.theme.parse({ ...old, glowSpeed: 301 })).toThrow();
+});
+
 describe("site icon", () => {
   test("is a square PNG of the size asked, with the whole picture in it", async () => {
     const out = await renderIcon(await red(), 180, false);

@@ -125,7 +125,7 @@ onBeforeUnmount(() => ro?.disconnect());
   <StagePanel id="intro" :label="label" fit>
     <div class="intro" :style="{ '--role-scale': content.theme.roleSize / 100 }">
       <div ref="body" class="intro-body">
-        <div ref="art" class="intro-art" :class="{ 'has-glow': content.theme.heroGlow }" :style="vars">
+        <div ref="art" class="intro-art" :class="{ 'has-glow': content.theme.heroGlow, 'is-still': !content.theme.glowSpeed }" :style="[vars, { '--glow-time': `${500 / (content.theme.glowSpeed || 100)}s` }]">
           <IntroName :name="profile.name" :greeting="content.theme.greeting" :speed="content.theme.typingSpeed" @typed="onTyped" />
           <IntroPortrait :desktop="profile.avatarCutout" :mobile="profile.avatarMobile" :avatar="profile.avatar" :name="profile.name" @measured="onMeasured" />
         </div>

@@ -294,6 +294,8 @@ export const sectionSchemas = {
     clickBurst: z.boolean().default(true),
     /** a soft light in the accent colour behind the picture on the home page */
     heroGlow: z.boolean().default(true),
+    /** how fast it pulses; 0 = still */
+    glowSpeed: percent(0, 300),
     loopSpeed: percent(25, 300),
     /** the icon of the browser tab and the installed app; empty = the built-in one */
     favicon: url.default(""),

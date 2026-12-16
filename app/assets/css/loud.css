@@ -409,8 +409,14 @@
   overflow: hidden;
 }
 /* a soft light in the accent colour behind the person (admin: Appearance). It comes first in the box, so the name and
-   the picture are drawn over it */
+   the picture are drawn over it. It breathes at the speed set there, and swells while the person is pointed at */
+@property --glow {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 55%;
+}
 .intro-art.has-glow::before {
+  --glow: 55%;
   content: "";
   position: absolute;
   bottom: var(--pb, 0px);
@@ -418,8 +424,36 @@
   translate: -50% 0;
   height: var(--ph, 90%);
   aspect-ratio: 1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--ui-primary) 55%, transparent), color-mix(in srgb, var(--ui-primary) 22%, transparent) 55%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ui-primary) var(--glow), transparent), color-mix(in srgb, var(--ui-primary) calc(var(--glow) * 0.4), transparent) 55%, transparent);
   pointer-events: none;
+  animation: glow-breathe var(--glow-time, 5s) ease-in-out infinite alternate;
+  transition:
+    --glow 0.45s ease,
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.intro-art.has-glow:has(.intro-portrait.is-pointed)::before {
+  --glow: 90%;
+  transform: scale(1.18);
+}
+/* opacity and scale, so that it does not fight the pointed look, which uses the colour and transform */
+@keyframes glow-breathe {
+  from {
+    opacity: 0.6;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1.05;
+  }
+}
+.intro-art.is-still::before {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-art.has-glow::before {
+    animation: none;
+    transition: none;
+  }
 }
 .intro-name {
   position: absolute;

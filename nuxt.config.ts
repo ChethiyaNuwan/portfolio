@@ -45,8 +45,6 @@ export default defineNuxtConfig({
         { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       ],
       link: [
-        { rel: "icon", href: "/favicon.ico", sizes: "any" },
-        { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
         { rel: "manifest", href: "/manifest.webmanifest" },
       ],
     },

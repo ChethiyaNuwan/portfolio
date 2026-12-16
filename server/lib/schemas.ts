@@ -293,6 +293,10 @@ export const sectionSchemas = {
     splashSpeed: percent(50, 300),
     clickBurst: z.boolean().default(true),
     loopSpeed: percent(25, 300),
+    /** the icon of the browser tab and the installed app; empty = the built-in one */
+    favicon: url.default(""),
+    /** shown in the bottom bar in place of the name; empty = the name */
+    logo: url.default(""),
   }),
   /** the start-up log of the splash screen; an empty field leaves that part out */
   splash: z.object({

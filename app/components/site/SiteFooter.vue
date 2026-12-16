@@ -87,7 +87,8 @@ function goSection(e: MouseEvent, id: string) {
       <div class="flex items-center gap-2">
         <ThemeToggle class="tap md:hidden" />
         <NuxtLink to="/" class="hidden max-w-56 shrink-0 truncate font-display text-base font-semibold tracking-tight text-highlighted md:block">
-          {{ content.profile.name }}
+          <img v-if="content.theme.logo" :src="content.theme.logo" :alt="content.profile.name" class="h-7 w-auto max-w-40 object-contain" />
+          <template v-else>{{ content.profile.name }}</template>
         </NuxtLink>
         <div class="flex items-center">
           <UTooltip v-for="s in content.socials" :key="s.id" :text="s.title" :content="{ side: 'top', sideOffset: 8 }">

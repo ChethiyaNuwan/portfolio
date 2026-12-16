@@ -1,6 +1,8 @@
 // Web app manifest: the name and description follow the profile edited in the admin.
 export default defineEventHandler((event) => {
-  const { profile } = useStore().getContent();
+  const { profile, theme } = useStore().getContent();
+  const icon = (size: number, file: string, maskable = false) =>
+    theme.favicon ? `/site-icon?size=${size}${maskable ? "&maskable=1" : ""}&v=${encodeURIComponent(theme.favicon)}` : `/icons/${file}`;
   setHeader(event, "Content-Type", "application/manifest+json; charset=utf-8");
   setHeader(event, "Cache-Control", "public, max-age=3600");
   return {
@@ -17,13 +19,13 @@ export default defineEventHandler((event) => {
     lang: "en",
     categories: ["portfolio", "business"],
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: icon(192, "icon-192.png"), sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: icon(512, "icon-512.png"), sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: icon(512, "icon-maskable-512.png", true), sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Work", url: "/#work", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Contact", url: "/#contact", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Work", url: "/#work", icons: [{ src: icon(192, "icon-192.png"), sizes: "192x192" }] },
+      { name: "Contact", url: "/#contact", icons: [{ src: icon(192, "icon-192.png"), sizes: "192x192" }] },
     ],
   };
 });

@@ -40,6 +40,8 @@ export const sectionConfigs: Record<string, SectionConfig> = {
   theme: {
     label: "Appearance", kind: "object",
     fields: [
+      { group: "Branding", key: "favicon", label: "Site icon (a square picture for the browser tab and the installed app; empty = the built-in one)", type: "image" },
+      { group: "Branding", key: "logo", label: "Logo (replaces your name in the bottom bar; empty = the name)", type: "image" },
       { group: "Colours", key: "accentDark", label: "Accent colour in dark mode", type: "color" },
       { group: "Colours", key: "accentLight", label: "Accent colour in light mode", type: "color" },
       { group: "Home page", key: "greeting", label: "Big text before your first name (empty = the name alone)", type: "text" },

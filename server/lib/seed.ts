@@ -439,7 +439,9 @@ export const seedContent: Content = {
     "clickBurst": true,
     "loopSpeed": 100,
     "stackColumns": 0,
-    "stackColumnsPortrait": 0
+    "stackColumnsPortrait": 0,
+    "favicon": "",
+    "logo": ""
   },
   "education": [],
   "faq": [

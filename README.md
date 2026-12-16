@@ -82,6 +82,18 @@ The site can be installed from the browser (Chrome and Edge show an install butt
 - **Home page scrolling words**: Profile has a field for the words scrolling along the bottom of the intro (empty uses the job title and service names).
 - **Passkeys**: once signed in with the password, open the **Security** tab and press *Add a passkey* to register a fingerprint, face unlock, device PIN or security key (give it a name to tell devices apart; remove one any time). The login page then offers *Sign in with a passkey*. The password keeps working as a fallback. A passkey only works on the host it was created on: set `NUXT_PUBLIC_SITE_URL` to your public `https://` address in production (behind a proxy it is used as the passkey origin), and register passkeys from that address, not from `localhost`. Passkeys are stored (public key only) in the same SQLite database, so they live on the data volume.
 
+## Connect Claude (MCP)
+
+The site has an MCP server at `/mcp`, so Claude can read, add, change and delete its content, for example "add my latest project from GitHub". Claude reads GitHub with its own connection; the site has no GitHub access.
+
+1. In `/admin`, open **Security** and create a key. Copy it: it is shown once.
+2. Add the server to Claude:
+   - **claude.ai and phone:** add a custom connector with the address `https://<your-site>/mcp`, and under *Request headers* set `Authorization` to `Bearer <key>`.
+   - **Claude Code:** `claude mcp add --transport http portfolio https://<your-site>/mcp --header "Authorization: Bearer <key>"`
+3. Ask for what you want. Claude is told to show each change and wait for your yes.
+
+Changes are public as soon as they are saved, and the site cannot tell whether you approved them. The last 50 changes can be undone by asking Claude ("undo that"). Revoke a key in the admin to cut access. Keys, passkeys and the password are out of Claude's reach. Reload an open `/admin` tab after Claude has changed something, or saving it can overwrite the change.
+
 ## Analytics (PostHog)
 
 Optional. Set `NUXT_PUBLIC_POSTHOG_KEY` (and `NUXT_PUBLIC_POSTHOG_HOST`, `https://us.i.posthog.com` or `https://eu.i.posthog.com`) in the server's environment (`deploy/.env` with Docker) and restart; with no key nothing loads. The `NUXT_PUBLIC_*` settings can also be given as Docker build arguments (the compose file passes them), then rebuild. It runs in production builds only (never on the dev server), and is skipped on `/admin` and for browsers with Do Not Track. Events are marked `environment: production`; filter on that to hide older dev recordings. Open the site once with `?notrack` to exclude your own browser (`?track` undoes it).

@@ -52,7 +52,7 @@ watch(
           <UBadge :label="`${current.theme} theme`" color="neutral" variant="outline" />
         </TagPills>
         <div class="flex flex-wrap items-center gap-2">
-          <UButton :to="externalUrl(current.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" :label="`Visit ${current.link}`" />
+          <UButton v-if="current.link" :to="externalUrl(current.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" :label="`Visit ${current.link.replace(/^https?:\/\//, '')}`" :title="current.link" class="min-w-0 max-w-full" :ui="{ label: 'truncate', trailingIcon: 'shrink-0' }" />
           <UButton color="neutral" variant="outline" :to="`/work/${current.slug}`" trailing-icon="i-lucide-arrow-right" label="Details" @click="emit('close')" />
           <ProjectSources :sources="current.sources" />
         </div>

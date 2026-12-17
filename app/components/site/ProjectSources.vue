@@ -23,6 +23,8 @@ const icons: Record<SourceHost, string> = {
     variant="outline"
     :icon="icons[l.host]"
     :label="l.label"
+    class="min-w-0 max-w-full"
+    :ui="{ label: 'truncate', leadingIcon: 'shrink-0' }"
     :aria-label="links.length === 1 ? 'Source code' : `Source code: ${l.label}`"
     data-track="source_click"
   />

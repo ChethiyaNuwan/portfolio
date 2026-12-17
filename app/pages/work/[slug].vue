@@ -88,15 +88,15 @@ if (project.value) {
           </div>
         </div>
 
-        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div class="flex flex-col gap-5">
             <p v-for="(para, i) in paragraphs" :key="i" class="text-lg leading-relaxed text-toned">{{ para }}</p>
             <TagPills :tags="project.tags" />
           </div>
 
-          <aside class="flex flex-col gap-6">
+          <aside class="flex min-w-0 flex-col gap-6">
             <div class="flex flex-wrap gap-2">
-              <UButton v-if="project.link" :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" :label="`Visit ${project.link.replace(/^https?:\/\//, '')}`" />
+              <UButton v-if="project.link" :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" :label="`Visit ${project.link.replace(/^https?:\/\//, '')}`" :title="project.link" class="min-w-0 max-w-full" :ui="{ label: 'truncate', trailingIcon: 'shrink-0' }" />
               <ProjectSources :sources="project.sources" />
             </div>
             <dl v-if="facts.length" class="work-facts">

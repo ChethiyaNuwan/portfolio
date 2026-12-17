@@ -421,7 +421,7 @@
   position: absolute;
   bottom: var(--pb, 0px);
   left: 50%;
-  translate: -50% 0;
+  translate: -50% 18%; /* its brightest part sits below the middle of the picture, behind the body */
   height: var(--ph, 90%);
   aspect-ratio: 1;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--ui-primary) var(--glow), transparent), color-mix(in srgb, var(--ui-primary) calc(var(--glow) * 0.4), transparent) 55%, transparent);

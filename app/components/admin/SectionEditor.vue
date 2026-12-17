@@ -12,6 +12,11 @@ const saving = ref(false);
 const error = ref("");
 const saved = ref(false);
 const sections = useState<{ id: string; label: string }[]>("admin-sections", () => []);
+// projects are long forms: they stay closed, and only one is open at a time
+const collapses = computed(() => props.section === "projects");
+const openId = ref<string | null>(null);
+const isOpen = (id: string) => !collapses.value || openId.value === id;
+const toggle = (id: string) => (openId.value = openId.value === id ? null : id);
 
 async function load() {
   loading.value = true;
@@ -27,7 +32,14 @@ async function load() {
     loading.value = false;
   }
 }
-watch(() => props.section, load, { immediate: true });
+watch(
+  () => props.section,
+  () => {
+    openId.value = null;
+    load();
+  },
+  { immediate: true },
+);
 
 async function save() {
   saving.value = true;
@@ -40,6 +52,9 @@ async function save() {
     checkResume();
   } catch (err) {
     error.value = errorMessage(err);
+    // open the entry the first complaint is about ("3.title: …")
+    const at = /^(\d+)\./.exec(error.value)?.[1];
+    if (collapses.value && at) openId.value = data.value[Number(at)]?.id ?? openId.value;
   } finally {
     saving.value = false;
   }
@@ -57,7 +72,11 @@ const groups = computed(() => {
   return out;
 });
 
-const add = () => data.value.push(blankItem(props.section));
+function add() {
+  const item = blankItem(props.section);
+  data.value.push(item);
+  openId.value = String(item.id);
+}
 const remove = (i: number) => {
   if (confirm("Delete this item?")) data.value.splice(i, 1);
 };
@@ -91,14 +110,20 @@ const heading = (item: Record<string, unknown>, i: number) => String(item[config
       <template v-else>
         <div v-for="(item, i) in (data as Record<string, any>[])" :key="item.id" class="rounded-xl border border-default bg-muted p-5 grid gap-4">
           <div class="flex items-center justify-between gap-3">
-            <h3 class="font-semibold text-toned">{{ heading(item, i) }}</h3>
+            <h3 v-if="!collapses" class="font-semibold text-toned">{{ heading(item, i) }}</h3>
+            <h3 v-else class="min-w-0 flex-1">
+              <button type="button" class="flex w-full items-center gap-2 text-left font-semibold text-toned" :aria-expanded="isOpen(item.id)" @click="toggle(item.id)">
+                <UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 transition-transform" :class="!isOpen(item.id) && '-rotate-90'" aria-hidden="true" />
+                <span class="truncate">{{ heading(item, i) }}</span>
+              </button>
+            </h3>
             <div class="flex gap-2">
               <button class="admin-btn" :disabled="i === 0" @click="move(i, -1)">↑</button>
               <button class="admin-btn" :disabled="i === data.length - 1" @click="move(i, 1)">↓</button>
               <button v-if="!config.fixed" class="admin-btn text-red-400" @click="remove(i)">Delete</button>
             </div>
           </div>
-          <template v-for="f in config.fields" :key="f.key">
+          <template v-for="f in isOpen(item.id) ? config.fields : []" :key="f.key">
             <FieldInput v-if="!f.hideIf?.(item)" v-model="item[f.key]" :def="f" :item="item" />
           </template>
         </div>

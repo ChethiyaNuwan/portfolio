@@ -4,21 +4,25 @@
 // down keys, changes project. It also moves on by itself, through a project's pictures and then to the next; it waits
 // while the words are pointed at or focused. The picture in the middle, like Details, opens the project's own page.
 import { reelCards, reelSlides } from "~/utils/showcase";
-import { projectPeriod, projectPictures } from "~/utils/projects";
+import { projectPeriod } from "~/utils/projects";
 
 const content = await useContent();
-const projects = computed(() => content.value.projects);
-const slides = computed(() => reelSlides(projects.value));
 const externalUrl = (link: string) => (/^https?:\/\//.test(link) ? link : `https://${link}`);
+
+const { picturesOf, framesOf, preload } = useProjectPictures();
+// only projects with a picture to show
+const projects = computed(() => content.value.projects.filter((p) => picturesOf(p).length));
+const slides = computed(() => reelSlides(projects.value));
+const coverOf = (i: number) => (projects.value[i] ? (framesOf(projects.value[i])[0] ?? []) : []);
 
 const at = ref(0); // position on the reel
 const cards = computed(() => reelCards(slides.value, at.value));
 const project = computed(() => projects.value[cards.value.find((c) => c.place === "current")?.slide.project ?? -1]);
 // the pictures of the project in the middle, shown one after another
-const pictures = computed(() => (project.value ? projectPictures(project.value) : []));
+const pictures = computed(() => (project.value ? framesOf(project.value) : []));
 const picture = ref(0);
 watch(at, () => (picture.value = 0));
-const shownPicture = computed(() => pictures.value[picture.value] ?? "");
+const shownPicture = computed(() => pictures.value[picture.value]);
 
 // the words beside the picture already say what the popup would, so the picture opens the project's own page
 const openProject = () => {
@@ -58,7 +62,13 @@ useScrollSteps("work", move);
 const hold = { onPointerenter: () => (held.value = true), onPointerleave: () => (held.value = false), onFocusin: () => (held.value = true), onFocusout: () => (held.value = false) };
 
 onMounted(() => {
-  io = new IntersectionObserver(([entry]) => (visible = !!entry?.isIntersecting), { threshold: 0.3 });
+  io = new IntersectionObserver(
+    ([entry]) => {
+      visible = !!entry?.isIntersecting;
+      if (visible) preload(content.value.projects);
+    },
+    { threshold: 0.3 },
+  );
   if (root.value) io.observe(root.value);
   restart();
 });
@@ -91,8 +101,8 @@ onBeforeUnmount(() => {
             :data-hover-name="c.place === 'current' ? projects[c.slide.project]?.title : undefined"
             @click="onCard(c.place)"
           >
-            <FadeImage v-if="c.place === 'current'" :src="shownPicture || c.slide.src" />
-            <img v-else :src="c.slide.src" alt="" />
+            <!-- the same element in every place, so a card does not redraw its picture as it moves to the middle -->
+            <FadeImage :frame="(c.place === 'current' && shownPicture) || coverOf(c.slide.project)" />
             <ProjectBadges :badges="projects[c.slide.project]?.badges" />
           </button>
         </TransitionGroup>
@@ -108,6 +118,7 @@ onBeforeUnmount(() => {
             </div>
             <p class="show-about">{{ project.description }}</p>
             <StackChips v-if="project.stack?.length" :ids="project.stack" size="md" />
+            <TagPills class="shrink-0" :tags="project.tags" size="sm" />
             <div class="flex flex-wrap items-center gap-2">
               <UButton :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" label="Visit" />
               <UButton color="neutral" variant="outline" :to="`/work/${project.slug}`" trailing-icon="i-lucide-arrow-right" label="Details" />

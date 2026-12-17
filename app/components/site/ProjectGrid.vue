@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { projectPeriod, projectPictures } from "~/utils/projects";
+import { projectPeriod } from "~/utils/projects";
 // Every project at once: what the Projects section shows where the image wall does not run (very short windows,
 // reduced motion), and what is in the page before scripts start.
 const content = await useContent();
 const projects = computed(() => content.value.projects);
+const { picturesOf, preload } = useProjectPictures();
+onMounted(() => preload(content.value.projects));
 const openId = ref<string | null>(null);
 const current = computed(() => projects.value.find((p) => p.id === openId.value) ?? null);
 
@@ -23,8 +25,8 @@ function stop() {
   turn.value = 0;
 }
 const shownOf = (p: (typeof projects.value)[number]) => {
-  const pics = projectPictures(p);
-  return (active.value === p.id ? pics[turn.value % pics.length] : pics[0]) ?? p.image;
+  const pics = picturesOf(p);
+  return (active.value === p.id ? pics[turn.value % pics.length] : pics[0]) ?? "";
 };
 onBeforeUnmount(stop);
 </script>
@@ -44,8 +46,8 @@ onBeforeUnmount(stop);
           @focus="start(p.id)"
           @blur="stop"
         >
-          <span class="proj-media relative block aspect-[16/10] overflow-hidden bg-muted">
-            <FadeImage :src="shownOf(p)" :alt="`Screenshot of ${p.title}`" loading="lazy" class="transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
+          <span v-if="shownOf(p) || p.badges?.length" class="proj-media relative block aspect-[16/10] overflow-hidden bg-muted">
+            <FadeImage v-if="shownOf(p)" :src="shownOf(p)" :alt="`Screenshot of ${p.title}`" loading="lazy" class="transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
             <ProjectBadges :badges="p.badges" />
           </span>
           <span class="flex flex-1 flex-col gap-3 p-5">

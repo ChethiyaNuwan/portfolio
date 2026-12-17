@@ -1,18 +1,15 @@
-/** The rotating gallery of the Projects section: pictures round upright wheels that turn up and down. */
-export interface WallImage {
+import { projectPictures } from "./projects";
+
+/** The rotating gallery of the Projects section: the projects round upright wheels that turn up and down. */
+export interface WallProject {
   project: string; // id
   title: string;
-  src: string;
-  cover: boolean;
+  /** the ones that load, cover first; they take turns in the project's one place on the wheel */
+  pictures: string[];
 }
 
-export function wallImages(projects: { id: string; title: string; image: string; gallery: string[] }[]): WallImage[] {
-  const seen = new Set<string>();
-  const all = [
-    ...projects.map((p) => ({ project: p.id, title: p.title, src: p.image, cover: true })),
-    ...projects.flatMap((p) => p.gallery.map((src) => ({ project: p.id, title: p.title, src, cover: false }))),
-  ];
-  return all.filter((i) => i.src && !seen.has(i.src) && !!seen.add(i.src));
+export function wallProjects(projects: { id: string; title: string; image: string; gallery: string[] }[], broken: ReadonlySet<string> = new Set()): WallProject[] {
+  return projects.map((p) => ({ project: p.id, title: p.title, pictures: projectPictures(p).filter((src) => !broken.has(src)) })).filter((p) => p.pictures.length);
 }
 
 const ROUND = 8; // the fewest places that look like a wheel

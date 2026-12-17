@@ -2,7 +2,7 @@
 // One project on a page of its own: a link that can be shared, found by search engines and cited by AI tools. The
 // home page's gallery and popup stay the quick way to look through the projects.
 import { jsonLdScript, projectPageJsonLd } from "../../../server/lib/seo";
-import { projectPeriod, projectPictures } from "~/utils/projects";
+import { bareAddress, projectPeriod } from "~/utils/projects";
 
 const content = await useContent();
 const route = useRoute();
@@ -13,7 +13,9 @@ const externalUrl = (link: string) => (/^https?:\/\//.test(link) ? link : `https
 
 if (!project.value && import.meta.server) setResponseStatus(useRequestEvent()!, 404);
 
-const pictures = computed(() => (project.value ? projectPictures(project.value) : []));
+const { picturesOf, preload } = useProjectPictures();
+const pictures = computed(() => (project.value ? picturesOf(project.value) : []));
+onMounted(() => watch(project, (p) => p && preload([p]), { immediate: true }));
 const shown = ref(0);
 watch(slug, () => (shown.value = 0));
 const paragraphs = computed(() => (project.value?.description ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
@@ -68,7 +70,7 @@ if (project.value) {
         </header>
 
         <div class="flex flex-col gap-3">
-          <div class="work-shot relative aspect-[16/10] overflow-hidden border border-default bg-muted">
+          <div v-if="pictures.length || project.badges?.length" class="work-shot relative aspect-[16/10] overflow-hidden border border-default bg-muted">
             <FadeImage v-if="pictures.length" :src="pictures[shown] ?? pictures[0]!" :alt="`Screenshot of ${project.title}`" />
             <ProjectBadges :badges="project.badges" />
           </div>
@@ -96,7 +98,7 @@ if (project.value) {
 
           <aside class="flex min-w-0 flex-col gap-6">
             <div class="flex flex-wrap gap-2">
-              <UButton v-if="project.link" :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" :label="`Visit ${project.link.replace(/^https?:\/\//, '')}`" :title="project.link" class="min-w-0 max-w-full" :ui="{ label: 'truncate', trailingIcon: 'shrink-0' }" />
+              <UButton v-if="project.link" :to="externalUrl(project.link)" target="_blank" rel="noopener noreferrer" trailing-icon="i-lucide-arrow-up-right" :label="`Visit ${bareAddress(project.link)}`" :title="project.link" class="min-w-0 max-w-full" :ui="{ label: 'truncate', trailingIcon: 'shrink-0' }" />
               <ProjectSources :sources="project.sources" />
             </div>
             <dl v-if="facts.length" class="work-facts">

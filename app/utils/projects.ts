@@ -1,6 +1,21 @@
 /** The pictures of a project in the order they take turns: the cover first, then the gallery. */
 export const projectPictures = (p: { image: string; gallery: string[] }): string[] => [...new Set([p.image, ...p.gallery].filter(Boolean))];
 
+/** What takes turns in a landscape box: a wide picture alone, tall ones (phone screens) side by side, three at most. */
+export function pictureFrames(pictures: string[], tall: ReadonlySet<string>): string[][] {
+  const frames: string[][] = [];
+  let open: string[] | undefined; // the frame of tall pictures still taking more
+  for (const src of pictures) {
+    if (!tall.has(src)) frames.push([src]);
+    else if (open && open.length < 3) open.push(src);
+    else frames.push((open = [src]));
+  }
+  return frames;
+}
+
+/** A web address as people write it. */
+export const bareAddress = (url: string) => url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+
 /** The dates shown on the site: empty when none are picked or they are switched off in the admin. */
 export const projectPeriod = (p: { period?: string; showPeriod?: boolean }): string => (p.showPeriod === false ? "" : (p.period ?? ""));
 

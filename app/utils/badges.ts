@@ -29,6 +29,8 @@ export const BADGE_PRESETS = [
   { label: "In progress", color: "#f59e0b" },
   { label: "Client work", color: "#0d9488" },
   { label: "Open source", color: "#475569" },
+  { label: "Contribution", color: "#2563eb" },
+  { label: "Product", color: "#ea580c" },
   { label: "Award", color: "#db2777" },
 ] as const;
 

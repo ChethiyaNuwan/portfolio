@@ -1,10 +1,20 @@
 <script setup lang="ts">
-// The project pictures on a wheel that turns up and down in depth. It keeps turning by itself (held only while dragged, while a
+// The projects on a wheel that turns up and down in depth, one place each, its pictures taking turns. It keeps turning by itself (held only while dragged, while a
 // project is open, or while a picture has keyboard focus); scrolling or dragging up and down spins it (sideways still changes section), and a picture opens its project.
-import { drumColumns, turnTo, wallImages } from "~/utils/wall";
+import { drumColumns, turnTo, wallProjects } from "~/utils/wall";
+import { pictureFrames } from "~/utils/projects";
 
 const content = await useContent();
-const columns = computed(() => drumColumns(wallImages(content.value.projects)));
+const { missing, isTall, preload } = useProjectPictures();
+const columns = computed(() => drumColumns(wallProjects(content.value.projects, missing.value)));
+// which picture each project is on
+const turn = ref(0);
+const shownOf = (pictures: string[]) => {
+  const frames = pictureFrames(pictures, new Set(pictures.filter(isTall)));
+  return frames[turn.value % (frames.length || 1)] ?? [];
+};
+const PICTURE_MS = 2800;
+let pictureTimer: ReturnType<typeof setInterval> | undefined;
 
 const picked = ref<{ project: string; src: string } | null>(null);
 const current = computed(() => content.value.projects.find((p) => p.id === picked.value?.project) ?? null);
@@ -74,7 +84,9 @@ function open(e: MouseEvent, p: { project: string; src: string }) {
   dragged = false;
   if (wasDrag) return;
   speed = 0;
-  grow((e.currentTarget as HTMLElement).querySelector("img"), () => (picked.value = { project: p.project, src: p.src }));
+  // while one picture fades into the next there are two: take the one arriving
+  const img = [...(e.currentTarget as HTMLElement).querySelectorAll("img")].findLast((i) => i.getAttribute("src") === p.src) ?? null;
+  grow(img, () => (picked.value = { project: p.project, src: p.src }));
 }
 const close = () => shrink(() => (picked.value = null));
 // keyboard: the focused picture comes to the front; up and down arrows move the focus round
@@ -94,12 +106,24 @@ function onArrow(e: KeyboardEvent, dir: 1 | -1) {
 let io: IntersectionObserver | undefined;
 onMounted(() => {
   // turns only while on screen
-  io = new IntersectionObserver(([entry]) => (visible = !!entry?.isIntersecting), { threshold: 0.2 });
+  io = new IntersectionObserver(
+    ([entry]) => {
+      visible = !!entry?.isIntersecting;
+      if (visible) preload(content.value.projects);
+    },
+    { threshold: 0.2 },
+  );
   if (wall.value) io.observe(wall.value);
   raf = requestAnimationFrame(frame);
+  const rate = content.value.theme.gallerySpeedMobile; // 0: only by hand
+  if (rate)
+    pictureTimer = setInterval(() => {
+      if (visible && !dragging.value && !picked.value && !moving.value) turn.value++;
+    }, (PICTURE_MS * 100) / rate);
 });
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf);
+  clearInterval(pictureTimer);
   io?.disconnect();
 });
 </script>
@@ -122,10 +146,12 @@ onBeforeUnmount(() => {
     <div class="wall-columns" :style="{ '--columns': columns.length }">
       <ul v-for="(col, c) in columns" :key="c" class="wall-drum" :style="{ '--step': `${360 / col.length}deg`, '--half': `${180 / col.length}deg`, '--spin': `${spin + (c * 180) / col.length}deg` }">
         <li v-for="(s, i) in col" :key="i" class="wall-spot" :style="{ '--i': i }" :aria-hidden="s.repeat || undefined">
-          <button type="button" class="wall-picture" :tabindex="s.repeat ? -1 : 0" :aria-label="`Open ${s.item.title}`" data-hover="project" :data-hover-name="s.item.title" @click="open($event, s.item)" @focus="onFocus($event, i, col.length)" @dragstart.prevent>
-            <img :src="s.item.src" alt="" />
-            <ProjectBadges :badges="badgesOf(s.item.project)" size="sm" />
-            <span class="wall-name">{{ s.item.title }}</span>
+          <button type="button" class="wall-picture" :tabindex="s.repeat ? -1 : 0" :aria-label="`Open ${s.item.title}`" data-hover="project" :data-hover-name="s.item.title" @click="open($event, { project: s.item.project, src: shownOf(s.item.pictures)[0]! })" @focus="onFocus($event, i, col.length)" @dragstart.prevent>
+            <FadeImage :frame="shownOf(s.item.pictures)" />
+            <span class="wall-bar">
+              <span class="wall-name">{{ s.item.title }}</span>
+              <ProjectBadges :badges="badgesOf(s.item.project)" size="sm" />
+            </span>
           </button>
         </li>
       </ul>

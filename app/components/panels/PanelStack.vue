@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { dropOrder } from "~/utils/drop";
+
 const label = useSectionLabel("stack", "Stack");
 const content = await useContent();
 
@@ -27,6 +29,20 @@ function leftToRight(): number[] {
 }
 const { active, bind } = useCycle(gridEl, () => content.value.stack.length, { interval: 1500, sequence: leftToRight });
 
+// The grid fills from the top down. Columns are filled one after another, so a tile's place in the list says nothing
+// about how high it sits: each one's turn is measured instead (offsets ignore the drop's own movement).
+const turns = ref<number[]>([]);
+let watcher: ResizeObserver | undefined;
+onMounted(() => {
+  const list = gridEl.value;
+  if (!list) return;
+  const measure = () => (turns.value = dropOrder([...list.querySelectorAll<HTMLElement>(":scope > li")].map((li) => ({ top: li.offsetTop, left: li.offsetLeft }))));
+  measure();
+  watcher = new ResizeObserver(measure);
+  watcher.observe(list);
+});
+onBeforeUnmount(() => watcher?.disconnect());
+
 // Tiles do nothing when clicked. Touch screens have no hover, so a tap shows a tile's name (another tap hides it).
 const peek = ref<string | null>(null);
 function onTile(id: string) {
@@ -49,7 +65,7 @@ function onTile(id: string) {
       role="list"
       v-bind="bind"
     >
-      <li v-for="(s, i) in content.stack" :key="s.id" class="drop mb-3 break-inside-avoid" :style="{ '--i': i % 12, '--r': tilt(i) }">
+      <li v-for="(s, i) in content.stack" :key="s.id" class="drop mb-3 break-inside-avoid" :style="{ '--i': turns[i] ?? 0, '--r': tilt(i) }">
         <div tabindex="0" role="img" data-decode class="pin stack-pin flex items-center justify-center" :class="[aspect(i), peek === s.id && 'is-peek', active === i && 'is-on']" :aria-label="nameOf(s)" data-hover="stack" :data-hover-name="s.title" @click="onTile(s.id)" @blur="peek === s.id && (peek = null)">
           <img :src="s.logo" alt="" class="pin-media pin-logo size-[44%] max-w-20 object-contain" />
           <span class="pin-label"><DecodeText :text="nameOf(s)" /></span>

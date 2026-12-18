@@ -2,7 +2,7 @@
 // One project on a page of its own: a link that can be shared, found by search engines and cited by AI tools. The
 // home page's gallery and popup stay the quick way to look through the projects.
 import { jsonLdScript, projectPageJsonLd } from "../../../server/lib/seo";
-import { bareAddress, projectPeriod } from "~/utils/projects";
+import { bareAddress, projectFacts, projectPeriod } from "~/utils/projects";
 
 const content = await useContent();
 const route = useRoute();
@@ -19,16 +19,7 @@ onMounted(() => watch(project, (p) => p && preload([p]), { immediate: true }));
 const shown = ref(0);
 watch(slug, () => (shown.value = 0));
 const paragraphs = computed(() => (project.value?.description ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
-const facts = computed(() => {
-  const p = project.value;
-  if (!p) return [];
-  return [
-    { label: "When", value: projectPeriod(p) },
-    { label: "Type", value: p.type },
-    { label: "Pages", value: p.pages ? String(p.pages) : "" },
-    { label: "Theme", value: p.theme },
-  ].filter((f) => f.value);
-});
+const facts = computed(() => (project.value ? projectFacts(project.value) : []));
 const around = computed(() => {
   const list = content.value.projects;
   if (list.length < 2 || index.value < 0) return null;

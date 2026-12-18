@@ -119,7 +119,7 @@ export function llmsFullTxt(c: Content, site: string, extras: SeoExtras = {}): s
     out.push("## Projects");
     for (const pr of c.projects) {
       const em = employerOf(c, pr.employer);
-      out.push(`### ${pr.title}`, `- Page: ${projectPage(site, pr.slug)}`, `- Link: ${externalUrl(pr.link)}`, ...(em ? [`- For: ${em.name}`] : []), `- Type: ${pr.type}${pr.tags.length ? ` (${pr.tags.join(", ")})` : ""}`, ...(pr.showPeriod && pr.period ? [`- When: ${pr.period}`] : []), ...(pr.sources.length ? [`- Source: ${pr.sources.map(externalUrl).join(", ")}`] : []), oneLine(pr.description), "");
+      out.push(`### ${pr.title}`, `- Page: ${projectPage(site, pr.slug)}`, `- Link: ${externalUrl(pr.link)}`, ...(em ? [`- For: ${em.name}`] : []), `- Type: ${pr.type}${pr.tags.length ? ` (${pr.tags.join(", ")})` : ""}`, ...(pr.platforms?.length ? [`- Platforms: ${pr.platforms.join(", ")}`] : []), ...(pr.showPeriod && pr.period ? [`- When: ${pr.period}`] : []), ...(pr.sources.length ? [`- Source: ${pr.sources.map(externalUrl).join(", ")}`] : []), oneLine(pr.description), "");
     }
   }
   if (c.services.length) {

@@ -31,6 +31,7 @@ const INSTRUCTIONS = `This is the owner's public portfolio website. Every save i
 - Text from a private repository may be confidential (client names, unreleased features, secrets). Leave it out unless the owner says to include it.
 - Read the content first, and use get_schema for the fields of a section. Match the tone and length of existing entries.
 - Projects and experience point at employers (clients) and stack items by id. Put technologies that are not in the stack into a project's tags.
+- A project's type says what kind of thing it is (Utility, SaaS, E-Commerce); platforms lists what it runs on (Web, Android, Windows).
 - Restoring an older change also undoes the later changes to that section: say which before doing it.`;
 
 const reply = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value) }] });

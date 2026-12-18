@@ -16,6 +16,15 @@ export function pictureFrames(pictures: string[], tall: ReadonlySet<string>): st
 /** A web address as people write it. */
 export const bareAddress = (url: string) => url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
 
+/** The facts beside a project on its own page: when, what kind of thing it is (utility, SaaS), and what it runs on. */
+export function projectFacts(p: Parameters<typeof projectPeriod>[0] & { type: string; platforms?: string[] }) {
+  return [
+    { label: "When", value: projectPeriod(p) },
+    { label: "Type", value: p.type },
+    { label: "Platforms", value: p.platforms?.join(", ") ?? "" },
+  ].filter((f) => f.value);
+}
+
 /** The dates shown on the site: empty when none are picked or they are switched off in the admin. */
 export const projectPeriod = (p: { period?: string; showPeriod?: boolean }): string => (p.showPeriod === false ? "" : (p.period ?? ""));
 

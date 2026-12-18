@@ -56,6 +56,14 @@ const call = async (name: string, args: object = {}) => {
 };
 
 describe("MCP server", () => {
+  test("a project's platforms can be read about and saved", async () => {
+    expect((await call("get_schema", { section: "projects" })).text).toContain("platforms");
+    const project = { title: "Tool", description: "", link: "", type: "Utility", theme: "", pages: 0, image: "", platforms: ["Android", "Windows"] };
+    expect((await call("save_entry", { section: "projects", entry: project })).isError).toBe(false);
+    const { projects } = JSON.parse((await call("get_content", { sections: ["projects"] })).text);
+    expect(projects.find((p: { title: string }) => p.title === "Tool")).toMatchObject({ type: "Utility", platforms: ["Android", "Windows"] });
+  });
+
   test("tells Claude to ask before saving", async () => {
     const r = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } });
     expect(r.instructions).toContain("wait for a yes");

@@ -118,6 +118,8 @@ export const sectionSchemas = {
           type: short,
           theme: short,
           pages: z.number().int().min(0).max(100_000),
+          /** what it runs on, such as Web or Android; shown on the project's page */
+          platforms: z.array(short).max(10).default([]),
           image: url,
           tags: z.array(short).max(20).default([]),
           gallery: z.array(url).max(30).default([]),

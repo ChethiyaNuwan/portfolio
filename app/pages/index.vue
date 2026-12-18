@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Component } from "vue";
 import { jsonLdScript, profilePageJsonLd, projectsJsonLd } from "../../server/lib/seo";
+import { shownSections } from "~/utils/sections";
 import type { Post } from "../../server/lib/blog";
 
 const content = await useContent();
@@ -20,12 +21,7 @@ const panelComponents: Record<string, Component> = {
 };
 // the blog's posts are read here too, so a blog with none (or no feed set) is left out like an empty section
 const { data: posts } = await useFetch<Post[]>("/api/blog", { key: "blog", default: () => [] });
-const empty: Record<string, () => boolean> = {
-  testimonials: () => !content.value.testimonials.length,
-  achievements: () => !content.value.achievements.length,
-  blog: () => !posts.value?.length,
-};
-const shown = computed(() => content.value.sections.filter((s) => s.visible && panelComponents[s.id] && !empty[s.id]?.()));
+const shown = computed(() => shownSections(content.value.sections, content.value, posts.value?.length ?? 0).filter((s) => panelComponents[s.id]));
 
 const { site } = usePageMeta({
   title: `${content.value.profile.name} • ${content.value.profile.title}`,

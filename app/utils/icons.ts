@@ -6,10 +6,3 @@ export const socialIconMap = {
   newspaper: "i-simple-icons-medium",
   mail: "i-lucide-mail",
 } as const;
-
-export const navItems = [
-  { label: "Home", to: "/" },
-  { label: "Projects", to: "/#work" },
-  { label: "Services", to: "/#services" },
-  { label: "Contact", to: "/contact" },
-];

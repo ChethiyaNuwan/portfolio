@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { navItems, socialIconMap } from "~/utils/icons";
+import { socialIconMap } from "~/utils/icons";
+import { sectionLink, shownSections } from "~/utils/sections";
+import type { Post } from "../../../server/lib/blog";
 import { tickHaptic } from "~/utils/haptics";
 
 // Always-visible bar: the progress line and section navigation on the home page, page links elsewhere,
@@ -9,6 +11,21 @@ const route = useRoute();
 const { panels, activeId, progress, mode, tickCount } = useStageState();
 
 const navEl = ref<HTMLElement>();
+
+// Away from the home page the bar lists the same sections, as links back to them
+const { data: posts } = await useFetch<Post[]>("/api/blog", { key: "blog", default: () => [] });
+const pageLinks = computed(() => shownSections(content.value.sections, content.value, posts.value?.length ?? 0).map((s) => ({ id: s.id, label: s.label, to: sectionLink(s.id) })));
+const isHere = (id: string) => (id === "work" && route.path.startsWith("/work/")) || (id === "contact" && route.path === "/contact");
+
+// A project's own page: phones get a way back instead of the links. It returns to where the visitor came from, or to
+// the projects when they arrived straight from a shared link (or from another project).
+const onProject = computed(() => route.path.startsWith("/work/"));
+const router = useRouter();
+function goBack() {
+  const from = String(window.history.state?.back ?? "");
+  if (from && !from.startsWith("/work/")) router.back();
+  else router.push("/#work");
+}
 
 // On narrow screens the link row scrolls: keep the active link centred so it is never off-screen.
 watch([activeId, () => route.path], async () => {
@@ -138,20 +155,19 @@ function goSection(e: MouseEvent, id: string) {
           </li>
         </ul>
       </nav>
-      <nav v-else ref="navEl" class="footer-nav min-w-0 overflow-x-auto px-3 py-2" aria-label="Primary">
-        <ul class="footer-nav-list flex items-center justify-start gap-x-1 whitespace-nowrap lg:justify-center">
-          <li v-for="item in navItems" :key="item.to">
-            <NuxtLink
-              :to="item.to"
-              class="footer-link text-sm"
-              :class="route.path === item.to ? 'text-highlighted' : 'text-muted hover:text-highlighted'"
-              :aria-current="route.path === item.to ? 'page' : undefined"
-            >
-              <DecodeText :text="item.label" />
-            </NuxtLink>
-          </li>
-        </ul>
-      </nav>
+      <!-- elsewhere: the same sections; on phones a project's page has a back button in their place -->
+      <div v-else class="flex min-w-0 items-center justify-center">
+        <UButton v-if="onProject" icon="i-lucide-arrow-left" label="Back" color="neutral" variant="ghost" class="tap md:hidden" @click="goBack" />
+        <nav ref="navEl" class="footer-nav min-w-0 flex-1 overflow-x-auto px-3 py-2" :class="onProject && 'max-md:hidden'" aria-label="Primary">
+          <ul class="footer-nav-list flex items-center justify-start gap-x-1 whitespace-nowrap lg:justify-center">
+            <li v-for="item in pageLinks" :key="item.id">
+              <NuxtLink :to="item.to" class="footer-link text-sm" :class="isHere(item.id) ? 'text-highlighted' : 'text-muted hover:text-highlighted'" :aria-current="isHere(item.id) ? 'page' : undefined">
+                <DecodeText :text="item.label" />
+              </NuxtLink>
+            </li>
+          </ul>
+        </nav>
+      </div>
 
       <!-- right: contact and theme -->
       <div class="flex items-center justify-end gap-1">

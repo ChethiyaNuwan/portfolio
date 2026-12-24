@@ -2546,19 +2546,8 @@ a.proj-employer:hover .proj-employer-name {
   translate: none;
   transition: opacity 0.5s ease 0.1s, translate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s, visibility 0s;
 }
-.svc-icon {
-  display: grid;
-  width: 3.25rem;
-  height: 3.25rem;
-  flex: none;
-  place-items: center;
-  border-radius: 1rem;
-  background: var(--ui-primary);
-}
-.svc-icon span {
-  width: 1.75rem;
-  height: 1.75rem;
-  background: var(--on-accent);
+.svc-work-title {
+  display: none;
 }
 .svc-about {
   max-width: 38rem;
@@ -2621,52 +2610,229 @@ a.proj-employer:hover .proj-employer-name {
   color: var(--ui-text-highlighted);
 }
 @media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+  /* the services are round icons with their names in a column on the left, and the chosen one's card is beside it; only the card scrolls */
   .svc {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: clamp(1.5rem, 3vw, 3rem);
-  }
-  /* a card beside the names, only as tall as what is in it */
-  .svc-stage {
-    align-self: center;
+    grid-template-columns: minmax(17rem, 28rem) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
     width: 100%;
-    max-width: 42rem;
+    max-width: 92rem; /* the icons and the card sit together, in the middle of the screen */
+    margin-inline: auto;
   }
   .svc-names {
-    justify-content: center;
-    gap: clamp(0.4rem, 1.5vh, 1rem);
-  }
-  .svc-name {
-    font-size: clamp(1.75rem, min(3.6vw, 6.5vh), 3.75rem);
-  }
-  /* three names at a time: the others wait outside the window */
-  .svc-name.is-away {
-    display: none;
-  }
-  /* the card never outgrows the screen (the heading above and the bar below take the rest); what does not fit scrolls inside it */
-  .svc-detail {
-    justify-content: safe center;
-    gap: 1.35rem;
-    min-height: min(26rem, 60svh, calc(100svh - 17rem));
-    max-height: calc(100svh - 17rem);
+    align-items: stretch;
+    gap: 0.5rem;
     overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    padding: clamp(1.25rem, 4svh, 2.5rem);
+    padding: 0.25rem;
+    scrollbar-width: none;
   }
-  .svc-detail > * {
-    flex-shrink: 0;
+  /* every service shows its icon and name (over two rows when one is not enough); the chosen one is brought out: an
+     accent pill sweeps in behind it and its name steps forward */
+  .svc-name,
+  .svc-name.is-on {
+    display: flex;
+    max-width: 100%;
+    align-self: flex-end; /* only as wide as its own icon and name, so the chosen one's pill hugs its text */
+    flex-direction: row-reverse; /* the icon is on the right, next to the card, and the name is right-aligned */
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.3rem 0.3rem 0.3rem 1.2rem;
+    border: 0;
+    border-radius: 2rem;
+    font-size: clamp(1.2rem, 3.3svh, 1.8rem);
+    line-height: 1.12;
+    text-align: right;
+    color: var(--ui-text-muted);
+    background: linear-gradient(var(--ui-primary), var(--ui-primary)) 100% 0 / 0% 100% no-repeat;
+    transition: background-size 0.55s cubic-bezier(0.7, 0, 0.2, 1), color 0.35s ease, opacity 0.35s ease, font-size 0.35s ease;
+  }
+  .svc-name:hover {
+    color: var(--ui-text-highlighted);
+  }
+  .svc-name.is-on {
+    background-size: 100% 100%;
+    font-size: clamp(1.4rem, 3.9svh, 2.15rem);
+    color: var(--on-accent);
+  }
+  .svc-label {
+    display: -webkit-box;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    font-family: var(--font-giant);
+    text-transform: uppercase;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .svc-name.is-on .svc-label {
+    translate: -0.2rem 0;
+  }
+  .svc .svc-name.is-on .svc-bubble {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--on-accent) 16%, transparent);
+  }
+  .svc-stage {
+    align-self: start;
+    width: 100%;
+    max-width: none;
+  }
+  /* no card: the story in large type with the figures to the right of it, and the work in a row along the bottom that
+     moves sideways with the scroll wheel */
+  .svc-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    row-gap: clamp(1.25rem, 3.5svh, 2.25rem);
+    column-gap: clamp(2rem, 4vw, 4rem);
+    align-content: stretch;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+  .svc-head {
+    position: absolute;
+  }
+  /* each service is as tall as its own words: the ones not showing lie over the same place without adding to the height */
+  .svc-stage {
+    position: relative;
+    transition: height 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .svc-detail:not(.is-on) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
   }
   .svc-about {
-    font-size: 1.15rem;
+    grid-column: 1;
+    max-width: 48rem;
+    font-size: clamp(1.2rem, 2.7svh, 1.6rem);
+    line-height: 1.5;
+    color: var(--ui-text-highlighted);
   }
+  .svc-figures {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+  }
+  .svc-figures > div {
+    min-width: 11rem;
+    padding: 0.7rem 1.1rem 0.75rem;
+    border: 1px solid var(--ui-border);
+    border-radius: 1.1rem;
+    background: color-mix(in srgb, var(--ui-bg-muted) 70%, transparent);
+  }
+  .svc-figures dd {
+    font-size: clamp(2.4rem, 6svh, 3.5rem);
+  }
+  .svc-figures dt {
+    margin-top: 0.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .svc-work-title {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: -0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ui-text-muted);
+  }
+  .svc-work-title::after {
+    content: "";
+    height: 1px;
+    order: 1;
+    flex: 1;
+    background: var(--ui-border);
+  }
+  .svc-arrows {
+    display: flex;
+    order: 2;
+    gap: 0.4rem;
+  }
+  .svc-arrow {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid var(--ui-border-accented);
+    border-radius: 999px;
+    color: var(--ui-text-highlighted);
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
+  }
+  .svc-arrow:hover {
+    border-color: var(--ui-primary);
+    background: color-mix(in srgb, var(--ui-primary) 18%, transparent);
+  }
+  /* an arrow dims at the end it cannot go further, and both go when everything already fits */
+  .svc-detail:has(.svc-projects[data-start="true"]) .svc-arrow:first-child,
+  .svc-detail:has(.svc-projects[data-end="true"]) .svc-arrow:last-child {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .svc-detail:has(.svc-projects[data-fits="true"]) .svc-arrows {
+    display: none;
+  }
+  /* a single row of pictures: the wheel moves it sideways, and it fades out at the edge it runs off */
   .svc-projects {
-    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-    margin-top: 0.5rem;
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    gap: 1rem;
+    margin-top: -0.5rem;
+    padding: 0.5rem 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 3rem), #0000);
+    mask: linear-gradient(90deg, #000 calc(100% - 3rem), #0000);
+  }
+  .svc-projects li {
+    width: clamp(13rem, 17vw, 17rem);
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .svc-project img {
+    aspect-ratio: 16 / 9;
+  }
+  /* low windows: everything a little smaller, so the row of work still fits under the story */
+  @media (max-height: 760px) {
+    .svc-about {
+      font-size: 1.05rem;
+      line-height: 1.4;
+    }
+    .svc-figures dd {
+      font-size: 2.1rem;
+    }
+    .svc-projects li {
+      width: clamp(10rem, 13vw, 12.5rem);
+    }
+    .svc-project img {
+      aspect-ratio: 16 / 7;
+    }
+    .svc-project span {
+      padding: 0.3rem 0.6rem;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .svc-name,
+  .svc-stage,
   .svc-detail,
   .svc-detail.is-on,
   .svc-project {
@@ -2675,7 +2841,54 @@ a.proj-employer:hover .proj-employer-name {
   }
 }
 
-/* The card's header: on wider screens just the icon (the name is the highlighted one in the list) */
+/* wide screens: the pieces of the chosen service slide in from the left, one after the other */
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+    .svc-detail,
+    .svc-detail.is-on {
+      translate: none;
+    }
+    .svc-detail.is-on .svc-about,
+    .svc-detail.is-on .svc-figures > div,
+    .svc-detail.is-on .svc-work-title,
+    .svc-detail.is-on .svc-project {
+      animation: svc-from-left 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .svc-detail.is-on .svc-about {
+      animation-delay: 0.1s;
+    }
+    .svc-detail.is-on .svc-figures > div:nth-child(1) {
+      animation-delay: 0.22s;
+    }
+    .svc-detail.is-on .svc-figures > div:nth-child(2) {
+      animation-delay: 0.32s;
+    }
+    .svc-detail.is-on .svc-work-title {
+      animation-delay: 0.4s;
+    }
+    .svc-detail.is-on .svc-projects li:nth-child(1) .svc-project {
+      animation-delay: 0.48s;
+    }
+    .svc-detail.is-on .svc-projects li:nth-child(2) .svc-project {
+      animation-delay: 0.58s;
+    }
+    .svc-detail.is-on .svc-projects li:nth-child(n + 3) .svc-project {
+      animation-delay: 0.68s;
+    }
+  }
+}
+@keyframes svc-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The card's header: on wider screens just the icon (the name is the highlighted tab) */
 .svc-head-name {
   position: absolute;
   width: 1px;
@@ -2684,159 +2897,349 @@ a.proj-employer:hover .proj-employer-name {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.svc-head-button,
-.svc-head-chevron {
+.svc-bubble {
+  display: none;
+}
+.svc-pull {
   display: none;
 }
 .svc-body,
 .svc-body > div {
   display: contents;
 }
-/* phones: no list. The cards are a pack: the chosen one unfolded at the front, the names of the others above it. */
+/* phones: the services are a column of round icons down the left, and the chosen one's card is beside it */
 @media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
+  .svc {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
   .svc-names {
-    display: none;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    overflow-y: auto;
+    padding: 0.2rem 0.25rem 0.5rem;
+    scrollbar-width: none;
+  }
+  .svc-name,
+  .svc-name.is-on {
+    display: flex;
+    flex: none;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ui-text-muted);
+  }
+  /* the name is on the card; here it is only read out */
+  .svc-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .svc-stage {
-    display: flex;
     min-width: 0;
-    flex-direction: column;
-    padding-bottom: 1.5rem;
+    flex: 1;
+  }
+  /* only the chosen service has a card; its icon is the bubble above, so the card starts with the name */
+  .svc-detail:not(.is-on) {
+    display: none;
   }
   .svc-detail,
   .svc-detail.is-on {
-    position: relative;
-    justify-content: flex-start;
-    gap: 0;
-    padding: 0.7rem 1rem 1.9rem;
-    border-color: var(--ui-border-accented);
+    gap: 0.9rem;
+    padding: 0 1rem 1.1rem; /* the name has the card's top padding, so nothing can scroll into view above it */
+    border-color: var(--ui-primary);
     background: var(--ui-bg-muted);
-    box-shadow: 0 -10px 22px -16px rgb(0 0 0 / 0.55);
     visibility: visible;
     opacity: 1;
     translate: none;
-    will-change: transform;
-    /* each card further back in the pack is a little narrower */
-    margin-inline: calc(var(--depth) * 0.15rem);
-    transition:
-      margin 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.35s ease,
-      border-color 0.3s ease;
   }
-  /* each card lies over the foot of the one behind it (the order is the pack's, not the page's) */
-  .svc-detail:not(.is-back) {
-    margin-top: -1.35rem;
+    .svc-stage {
+    position: relative;
   }
-  /* the front card sizes cleanly to its content without leaving an artificial vertical void */
-  .svc-detail.is-on {
-    flex: 0 1 auto;
+  .svc-detail {
+    overscroll-behavior: contain;
   }
-  .svc-detail.is-on .svc-body {
-    flex: 0 1 auto;
-  }
-  .svc-detail.is-on .svc-body > div {
-    justify-content: flex-start;
-  }
-  .svc-detail.is-on .svc-projects {
-    margin-top: 0.25rem;
-  }
-  .svc-detail.is-on .svc-project span {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    line-height: 1.25;
-  }
-  /* nothing lies over it */
-  .svc-detail.is-on {
-    padding-bottom: 1.25rem;
-    border-color: var(--ui-primary);
-    box-shadow:
-      0 -14px 28px -14px rgb(0 0 0 / 0.65),
-      0 24px 36px -16px rgb(0 0 0 / 0.65);
-  }
-  .svc-head {
+  .svc-pull {
+    position: absolute;
+    right: 0.75rem;
+    left: 0.75rem;
+    z-index: 3;
     display: flex;
     align-items: center;
-    gap: 0.85rem;
-    cursor: pointer;
+    gap: 0.5rem;
+    overflow: hidden;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--ui-primary);
+    border-radius: 999px;
+    background: var(--ui-bg-elevated);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ui-text-highlighted);
+    pointer-events: none;
+    animation: svc-pull-in 0.2s ease both;
   }
-  .svc-icon {
-    width: 2.75rem;
-    height: 2.75rem;
+  .svc-pull.is-next {
+    bottom: 0.75rem;
   }
-  .svc-icon span {
-    width: 1.4rem;
-    height: 1.4rem;
+  .svc-pull.is-prev {
+    top: 4.5rem;
+  }
+  .svc-pull::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--ui-primary) 40%, transparent);
+    transform-origin: left;
+    animation: svc-hold 0.7s linear both;
+  }
+  .svc-pull > * {
+    position: relative;
+  }
+  /* the name stays at the top of the card while its content scrolls under it */
+  .svc-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 -1rem;
+    padding: 1rem 1rem 0.6rem;
+    border-radius: 1.4rem 1.4rem 0 0;
+    background: var(--ui-bg-muted);
+  }
+  /* text going under the name fades out instead of being cut off */
+  .svc-head::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 1.1rem;
+    background: linear-gradient(var(--ui-bg-muted), transparent);
+    pointer-events: none;
+  }
+  .svc-detail.is-on .svc-head-name {
+    animation: svc-title-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .svc-head-name {
     position: static;
-    flex: 1;
     width: auto;
     height: auto;
-    min-width: 0;
     overflow: visible;
     clip-path: none;
-    white-space: normal;
-  }
-  .svc-head-text {
-    display: none;
-  }
-  .svc-head-button {
-    display: block;
-    width: 100%;
-    min-height: 2.5rem;
     font-family: var(--font-giant);
-    font-size: clamp(1.05rem, 4.4vw, 1.35rem);
-    line-height: 1.2;
-    text-align: left;
+    font-size: clamp(1.3rem, 5.6vw, 1.7rem);
+    line-height: 1.15;
     text-transform: uppercase;
+    white-space: normal;
     color: var(--ui-text-highlighted);
   }
-  .svc-head-chevron {
-    display: block;
-    width: 1.25rem;
-    height: 1.25rem;
-    flex: none;
-    color: var(--ui-text-muted);
-    transition: rotate 0.35s;
-  }
-  .svc-detail.is-on .svc-head-chevron {
-    rotate: 180deg;
-  }
-  .svc-body {
-    display: grid;
-    grid-template-rows: 0fr;
-    visibility: hidden;
-    opacity: 0;
-    /* Collapse immediately on switch so shrinking cards above do not fight the FLIP slide */
-    transition: none;
-  }
-  .svc-detail.is-on .svc-body {
-    grid-template-rows: 1fr;
-    visibility: visible;
-    opacity: 1;
-    transition:
-      grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.3s ease 0.06s,
-      visibility 0s;
-  }
+  .svc-body,
   .svc-body > div {
     display: flex;
-    min-height: 0;
     flex-direction: column;
     gap: 0.9rem;
-    overflow: hidden;
+  }  /* the figures: two tiles side by side */
+  .svc-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
   }
-  .svc-body > div > :first-child {
-    padding-top: 0.75rem;
+  .svc-figures > div {
+    min-width: 0;
+    padding: 0.65rem 0.8rem 0.7rem;
+    border: 1px solid var(--ui-border);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--ui-bg) 55%, transparent);
+  }
+  .svc-figures dd {
+    font-size: 2.1rem;
+  }
+  .svc-figures dt {
+    margin-top: 0.1rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 }
-@media (max-width: 767px) and (prefers-reduced-motion: reduce), (orientation: portrait) and (max-width: 1100px) and (prefers-reduced-motion: reduce) {
-  .svc-detail,
-  .svc-detail.is-on,
-  .svc-body,
-  .svc-detail.is-on .svc-body {
-    transition: none;
+/* phones: pulling past the end of a card and holding opens the next service; this shows the hold filling up */
+@keyframes svc-ring {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes svc-hold {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes svc-pull-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes svc-title-in {
+  from {
+    opacity: 0;
+    translate: -1rem 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* The section fits the screen: the heading, the icons and the card share its height, and only the card scrolls. */
+.stage-panel .stage-panel-scroll.stage-fit .svc-fit {
+  height: 100%;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 4vw, 3rem) var(--stage-pad-x) 0.75rem;
+}
+.stage-panel .stage-panel-scroll.stage-fit .svc-fit {
+  overflow: clip;
+}
+.svc-fit .svc {
+  min-height: 0;
+}
+.svc-fit .svc-names {
+  max-height: 100%;
+  min-height: 0;
+}
+.svc-fit .svc-stage {
+  min-height: 0;
+  align-self: stretch;
+  grid-template-rows: minmax(0, 1fr);
+}
+.svc-fit .svc-detail {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.svc-fit .svc-detail > * {
+  flex-shrink: 0;
+}
+/* every side-by-side screen (not phones): the card is as tall as its words, and the section scrolls when that is more than the screen */
+@media (min-width: 768px) and (orientation: landscape), (min-width: 1101px) {
+  .stage-panel .stage-panel-scroll.stage-fit .svc-fit {
+    overflow-y: auto;
+  }
+  .svc-fit .svc {
+    min-height: max-content;
+  }
+  .svc-fit .svc-stage {
+    flex: none;
+    grid-template-rows: auto;
+  }
+  .svc-fit .svc-detail {
+    align-self: start;
+    max-height: none;
+    overflow: visible;
+  }
+}
+/* wide screens: the icons and the card sit together in the middle of the space under the heading, both ways */
+@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+  .svc-fit .svc {
+    align-content: safe center;
+    align-items: center;
+  }
+  /* the list and the content are each as tall as they need to be, centred side by side; nothing in the content is cut off: when it
+     is taller than the screen, the section itself scrolls */
+  .stage-panel .stage-panel-scroll.stage-fit .svc-fit {
+    overflow-y: auto;
+  }
+  .svc-fit .svc-names {
+    min-height: min(22rem, calc(100svh - 17rem));
+    max-height: calc(100svh - 17rem);
+    justify-content: safe center;
+  }
+  .svc-fit .svc-stage {
+    align-self: center;
+  }
+  .svc-fit .svc-detail {
+    max-height: none;
+    overflow: visible;
+  }
+}
+/* the round icons, on phones and on wide screens */
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px), (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+  .svc-name {
+    flex: none;
+  }
+  /* the ones not chosen are dimmed, and come back when pointed at */
+  .svc-name:not(.is-on) {
+    opacity: 0.5;
+  }
+  .svc-name:not(.is-on):hover,
+  .svc-name:not(.is-on):focus-visible {
+    opacity: 1;
+  }
+  .svc-bubble {
+    display: grid;
+    flex: none;
+    width: 3.1rem;
+    height: 3.1rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 2px solid var(--ui-border-accented);
+    border-radius: 999px;
+    background: var(--ui-bg-muted);
+    transition: background-color 0.3s ease, border-color 0.3s ease, scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .svc-bubble {
+    position: relative;
+  }
+  /* while the services change by themselves, a ring fills around the chosen icon until the next one */
+  .svc-ring {
+    position: absolute;
+    inset: -2px;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    rotate: -90deg;
+    pointer-events: none;
+  }
+  .svc-ring circle {
+    fill: none;
+    stroke: var(--on-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    animation: svc-ring linear forwards;
+  }
+  .svc-bubble > span:first-child {
+    width: 1.45rem;
+    height: 1.45rem;
+    background: var(--ui-text-muted);
+    transition: background-color 0.3s ease;
+  }
+  .svc-name.is-on .svc-bubble {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary);
+    scale: 1.08;
+  }
+  .svc-name.is-on .svc-bubble span {
+    background: var(--on-accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-bubble,
+  .svc-name,
+  .svc-label {
+    transition: none !important;
+  }
+  .svc-detail.is-on .svc-head-name {
+    animation: none;
   }
 }

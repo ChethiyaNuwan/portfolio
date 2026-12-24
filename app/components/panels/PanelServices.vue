@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { PHONE } from "~/utils/screens";
+import { windowStart } from "~/utils/serviceWindow";
 // Services as a big list of names beside a stage showing the chosen one: what it is, its figures and the projects that
 // show it. Up and down scrolling or swiping changes the choice; it also moves on by itself while the section is in view
 // and nobody is pointing at it, and never while a project is being viewed. Every service is in the page; only the chosen one is visible.
@@ -10,6 +11,11 @@ const mask = (src: string) => ({ maskImage: `url(${src})`, WebkitMaskImage: `url
 const projectsOf = (ids: string[]) => ids.map((id) => content.value.projects.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p);
 
 const chosen = ref(0);
+// wide screens list three names at a time, so the list never outgrows the screen
+const SHOWN = 3;
+const start = ref(0);
+watch(chosen, (c) => (start.value = windowStart(start.value, c, services.value.length, SHOWN)));
+const isAway = (i: number) => services.value.length > SHOWN && (i < start.value || i >= start.value + SHOWN);
 const openId = ref<string | null>(null);
 const current = computed(() => content.value.projects.find((p) => p.id === openId.value) ?? null);
 
@@ -104,7 +110,7 @@ onBeforeUnmount(() => {
           type="button"
           role="tab"
           class="svc-name"
-          :class="{ 'is-on': chosen === i }"
+          :class="{ 'is-on': chosen === i, 'is-away': isAway(i) }"
           :aria-selected="chosen === i"
           :aria-controls="`svc-${s.id}`"
           :tabindex="chosen === i ? 0 : -1"

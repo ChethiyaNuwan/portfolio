@@ -2639,11 +2639,23 @@ a.proj-employer:hover .proj-employer-name {
   .svc-name {
     font-size: clamp(1.75rem, min(3.6vw, 6.5vh), 3.75rem);
   }
+  /* three names at a time: the others wait outside the window */
+  .svc-name.is-away {
+    display: none;
+  }
+  /* the card never outgrows the screen (the heading above and the bar below take the rest); what does not fit scrolls inside it */
   .svc-detail {
-    justify-content: center;
+    justify-content: safe center;
     gap: 1.35rem;
-    min-height: min(26rem, 60vh);
-    padding: 2.5rem;
+    min-height: min(26rem, 60svh, calc(100svh - 17rem));
+    max-height: calc(100svh - 17rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: clamp(1.25rem, 4svh, 2.5rem);
+  }
+  .svc-detail > * {
+    flex-shrink: 0;
   }
   .svc-about {
     font-size: 1.15rem;

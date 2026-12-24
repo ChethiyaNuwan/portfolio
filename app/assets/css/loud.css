@@ -2705,7 +2705,7 @@ a.proj-employer:hover .proj-employer-name {
     translate: none;
     will-change: transform;
     /* each card further back in the pack is a little narrower */
-    margin-inline: calc(var(--depth) * 0.6rem);
+    margin-inline: calc(var(--depth) * 0.15rem);
     transition:
       margin 0.42s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.35s ease,

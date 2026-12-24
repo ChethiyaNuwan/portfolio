@@ -310,7 +310,7 @@ export const seedContent: Content = {
       "id": "3",
       "title": "Mobile App Development",
       "description": "Creating engaging and user-friendly mobile applications for seamless user experience.",
-      "icon": "/seo-opt.svg",
+      "icon": "/mobile-dev.svg",
       "link": "/services",
       "projects": [],
       "completedWorks": "3+",

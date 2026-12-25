@@ -2963,7 +2963,7 @@ a.proj-employer:hover .proj-employer-name {
     position: relative;
   }
   .svc-detail {
-    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
   }
   .svc-pull {
     position: absolute;
@@ -3125,7 +3125,7 @@ a.proj-employer:hover .proj-employer-name {
   min-height: 0;
   max-height: 100%;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain; /* a sideways swipe still carries on to the next section */
   scrollbar-width: thin;
 }
 .svc-fit .svc-detail > * {

@@ -97,6 +97,10 @@ export const sectionConfigs: Record<string, SectionConfig> = {
     label: "Achievements", kind: "list", itemLabel: "title",
     fields: [t("title", "Heading"), area("description", "Description"), img("image", "Picture (optional; upload one or paste its link)"), { key: "tags", label: "Tags (comma separated; shown as pills)", type: "tags" }, { key: "startYear", label: "Dates (optional)", type: "period", presentLabel: "Still ongoing (present)" }],
   },
+  tips: {
+    label: "Tips", kind: "list", itemLabel: "title",
+    fields: [t("title", "Title (what was found)"), area("body", "The tip: what you found out, and how"), area("takeaway", "So… (what follows from it; shown highlighted)"), { key: "tags", label: "Tags (comma separated, such as the technology)", type: "tags" }, t("link", "Link for more (optional)"), { key: "startYear", label: "When you found out (optional)", type: "period" }],
+  },
   blog: {
     label: "Blog", kind: "object",
     fields: [t("medium", "Medium username (for example @yourname), or the address of any RSS feed. Empty = no blog section"), { key: "count", label: "How many of the latest posts to show (1 to 12)", type: "number", max: 12 }],
@@ -115,7 +119,7 @@ export const sectionConfigs: Record<string, SectionConfig> = {
 export const sectionOrder = Object.keys(sectionConfigs);
 
 /** admin menu entries that edit the content of a home page section: entry -> section id */
-const panelOf: Record<string, string> = { projects: "work", experience: "experience", stack: "stack", services: "services", testimonials: "testimonials", achievements: "achievements", blog: "blog" };
+const panelOf: Record<string, string> = { projects: "work", experience: "experience", stack: "stack", services: "services", testimonials: "testimonials", achievements: "achievements", tips: "tips", blog: "blog" };
 
 /** the name of a menu entry: the section's name as set under Sections, else the entry's own */
 export function adminLabel(key: string, sections: { id: string; label: string }[]): string {
@@ -143,6 +147,7 @@ export function blankItem(section: string): Record<string, unknown> {
   if (section === "education") Object.assign(item, { period: "", startYear: 0, startMonth: 0, endYear: 0, endMonth: 0, present: false, showMonth: false });
   // a project's dates are optional too; months are offered from the start
   if (section === "projects" || section === "achievements") Object.assign(item, { period: "", startYear: 0, startMonth: 0, endYear: 0, endMonth: 0, present: false, showMonth: true });
+  if (section === "tips") Object.assign(item, { period: "", startYear: 0, startMonth: 0 });
   for (const f of sectionConfigs[section]!.fields) {
     if (f.type === "period") continue;
     if (f.type === "toggle") {

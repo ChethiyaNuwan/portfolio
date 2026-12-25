@@ -14,6 +14,7 @@ const panelComponents: Record<string, Component> = {
   testimonials: resolveComponent("PanelTestimonials") as Component,
   experience: resolveComponent("PanelExperience") as Component,
   achievements: resolveComponent("PanelAchievements") as Component,
+  tips: resolveComponent("PanelTips") as Component,
   stack: resolveComponent("PanelStack") as Component,
   services: resolveComponent("PanelServices") as Component,
   blog: resolveComponent("PanelBlog") as Component,

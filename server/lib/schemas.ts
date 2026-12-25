@@ -23,6 +23,7 @@ export const panelDefaults = [
   { id: "achievements", label: "Achievements" },
   { id: "stack", label: "Stack" },
   { id: "services", label: "Services" },
+  { id: "tips", label: "Tips" },
   { id: "blog", label: "Blog" },
   { id: "contact", label: "Contact" },
 ] as const;
@@ -196,6 +197,26 @@ export const sectionSchemas = {
         }),
     )
     .max(60)
+    .default([]),
+  /** things learned by doing: what was found, and what follows from it. The date is optional */
+  tips: z
+    .array(
+      z
+        .object({
+          id,
+          title: short.min(1, "Give every tip a title"),
+          body: long.default(""),
+          /** the "so…" line: what follows from it, shown highlighted */
+          takeaway: long.default(""),
+          tags: z.array(short).max(12).default([]),
+          link: url.default(""),
+          period: short.default(""),
+          startYear: z.union([z.literal(0), z.number().int().min(1950).max(2100)]).default(0),
+          startMonth: z.number().int().min(0).max(12).default(0),
+        })
+        .transform((t) => ({ ...t, period: t.startYear ? formatPeriod({ startYear: t.startYear, startMonth: t.startMonth, endYear: t.startYear, endMonth: t.startMonth, present: false, showMonth: true }) : "" })),
+    )
+    .max(100)
     .default([]),
   /** posts pulled from Medium */
   blog: z

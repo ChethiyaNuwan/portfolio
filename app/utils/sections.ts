@@ -1,6 +1,6 @@
 /** The sections the home page shows: switched on in the admin (Sections), and not empty. */
-export function shownSections<T extends { id: string; visible: boolean }>(sections: T[], content: { testimonials: unknown[]; achievements: unknown[] }, posts: number): T[] {
-  const empty: Record<string, boolean> = { testimonials: !content.testimonials.length, achievements: !content.achievements.length, blog: !posts };
+export function shownSections<T extends { id: string; visible: boolean }>(sections: T[], content: { testimonials: unknown[]; achievements: unknown[]; tips: unknown[] }, posts: number): T[] {
+  const empty: Record<string, boolean> = { testimonials: !content.testimonials.length, achievements: !content.achievements.length, tips: !content.tips.length, blog: !posts };
   return sections.filter((s) => s.visible && !empty[s.id]);
 }
 

@@ -82,8 +82,14 @@ describe("MCP server", () => {
     expect(bad.text).toContain("question");
   });
 
+  test("tips can be added and read through the same tools as every other list", async () => {
+    expect((await call("save_entry", { section: "tips", entry: { title: "Try it first", body: "b", takeaway: "so test it", tags: ["Liquibase"] } })).isError).toBe(false);
+    expect(JSON.parse((await call("get_content", { sections: ["tips"] })).text).tips.at(-1).takeaway).toBe("so test it");
+    expect((await call("save_entry", { section: "tips", entry: { title: "" } })).isError).toBe(true);
+  });
+
   test("describes every section, transforms included", async () => {
-    for (const section of ["profile", "projects", "experience", "education", "achievements", "sections", "employers"]) {
+    for (const section of ["profile", "projects", "experience", "education", "achievements", "tips", "sections", "employers"]) {
       const r = await call("get_schema", { section });
       expect([section, r.isError]).toEqual([section, false]);
     }

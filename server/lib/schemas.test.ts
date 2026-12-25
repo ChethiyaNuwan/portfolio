@@ -88,21 +88,35 @@ describe("theme accent", () => {
   });
 });
 
+describe("tips", () => {
+  const tip = { id: "t1", title: "Liquibase rollbacks", body: "The rollback section is not part of the checksum.", takeaway: "Fix it any time, but test it." };
+  test("a tip needs a title, and the rest is optional", () => {
+    expect(sectionSchemas.tips.safeParse([tip]).success).toBe(true);
+    expect(sectionSchemas.tips.safeParse([{ id: "t2", title: "" }]).success).toBe(false);
+    expect(sectionSchemas.tips.parse(undefined)).toEqual([]);
+  });
+  test("a date is optional and becomes the text shown on the card", () => {
+    const [t] = sectionSchemas.tips.parse([{ ...tip, startYear: 2025, startMonth: 3 }]);
+    expect(t!.period).toBe("Mar 2025");
+    expect(sectionSchemas.tips.parse([tip])[0]!.period).toBe("");
+  });
+});
+
 describe("sections", () => {
   test("old data without sections gets every section in the default order", () => {
     const parsed = sectionSchemas.sections.parse(undefined);
-    expect(parsed.map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "achievements", "stack", "services", "blog", "contact"]);
+    expect(parsed.map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "achievements", "stack", "services", "tips", "blog", "contact"]);
   });
   test("keeps the saved order, adds missing sections, drops unknown ones", () => {
     const parsed = sectionSchemas.sections.parse([{ id: "contact", label: "Hire me", visible: true }, { id: "nope", label: "x", visible: true }, { id: "intro", label: "Hi", visible: false }]);
     expect(parsed.map((s) => s.id).slice(0, 2)).toEqual(["contact", "intro"]);
-    expect(parsed).toHaveLength(9);
+    expect(parsed).toHaveLength(10);
   });
   test("a section added later goes after the one before it in the default order, not at the end", () => {
     const saved = ["intro", "work", "experience", "stack", "services", "contact"].map((id) => ({ id, label: id, visible: true }));
-    expect(sectionSchemas.sections.parse(saved).map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "achievements", "stack", "services", "blog", "contact"]);
+    expect(sectionSchemas.sections.parse(saved).map((s) => s.id)).toEqual(["intro", "work", "testimonials", "experience", "achievements", "stack", "services", "tips", "blog", "contact"]);
     const moved = ["contact", "services", "intro", "work", "experience", "stack"].map((id) => ({ id, label: id, visible: true }));
-    expect(sectionSchemas.sections.parse(moved).map((s) => s.id)).toEqual(["contact", "services", "blog", "intro", "work", "testimonials", "experience", "achievements", "stack"]);
+    expect(sectionSchemas.sections.parse(moved).map((s) => s.id)).toEqual(["contact", "services", "tips", "blog", "intro", "work", "testimonials", "experience", "achievements", "stack"]);
   });
   test("at least one section must stay shown", () => {
     const hidden = panelDefaults.map(({ id }) => ({ id, label: id, visible: false }));

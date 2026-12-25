@@ -1627,6 +1627,108 @@ a.proj-employer:hover .proj-employer-name {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* ---------- Tips ---------- */
+.tip-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1.25rem;
+}
+.tip-wall > li {
+  display: flex;
+}
+.tip-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1.4rem 1.4rem 1.25rem;
+  border: 1px solid var(--ui-border-accented);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--ui-bg-muted) 70%, transparent);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.3s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tip-card:hover,
+.tip-card:focus-visible {
+  translate: 0 -4px;
+  border-color: var(--ui-primary);
+}
+.tip-kicker {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ui-primary);
+}
+.tip-when {
+  margin-left: auto;
+  letter-spacing: 0.06em;
+  color: var(--ui-text-dimmed);
+}
+.tip-title {
+  font: 400 1.6rem/1.1 var(--font-giant);
+  text-transform: uppercase;
+  color: var(--ui-text-highlighted);
+}
+.tip-body {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ui-text-toned);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+/* what follows from it, set apart from the rest */
+.tip-so {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--ui-primary);
+  border-radius: 0.25rem 0.9rem 0.9rem 0.25rem;
+  background: color-mix(in srgb, var(--ui-primary) 12%, transparent);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ui-text-highlighted);
+}
+.tip-so-mark {
+  font-family: var(--font-giant);
+  letter-spacing: 0.04em;
+  color: var(--ui-primary);
+}
+.tip-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: auto;
+}
+.tip-tags span {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--ui-border-accented);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--ui-text-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tip-wall > li {
+    animation: tip-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .tip-wall > li:nth-child(2) { animation-delay: 0.08s; }
+  .tip-wall > li:nth-child(3) { animation-delay: 0.16s; }
+  .tip-wall > li:nth-child(n + 4) { animation-delay: 0.24s; }
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    translate: -1.5rem 0;
+  }
+}
 /* ---------- Testimonials ---------- */
 .quote-grid {
   display: grid;

@@ -400,6 +400,19 @@ export const seedContent: Content = {
   "employers": [],
   "testimonials": [],
   "achievements": [],
+  "tips": [
+    {
+      "id": "tip-liquibase-rollback",
+      "title": "Liquibase does not checksum the rollback",
+      "body": "The rollback section of a Liquibase changeset is not part of its checksum. Edit or add it after the changeset has already run, and Liquibase will not complain about a changed checksum.",
+      "takeaway": "a broken rollback can be fixed in place, without touching the change that already ran. Nothing tests it for you though, so try the rollback on a throwaway database before you rely on it.",
+      "tags": ["Liquibase", "Databases"],
+      "link": "",
+      "period": "",
+      "startYear": 0,
+      "startMonth": 0
+    }
+  ],
   "blog": { "medium": "", "count": 6 },
   "sections": [
     { "id": "intro", "label": "Intro", "visible": true },
@@ -409,6 +422,7 @@ export const seedContent: Content = {
     { "id": "achievements", "label": "Achievements", "visible": true },
     { "id": "stack", "label": "Stack", "visible": true },
     { "id": "services", "label": "Services", "visible": true },
+    { "id": "tips", "label": "Tips", "visible": true },
     { "id": "blog", "label": "Blog", "visible": true },
     { "id": "contact", "label": "Contact", "visible": true }
   ],

@@ -1697,6 +1697,75 @@ a.proj-employer:hover .proj-employer-name {
   line-height: 1.5;
   color: var(--ui-text-highlighted);
 }
+/* on a card the "So…" part waits out of sight, and covers the card (dimming what is behind it) when the card is pointed at; it is
+   shown in full when the card is opened. Screens with no pointer to hover with open the card for it instead. */
+.tip-card {
+  position: relative;
+  overflow: hidden;
+}
+.tip-card .tip-so {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 1.4rem;
+  overflow-y: auto;
+  border: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ui-bg) 86%, transparent);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  opacity: 0;
+  visibility: hidden;
+  backdrop-filter: blur(3px);
+  transition: opacity 0.3s ease, visibility 0s 0.3s;
+  pointer-events: none;
+}
+.tip-card .tip-so-mark {
+  margin-right: 0.35em;
+  font-size: 1.4em;
+}
+@media (hover: hover) {
+  .tip-card:hover .tip-so,
+  .tip-card:focus-visible .tip-so {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s;
+  }
+}
+@media (hover: none) {
+  .tip-card .tip-so {
+    display: none;
+  }
+}
+/* phones: two columns of small cards, each just the label and the title; the rest is in the modal */
+@media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
+  .tip-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .tip-card {
+    gap: 0.55rem;
+    padding: 1rem 0.9rem;
+    border-radius: 1.1rem;
+  }
+  .tip-kicker {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+  .tip-title {
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+  .tip-card .tip-body,
+  .tip-card .tip-so,
+  .tip-card .tip-tags {
+    display: none;
+  }
+  .tip-when {
+    display: none;
+  }
+}
 .tip-so-mark {
   font-family: var(--font-giant);
   letter-spacing: 0.04em;

@@ -30,7 +30,7 @@ const href = (link: string) => (!link ? "" : /^https?:\/\//i.test(link) ? link :
           <span class="tip-kicker"><UIcon name="i-lucide-lightbulb" aria-hidden="true" /> Did you know<span v-if="t.period" class="tip-when">{{ t.period }}</span></span>
           <span class="tip-title">{{ t.title }}</span>
           <span v-if="t.body" class="tip-body">{{ t.body }}</span>
-          <span v-if="t.takeaway" class="tip-so"><span class="tip-so-mark" aria-hidden="true">So…</span> {{ t.takeaway }}</span>
+          <span v-if="t.takeaway" class="tip-so"><span><span class="tip-so-mark" aria-hidden="true">So…</span> {{ t.takeaway }}</span></span>
           <span v-if="t.tags.length" class="tip-tags" aria-hidden="true">
             <span v-for="tag in t.tags" :key="tag">{{ tag }}</span>
           </span>

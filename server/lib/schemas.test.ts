@@ -88,6 +88,15 @@ describe("theme accent", () => {
   });
 });
 
+describe("job titles", () => {
+  const profile = () => ({ ...(seedContent.profile as Record<string, unknown>) });
+  test("more current roles are optional and kept in order", () => {
+    expect(sectionSchemas.profile.parse(profile()).moreTitles).toEqual([]);
+    expect(sectionSchemas.profile.parse({ ...profile(), moreTitles: ["Tech Lead", "Open source maintainer"] }).moreTitles).toEqual(["Tech Lead", "Open source maintainer"]);
+    expect(sectionSchemas.profile.safeParse({ ...profile(), moreTitles: Array(6).fill("x") }).success).toBe(false);
+  });
+});
+
 describe("tips", () => {
   const tip = { id: "t1", title: "Liquibase rollbacks", body: "The rollback section is not part of the checksum.", takeaway: "Fix it any time, but test it." };
   test("a tip needs a title, and the rest is optional", () => {

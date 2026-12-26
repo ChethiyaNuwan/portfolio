@@ -33,6 +33,8 @@ export const sectionSchemas = {
   profile: z.object({
     name: short.min(1),
     title: short,
+    /** other roles held now: they take turns with the job title on the home page */
+    moreTitles: z.array(short).max(5).default([]),
     intro: long,
     email: z.email().max(200),
     avatar: url,

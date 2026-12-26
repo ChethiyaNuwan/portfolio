@@ -8,7 +8,11 @@ const content = await useContent();
 const profile = computed(() => content.value.profile);
 // the words are edited in the admin (Profile); empty falls back to the job title and the service names
 const marqueeWords = computed(() => (profile.value.marquee?.length ? profile.value.marquee : [profile.value.title, ...content.value.services.map((s) => s.title)]).filter(Boolean));
-const role = computed(() => splitRole(profile.value.title));
+// the job title, and any other current roles: on the home page they take turns
+const titles = computed(() => [profile.value.title, ...(profile.value.moreTitles ?? [])].map((t) => t.trim()).filter(Boolean));
+const roleIdx = ref(0);
+const roleRun = ref(false);
+const role = computed(() => splitRole(titles.value[roleIdx.value % Math.max(titles.value.length, 1)] ?? ""));
 const counters = computed(() => content.value.counters.slice(0, 4));
 const bioWords = computed(() => profile.value.intro.split(/\s+/).filter(Boolean));
 const replay = ref<Record<string, number>>({});
@@ -101,7 +105,25 @@ const waiting = (i: number) => step.value !== null && i >= arrived.value;
 onMounted(() => {
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) step.value = 1;
 });
-onBeforeUnmount(() => clearTimeout(stepTimer));
+const ROLE_MS = 5000;
+let roleTimer: ReturnType<typeof setInterval> | undefined;
+// once the counters are in, the roles take turns, each decoding in from symbols
+watch(step, (s) => {
+  clearInterval(roleTimer);
+  if (s !== 3 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  roleTimer = setInterval(async () => {
+    if (titles.value.length < 2 || document.hidden) return;
+    roleIdx.value = (roleIdx.value + 1) % titles.value.length;
+    roleRun.value = false;
+    await nextTick();
+    roleRun.value = true;
+    level();
+  }, ROLE_MS);
+});
+onBeforeUnmount(() => {
+  clearTimeout(stepTimer);
+  clearInterval(roleTimer);
+});
 
 watch(() => content.value.theme.roleSize, () => nextTick(level));
 watch(() => [content.value.theme.avatarSize, content.value.theme.avatarSizeMobile, content.value.theme.greeting], () => nextTick(fitArt));
@@ -132,8 +154,8 @@ onBeforeUnmount(() => ro?.disconnect());
 
         <div ref="side" class="intro-side">
           <p v-if="role.pill" ref="roleEl" class="intro-role" :class="{ 'intro-wait': before(2) }" data-decode>
-            <span v-if="role.lead" class="intro-role-lead"><DecodeText :text="role.lead" :duration="500" :run="step === 2" /></span>
-            <span class="intro-role-pill"><DecodeText :text="role.pill" :duration="500" :run="step === 2" /></span>
+            <span v-if="role.lead" class="intro-role-lead"><DecodeText :text="role.lead" :duration="500" :run="step === 2 || roleRun" /></span>
+            <span class="intro-role-pill"><DecodeText :text="role.pill" :duration="500" :run="step === 2 || roleRun" /></span>
           </p>
           <p class="intro-bio">
             <template v-for="(w, i) in bioWords" :key="i"><span>{{ w }}</span>{{ i < bioWords.length - 1 ? " " : "" }}</template>

@@ -1628,13 +1628,15 @@ a.proj-employer:hover .proj-employer-name {
   white-space: nowrap;
 }
 /* ---------- Tips ---------- */
+/* columns, so every card is as tall as its own words */
 .tip-wall {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: 1.25rem;
+  columns: 19rem;
+  column-gap: 1.25rem;
 }
 .tip-wall > li {
-  display: flex;
+  display: block;
+  margin-bottom: 1.25rem;
+  break-inside: avoid;
 }
 .tip-card {
   display: flex;
@@ -1677,14 +1679,9 @@ a.proj-employer:hover .proj-employer-name {
   color: var(--ui-text-highlighted);
 }
 .tip-body {
-  display: -webkit-box;
-  overflow: hidden;
   font-size: 0.95rem;
   line-height: 1.6;
   color: var(--ui-text-toned);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
 }
 /* what follows from it, set apart from the rest */
 .tip-so {
@@ -1694,6 +1691,7 @@ a.proj-employer:hover .proj-employer-name {
   border-radius: 0.25rem 0.9rem 0.9rem 0.25rem;
   background: color-mix(in srgb, var(--ui-primary) 12%, transparent);
   font-size: 0.92rem;
+  font-style: italic;
   line-height: 1.5;
   color: var(--ui-text-highlighted);
 }
@@ -1701,6 +1699,7 @@ a.proj-employer:hover .proj-employer-name {
    shown in full when the card is opened. Screens with no pointer to hover with open the card for it instead. */
 .tip-card {
   position: relative;
+  min-height: 11rem;
   overflow: hidden;
 }
 .tip-card .tip-so {
@@ -1717,8 +1716,8 @@ a.proj-employer:hover .proj-employer-name {
   line-height: 1.55;
   opacity: 0;
   visibility: hidden;
-  backdrop-filter: blur(3px);
-  transition: opacity 0.3s ease, visibility 0s 0.3s;
+  backdrop-filter: blur(0);
+  transition: opacity 0.35s ease, backdrop-filter 0.45s ease, visibility 0s 0.45s;
   pointer-events: none;
 }
 .tip-card .tip-so-mark {
@@ -1730,7 +1729,8 @@ a.proj-employer:hover .proj-employer-name {
   .tip-card:focus-visible .tip-so {
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.3s ease, visibility 0s;
+    backdrop-filter: blur(9px);
+    transition: opacity 0.35s ease, backdrop-filter 0.45s ease, visibility 0s;
   }
 }
 @media (hover: none) {
@@ -1741,11 +1741,15 @@ a.proj-employer:hover .proj-employer-name {
 /* phones: two columns of small cards, each just the label and the title; the rest is in the modal */
 @media (max-width: 767px), (orientation: portrait) and (max-width: 1100px) {
   .tip-wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    columns: 2;
+    column-gap: 0.75rem;
+  }
+  .tip-wall > li {
+    margin-bottom: 0.75rem;
   }
   .tip-card {
     gap: 0.55rem;
+    min-height: 0;
     padding: 1rem 0.9rem;
     border-radius: 1.1rem;
   }
@@ -1767,6 +1771,7 @@ a.proj-employer:hover .proj-employer-name {
   }
 }
 .tip-so-mark {
+  font-style: normal;
   font-family: var(--font-giant);
   letter-spacing: 0.04em;
   color: var(--ui-primary);
@@ -1783,6 +1788,24 @@ a.proj-employer:hover .proj-employer-name {
   border-radius: 999px;
   font-size: 0.75rem;
   color: var(--ui-text-muted);
+}
+/* the modal: the label, the tip in comfortable type, and what follows from it as a callout */
+.tip-modal-title {
+  font: 400 clamp(1.8rem, 5vw, 2.5rem) / 1.05 var(--font-giant);
+  text-transform: uppercase;
+  color: var(--ui-text-highlighted);
+}
+.tip-modal-body {
+  font-size: 1.1rem;
+  line-height: 1.75;
+  white-space: pre-line;
+  color: var(--ui-text-toned);
+}
+.tip-so.is-open {
+  padding: 1.1rem 1.3rem;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--ui-primary) 20%, transparent), color-mix(in srgb, var(--ui-primary) 6%, transparent));
+  font-size: 1.1rem;
+  line-height: 1.6;
 }
 @media (prefers-reduced-motion: no-preference) {
   .tip-wall > li {

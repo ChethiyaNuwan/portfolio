@@ -37,13 +37,14 @@ const href = (link: string) => (!link ? "" : /^https?:\/\//i.test(link) ? link :
         </button>
       </li>
     </ul>
-    <UModal v-model:open="isOpen" :title="current?.title ?? 'Tip'" :description="current?.period" :ui="{ content: 'max-w-2xl' }">
+    <UModal v-model:open="isOpen" :title="current?.title ?? 'Tip'" :ui="{ content: 'max-w-2xl tip-modal', title: 'tip-modal-title', description: 'sr-only' }" description="A tip, with what follows from it">
       <template #body>
-        <div v-if="current" class="flex flex-col gap-5">
-          <p v-if="current.body" class="whitespace-pre-line leading-relaxed text-muted">{{ current.body }}</p>
-          <p v-if="current.takeaway" class="tip-so is-open"><span class="tip-so-mark" aria-hidden="true">So…</span> {{ current.takeaway }}</p>
+        <div v-if="current" class="flex flex-col gap-6">
+          <p class="tip-kicker"><UIcon name="i-lucide-lightbulb" aria-hidden="true" /> Did you know<span v-if="current.period" class="tip-when">{{ current.period }}</span></p>
+          <p v-if="current.body" class="tip-modal-body">{{ current.body }}</p>
+          <p v-if="current.takeaway" class="tip-so is-open"><span><span class="tip-so-mark" aria-hidden="true">So…</span> {{ current.takeaway }}</span></p>
           <TagPills :tags="current.tags" />
-          <a v-if="href(current.link)" :href="href(current.link)" target="_blank" rel="noopener noreferrer" class="text-primary underline underline-offset-4">Read more</a>
+          <UButton v-if="href(current.link)" :to="href(current.link)" target="_blank" rel="noopener noreferrer" variant="soft" trailing-icon="i-lucide-arrow-up-right" class="self-start">Read more</UButton>
         </div>
       </template>
     </UModal>
